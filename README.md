@@ -106,7 +106,7 @@ curl -s https://$DOMAIN/healthz
 | `MCP_TOKENS_FILE` | Optional JSON file path for hashed MCP tokens |
 | `MCP_URL` | Streamable HTTP endpoint (`https://<domain>/mcp` or `http://mcp:8001/mcp` in Docker) |
 | `MCP_AGENT_TOKEN` | Per-user raw Bearer token used by `agent/` |
-| `LLM_PROVIDER` | Agent LLM backend (`openai`, `anthropic`, `gemini`, `openai_compatible`, `ollama`) |
+| `LLM_PROVIDER` | Agent LLM backend (`openai`, `anthropic`, `gemini`, `openai_compatible`, `groq`, `openrouter`, `ollama`, `local`) |
 | `LLM_MODEL` | Model name for the agent |
 | `LLM_API_KEY` | API key for the selected LLM provider |
 | `LLM_BASE_URL` | Optional base URL for OpenAI-compatible endpoints (e.g. Groq, OpenRouter, Ollama) |
@@ -123,7 +123,20 @@ Generate a random token (`secrets.token_urlsafe(32)`), print it **once**, and st
 
 ```bash
 python scripts/create_mcp_token.py --user alice --role write --label "claude-codex"
-# Reads/writes SHA-256 hashes to data/mcp_tokens.json (gitignored) and prints MCP_TOKENS_JSON=... for .env
+```
+
+Example placeholder output (raw token is shown once; only its SHA-256 digest is stored in `data/mcp_tokens.json` or printed for `MCP_TOKENS_JSON`):
+
+```text
+=== PUBG Oracle MCP Token (SHOWN ONCE - SAVE NOW) ===
+User ID : alice
+Role    : write
+Token   : <MCP_TOKEN>
+SHA-256 : <SHA256_HEX>
+Stored  : data/mcp_tokens.json
+
+For .env (MCP_TOKENS_JSON):
+MCP_TOKENS_JSON='[{"token_hash":"<SHA256_HEX>","user_id":"alice","role":"write","label":"claude-codex","created_at":"..."}]'
 ```
 
 Never commit raw tokens or `.env`. Token hashes can live in `MCP_TOKENS_JSON` in `.env` or a dedicated gitignored `MCP_TOKENS_FILE`. The `mcp` container never mounts SQLite/app data volumes and communicates solely with `http://api:8000`.
@@ -223,14 +236,14 @@ Run `python -m pytest -q` — **221 tests passed** (211 core + 10 MCP/auth/scopi
 
 ## Team and contributions
 
-| Name | Student ID | Role | What they did |
-|---|---|---|---|
-| Mohamed Soliman | 23101462 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas |
-| Ahmed Ebrahem | 23102354 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas |
-| Mahmoud Emad | 23101474 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas |
-| Kareem Mahmoud | 22101408 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas |
-| TODO(Mohamed): name | TODO(Mohamed): ID | TODO(Mohamed): role | TODO(Mohamed): fill areas |
-| TODO(Mohamed): name | TODO(Mohamed): ID | TODO(Mohamed): role | TODO(Mohamed): fill areas |
+| Name | Student ID | Role | Main areas | Commits/PRs (link) |
+|---|---|---|---|---|
+| Mohamed Soliman | 23101462 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
+| Ahmed Ebrahem | 23102354 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
+| Mahmoud Emad | 23101474 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
+| Kareem Mahmoud | 22101408 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
+| TODO(Mohamed): name | TODO(Mohamed): ID | TODO(Mohamed): role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
+| TODO(Mohamed): name | TODO(Mohamed): ID | TODO(Mohamed): role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
 
 ## Contribution log & AI assistance
 
