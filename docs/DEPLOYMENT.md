@@ -1,43 +1,46 @@
 # Deployment Runbook — PUBG Oracle on EC2 + Caddy HTTPS
 
-> Copy-pasteable steps for deploying to an AWS EC2 instance with a real domain and Let's Encrypt TLS.
+> Copy-pasteable procedure verified live on AWS EC2 (`i-0a52583fd325b9e87`, `3.88.249.194`) with `pubgoracle.duckdns.org` and Let's Encrypt TLS on 2026-11-30.
 
 ## Prerequisites
 
-- An AWS Academy Learner Lab (or any AWS account with EC2/EBS/S3).
-- A domain or free subdomain (e.g. DuckDNS) you can point to the EC2 public IP.
-- SSH key pair already created in the AWS Console.
+- An AWS Academy Learner Lab (or AWS account with EC2/EBS/S3).
+- A domain or free subdomain (e.g. `pubgoracle.duckdns.org`) pointing to the EC2 public IP.
+- SSH key pair (`~/.ssh/pubg-oracle-key.pem`).
 
 ---
 
 ## 1. DNS A Record
 
-Point your domain (e.g. `pubg-oracle.duckdns.org`) to the EC2 instance's **current** public IPv4 address.
+Point your domain (e.g. `pubgoracle.duckdns.org`) to the EC2 instance's current public IPv4 address (`3.88.249.194`). Verify propagation:
 
-> **Learner Lab note:** the public IP changes on every instance/lab restart. Update the A record each time.
+```bash
+dig +short pubgoracle.duckdns.org
+```
+
+> **Learner Lab note:** the public IP changes on every stop/start or lab restart. Update the `A` record each time.
 
 ## 2. Security Group — Inbound Rules
 
-In **AWS Console → EC2 → Security Groups → Edit inbound rules**:
+In **AWS Console → EC2 → Security Groups** (`sg-0a3c55542b8ad80a4` / `pubg-oracle-sg`):
 
 | Type  | Port | Source        | Purpose                                |
 |-------|------|---------------|----------------------------------------|
-| HTTP  | 80   | 0.0.0.0/0     | Let's Encrypt ACME HTTP-01 challenge   |
-| HTTPS | 443  | 0.0.0.0/0     | Caddy TLS termination + all traffic    |
-| SSH   | 22   | *your-IP*/32  | Admin SSH access only                  |
+| HTTP  | 80   | `0.0.0.0/0`   | Let's Encrypt ACME HTTP-01 challenge   |
+| HTTPS | 443  | `0.0.0.0/0`   | Caddy TLS termination + all traffic    |
+| SSH   | 22   | `<your-IP>/32`| Admin SSH access only                  |
 
-**Do NOT open ports 8000 or 8001.** The `api` and `mcp` services use Docker `expose` only and are unreachable from the internet.
+Ensure TCP `8000` and `8001` are **not** present in inbound rules (`api` and `mcp` use Docker `expose` only).
+See [aws-evidence/security-group.txt](aws-evidence/security-group.txt) for the exact before/after AWS CLI output.
 
-## 3. Install Docker + Compose
+## 3. Install Docker + Compose v2 Plugin (AL2023)
 
 ```bash
-# Amazon Linux 2023
 sudo dnf install -y docker git
 sudo systemctl enable --now docker
 sudo usermod -aG docker ec2-user
-# Log out and back in (or run `newgrp docker`) for group change
+# Log out and back in for group change
 
-# Install Docker Compose v2 CLI plugin (`docker compose`)
 sudo mkdir -p /usr/local/lib/docker/cli-plugins
 sudo curl -SL "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" \
   -o /usr/local/lib/docker/cli-plugins/docker-compose
@@ -45,178 +48,178 @@ sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 docker compose version
 ```
 
-## 4. Clone and Configure
+## 4. Clone / Pull and Configure `.env`
 
 ```bash
 git clone https://github.com/xchan404/pubg-oracle.git && cd pubg-oracle
+# Or if already cloned: git pull origin main
 cp .env.example .env
 ```
 
-Edit `.env` and set at minimum:
+Set required values in `.env` (generate strong random secrets with `openssl rand -hex 32`):
 
-```
-DOMAIN=your-subdomain.duckdns.org
-INTERNAL_TOKEN=<a-strong-random-string>
-ADMIN_DASHBOARD_TOKEN=<a-strong-random-string>
+```ini
+DOMAIN=pubgoracle.duckdns.org
+ALLOWED_ORIGINS=https://pubgoracle.duckdns.org
+INTERNAL_TOKEN=<openssl-rand-hex-32>
+ADMIN_DASHBOARD_TOKEN=<openssl-rand-hex-32>
 API_ID=<your-telegram-api-id>
 API_HASH=<your-telegram-api-hash>
 BOT_TOKEN=<your-bot-token>
 MY_CHAT_ID=<your-chat-id>
 ```
 
-Generate MCP tokens:
+Generate hashed MCP tokens (`read` and `write`):
 
 ```bash
-python3 scripts/create_mcp_token.py --user owner --role write --env-only
-# Copy the printed MCP_TOKENS_JSON and MCP_AGENT_TOKEN values into .env
+docker exec pubg-oracle-mcp-1 python scripts/create_mcp_token.py --user reader --role read --env-only
+docker exec pubg-oracle-mcp-1 python scripts/create_mcp_token.py --user owner --role write --env-only
+# Copy the merged JSON list into MCP_TOKENS_JSON in .env and put one write token in MCP_AGENT_TOKEN
 ```
 
-## 5. Prepare EBS Data Volume (first deploy only)
+## 5. Prepare EBS Volume + Swap (`t3.micro` 1 GiB RAM)
+
+First-time EBS setup (`/mnt/pubg-data`):
 
 ```bash
 sudo mkdir -p /mnt/pubg-data/{models,data,sessions}
 sudo chown -R 1000:1000 /mnt/pubg-data
-bash scripts/aws/seed_models.sh   # seed pre-trained models
+bash scripts/aws/seed_models.sh
 ```
 
-## 6. Start the Stack
-
-If you prepared the EBS volume in step 5, include `compose.aws.yaml`:
+On a `t3.micro` (913 MiB RAM, 8 GiB `/` root volume), add a `1.5 GiB` swapfile so Python ML image builds (`xgboost`/`lightgbm`/`catboost`) do not OOM-wedge SSH:
 
 ```bash
-docker compose -f docker-compose.yml -f compose.aws.yaml up -d --build
+sudo dd if=/dev/zero of=/swapfile bs=1M count=1536 status=none
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+```
+
+## 6. Build Sequentially & Start the Stack
+
+Build `api` first so `bot`, `scheduler`, and `mcp` reuse its BuildKit layer cache without running 4 parallel builds in 1 GiB RAM:
+
+```bash
+docker compose -f docker-compose.yml -f compose.aws.yaml build api
+docker compose -f docker-compose.yml -f compose.aws.yaml build bot scheduler mcp
+docker compose -f docker-compose.yml -f compose.aws.yaml pull caddy
+docker compose -f docker-compose.yml -f compose.aws.yaml up -d --no-build
 docker compose -f docker-compose.yml -f compose.aws.yaml ps
 ```
 
-(Without EBS, use default named Docker volumes: `docker compose up -d --build` and `docker compose ps`.)
-
-All five services (`api`, `bot`, `scheduler`, `mcp`, `caddy`) should start; `api`, `scheduler`, `mcp`, and `caddy` show **Up (healthy)** (note: `bot` requires valid Telegram credentials to stay healthy).
+`api`, `mcp`, and `scheduler` show **Up (healthy)** and `caddy` is **Up** on `80`/`443` (`bot` restarts until real Telegram `API_ID`/`BOT_TOKEN` are placed in `.env`). See [aws-evidence/deploy.txt](aws-evidence/deploy.txt).
 
 ---
 
-## Verification Checks
+## Verification Checks (Verified Live on `pubgoracle.duckdns.org`)
 
-Run each of the following from your **local machine** (not the EC2 instance) and paste the real output into [docs/evidence/MCP-AUTH.md](evidence/MCP-AUTH.md).
+Run from an external machine:
 
 ### (a) Health check
 
 ```bash
-curl -i https://<DOMAIN>/healthz
+curl -i https://pubgoracle.duckdns.org/healthz
 ```
 
-**Expected:** `HTTP/2 200` with `{"status":"ok"}`.
-
-Result: **TODO(Mohamed): paste real output / screenshot filename**
+**Expected / Observed:** `HTTP/1.1 200 OK` (`Via: 1.1 Caddy`) with `{"status":"ok"}`. Evidence: [healthz.txt](aws-evidence/healthz.txt).
 
 ### (b) MCP without token → 401
 
 ```bash
-curl -i -s -X POST https://<DOMAIN>/mcp \
+curl -i -s -X POST https://pubgoracle.duckdns.org/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'
 ```
 
-**Expected:** `HTTP/2 401` with `{"error":"unauthorized","detail":"Valid Bearer token required"}`.
+**Expected / Observed:** `HTTP/1.1 401 Unauthorized` with `{"error":"unauthorized","detail":"Valid Bearer token required"}`. Evidence: [mcp-no-token.txt](aws-evidence/mcp-no-token.txt).
 
-Result: **TODO(Mohamed): paste real output**
-
-### (c) MCP with valid read token → initialize & list tools work
+### (c) MCP with valid read token → `initialize` & `tools/list`
 
 ```bash
-# Initialize
-curl -i -s -X POST https://<DOMAIN>/mcp \
+curl -i -s -X POST https://pubgoracle.duckdns.org/mcp \
   -H "Authorization: Bearer <READ_TOKEN>" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"0.1"}}}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"verify-curl","version":"1.0"}}}'
 
-# List tools
-curl -i -s -X POST https://<DOMAIN>/mcp \
+curl -i -s -X POST https://pubgoracle.duckdns.org/mcp \
   -H "Authorization: Bearer <READ_TOKEN>" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
 ```
 
-**Expected:** `HTTP/2 200` SSE responses (`event: message`) containing `serverInfo` for `initialize` and the 7 tools for `tools/list`.
-
-Result: **TODO(Mohamed): paste real output**
+**Expected / Observed:** `HTTP/2 200` SSE (`text/event-stream`), `serverInfo.name: "pubg-oracle"`, and all 7 tools listed. Evidence: [mcp-list-tools.txt](aws-evidence/mcp-list-tools.txt).
 
 ### (d) Read token calling write tool → rejected
 
 ```bash
-curl -i -s -X POST https://<DOMAIN>/mcp \
+curl -i -s -X POST https://pubgoracle.duckdns.org/mcp \
   -H "Authorization: Bearer <READ_TOKEN>" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"set_alert_rule","arguments":{"name":"test","max_price_egp":5000}}}'
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"set_alert_rule","arguments":{"name":"should-fail","max_price_egp":5000}}}'
 ```
 
-**Expected:** Tool result with `"isError":true` and message `Forbidden: user '...' has role 'read'; 'write' role required`.
+**Expected / Observed:** `"isError":true` with `Forbidden: user 'live-reader' has role 'read'; 'write' role required`. Evidence: [mcp-read-write-deny.txt](aws-evidence/mcp-read-write-deny.txt).
 
-Result: **TODO(Mohamed): paste real output**
-
-### (e) Write token: set → list → delete alert rule
+### (e) Write token: `set_alert_rule` → `list_my_alert_rules` → `delete_alert_rule`
 
 ```bash
-# Create a rule
-curl -s -X POST https://<DOMAIN>/mcp \
+curl -s -X POST https://pubgoracle.duckdns.org/mcp \
   -H "Authorization: Bearer <WRITE_TOKEN>" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"set_alert_rule","arguments":{"name":"deploy-test","max_price_egp":5000,"item_keyword":"glacier","min_profit_egp":200,"enabled":true}}}'
+  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"set_alert_rule","arguments":{"name":"verify-rule","max_price_egp":8500,"item_keyword":"glacier","min_profit_egp":300,"enabled":true}}}'
 
-# List rules (should show the newly created rule)
-curl -s -X POST https://<DOMAIN>/mcp \
+curl -s -X POST https://pubgoracle.duckdns.org/mcp \
   -H "Authorization: Bearer <WRITE_TOKEN>" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_my_alert_rules","arguments":{}}}'
+  -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"list_my_alert_rules","arguments":{}}}'
 
-# Delete the rule (use the rule_id from the create response)
-curl -s -X POST https://<DOMAIN>/mcp \
+curl -s -X POST https://pubgoracle.duckdns.org/mcp \
   -H "Authorization: Bearer <WRITE_TOKEN>" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"delete_alert_rule","arguments":{"rule_id":<RULE_ID>}}}'
+  -d '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"delete_alert_rule","arguments":{"rule_id":1}}}'
 ```
 
-**Expected:** Create returns `{"status":"created",...}`, list shows the rule, delete returns success.
-
-Result: **TODO(Mohamed): paste real output for each**
+**Expected / Observed:** Created rule `id: 1`, listed `"count": 1`, deleted `"status": "deleted"`. Evidence: [mcp-write-lifecycle.txt](aws-evidence/mcp-write-lifecycle.txt).
 
 ### (f) Ports 8000 and 8001 closed from outside
 
-```bash
-nc -zv <EC2_PUBLIC_IP> 8000
-nc -zv <EC2_PUBLIC_IP> 8001
+```powershell
+Test-NetConnection -ComputerName 3.88.249.194 -Port 8000
+Test-NetConnection -ComputerName 3.88.249.194 -Port 8001
+curl.exe -i -m 5 http://3.88.249.194:8000/healthz
+curl.exe -i -m 5 http://3.88.249.194:8001/healthz
 ```
 
-**Expected:** Connection refused or timed out (not open).
-
-Result: **TODO(Mohamed): paste real output**
+**Expected / Observed:** `TcpTestSucceeded: False` for both ports; `curl` timed out after 5 s. Evidence: [ports-closed.txt](aws-evidence/ports-closed.txt).
 
 ### (g) Blocked internal routes → 403
 
 ```bash
-curl -i https://<DOMAIN>/rules
-curl -i https://<DOMAIN>/user/someone/rules
-curl -i https://<DOMAIN>/internal/anything
-curl -i -X POST https://<DOMAIN>/mlops/retrain
+curl -i https://pubgoracle.duckdns.org/rules
+curl -i https://pubgoracle.duckdns.org/user
+curl -i https://pubgoracle.duckdns.org/user/someone/rules
+curl -i https://pubgoracle.duckdns.org/internal
+curl -i https://pubgoracle.duckdns.org/internal/anything
+curl -i -X POST https://pubgoracle.duckdns.org/mlops/retrain
 ```
 
-**Expected:** `HTTP/2 403` for each.
-
-Result: **TODO(Mohamed): paste real output**
+**Expected / Observed:** `HTTP/1.1 403 Forbidden` (`Server: Caddy`) for all six requests. Evidence: [caddy-403.txt](aws-evidence/caddy-403.txt).
 
 ---
 
-## Troubleshooting
+## Troubleshooting (Including Real Issues Hit During Deployment)
 
 | Problem | Likely Cause | Fix |
 |---------|-------------|-----|
-| **TLS certificate not issued** | Port 80 blocked in SG, or DNS not pointing to EC2 IP | Open TCP 80 in SG; verify `dig +short <DOMAIN>` returns the EC2 public IP; check `docker compose logs caddy` for ACME errors |
-| **DNS not propagated** | A record just changed | Wait 2–5 min (DuckDNS is usually fast); verify with `nslookup <DOMAIN>` |
-| **MCP healthcheck failing** | `api` not healthy yet, or `INTERNAL_TOKEN` mismatch | Run `docker compose logs mcp`; verify `api` is healthy first (`docker compose ps`); check `INTERNAL_TOKEN` matches between `api` and `mcp` in `.env` |
-| **502 Bad Gateway on /mcp** | `mcp` container crashed or not yet started | `docker compose logs mcp`; check Python import errors; ensure `mcp==2.3.0` is in `requirements.txt` |
-| **Public IP changed after lab restart** | Learner Lab restarted | Update DNS A record; update SSH `/32` SG rule; `docker compose up -d` |
+| **SSH `Connection timed out during banner exchange` during build** | Parallel 4-service ML Docker build exhausted `t3.micro` 913 MiB RAM (0 swap) and `/` disk hit 91% | Reboot instance if wedged, run `docker image prune -af && docker builder prune -af`, add a 1.5 GiB `/swapfile`, and build `api` sequentially before `bot`/`scheduler`/`mcp` |
+| **Caddy returned 200/404 instead of 403 on `/rules` and `/mlops/retrain`** | In Caddy v2 directive order, catch-all `handle` executes before bare `respond @internal_only 403` | Wrap `@internal_only` inside `handle @internal_only { respond 403 }` before `handle /mcp*` and catch-all `handle`; reload Caddy |
+| **TLS certificate not issued** | Port 80 blocked in SG or DNS `A` record not pointing to EC2 IP | Open TCP `80` from `0.0.0.0/0`; check `dig +short pubgoracle.duckdns.org` and `docker compose logs caddy` |
+| **`bot` service restarting** | Placeholder `API_ID=your_api_id_here` / `BOT_TOKEN` in `.env` | Supply real Telegram credentials in `.env` and run `docker compose up -d bot` |
+| **MCP healthcheck failing** | `api` not healthy yet or `INTERNAL_TOKEN` mismatch | Check `docker compose logs mcp`; ensure `api` is healthy and `.env` has matching `INTERNAL_TOKEN` |
