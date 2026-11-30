@@ -1,15 +1,21 @@
-# PUBG Oracle — local multi-container stack
+# PUBG Oracle — multi-container stack (production / HTTPS bonus layout)
 # Run: docker compose up --build
-# Only `api` publishes a port; bot and scheduler talk to it over the internal network.
+# Only Caddy exposes ports 80 and 443. `api` and `mcp` stay on the internal network.
+# For local HTTP dev without a domain (NOT for the bonus demo), run:
+#   docker compose -f docker-compose.yml -f compose.dev.yaml up --build
 services:
   api:
     build: .
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     environment:
       - API_ID=${API_ID}
       - API_HASH=${API_HASH}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:8000}
+      - BOT_TOKEN=${BOT_TOKEN:-}
+      - MY_CHAT_ID=${MY_CHAT_ID:-}
+      - ADMIN_DASHBOARD_TOKEN=${ADMIN_DASHBOARD_TOKEN:-}
+      - INTERNAL_TOKEN=${INTERNAL_TOKEN:-}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://localhost}
       - S3_BUCKET=${S3_BUCKET:-}
       - AWS_REGION=${AWS_REGION:-us-east-1}
     volumes:
@@ -35,7 +41,7 @@ services:
       - TARGET_CHATS=${TARGET_CHATS:-}
       - API_URL=http://api:8000
       - INTERNAL_TOKEN=${INTERNAL_TOKEN:-}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:8000}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://localhost}
     volumes:
       - models-data:/app/models
       - app-data:/app/data
@@ -74,7 +80,66 @@ services:
       retries: 3
       start_period: 30s
 
+  mcp:
+    build: .
+    command: python -m mcp_server
+    expose:
+      - "8001"
+    environment:
+      - API_URL=http://api:8000
+      - INTERNAL_TOKEN=${INTERNAL_TOKEN:-}
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8001
+      - MCP_TOKENS_JSON=${MCP_TOKENS_JSON:-}
+      - MCP_TOKENS_FILE=${MCP_TOKENS_FILE:-}
+      - MCP_LOG_LEVEL=${MCP_LOG_LEVEL:-INFO}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/healthz')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      mcp:
+        condition: service_healthy
+
+  agent:
+    profiles: ["agent"]
+    build: .
+    entrypoint: ["python", "-m", "agent"]
+    environment:
+      - MCP_URL=${MCP_URL:-http://mcp:8001/mcp}
+      - MCP_AGENT_TOKEN=${MCP_AGENT_TOKEN:-}
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4o-mini}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_BASE_URL=${LLM_BASE_URL:-}
+    depends_on:
+      mcp:
+        condition: service_healthy
+
 volumes:
   models-data:
   app-data:
   bot-sessions:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,14 @@
+# LOCAL DEV ONLY — HTTP on localhost without a domain.
+# NOT for the AWS/bonus demo (which requires HTTPS on port 443 via Caddy).
+# Run: docker compose -f docker-compose.yml -f compose.dev.yaml up --build
+services:
+  api:
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  mcp:
+    ports:
+      - "127.0.0.1:8001:8001"
+
+  caddy:
+    profiles: ["tls-disabled-in-local-dev"]

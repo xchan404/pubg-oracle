@@ -30,6 +30,8 @@ COPY services/ ./services/
 COPY scraper/ ./scraper/
 COPY scripts/ ./scripts/
 COPY models/ ./models/
+COPY mcp_server/ ./mcp_server/
+COPY agent/ ./agent/
 
 # Non-root user
 RUN useradd -m -u 1000 appuser \

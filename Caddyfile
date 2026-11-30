@@ -1,0 +1,23 @@
+# PUBG Oracle — Caddy HTTPS Reverse Proxy
+# Terminates TLS (443) for the domain in $DOMAIN and proxies /mcp* to the
+# internal MCP server with response buffering disabled (flush_interval -1)
+# so Streamable HTTP / SSE streaming works cleanly.
+
+{$DOMAIN} {
+	# Block internal-only API endpoints from public internet access.
+	# Use /api/admin/retrain (authenticated) instead of /mlops/retrain.
+	@internal_only {
+		path /mlops/retrain /internal/* /user/* /rules /rules/*
+	}
+	respond @internal_only 403
+
+	handle /mcp* {
+		reverse_proxy mcp:8001 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy api:8000
+	}
+}
