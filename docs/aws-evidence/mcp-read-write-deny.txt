@@ -1,0 +1,25 @@
+# Step 4(d) — Read-Only Token Rejected When Calling Write Tool
+Date: 2026-11-30 20:08:57 +02:00
+Endpoint: https://pubgoracle.duckdns.org/mcp
+
+```bash
+curl -i -s -X POST https://pubgoracle.duckdns.org/mcp \
+  -H "Authorization: Bearer <READ_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"set_alert_rule","arguments":{"name":"should-fail","max_price_egp":5000}}}'
+```
+
+```text
+HTTP/2 200 
+alt-svc: h3=":443"; ma=2592000
+cache-control: no-cache, no-transform
+content-type: text/event-stream
+date: Mon, 30 Nov 2026 18:08:57 GMT
+server: uvicorn
+via: 1.1 Caddy
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Error executing tool set_alert_rule: Forbidden: user 'live-reader' has role 'read'; 'write' role required","type":"text"}],"isError":true}}
+```

@@ -1,0 +1,210 @@
+﻿=== DOCKER COMPOSE PS (pubgoracle.duckdns.org) ===
+NAME                      IMAGE                   COMMAND                  SERVICE     CREATED          STATUS                         PORTS
+pubg-oracle-api-1         pubg-oracle-api         "uvicorn api.main:ap…"   api         3 minutes ago    Up 3 minutes (healthy)         8000/tcp
+pubg-oracle-bot-1         pubg-oracle-bot         "python bot/telegram…"   bot         6 minutes ago    Restarting (1) 9 seconds ago   
+pubg-oracle-caddy-1       caddy:2                 "caddy run --config …"   caddy       3 minutes ago    Up 2 minutes                   0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+pubg-oracle-mcp-1         pubg-oracle-mcp         "python -m mcp_server"   mcp         50 seconds ago   Up 46 seconds (healthy)        8000-8001/tcp
+pubg-oracle-scheduler-1   pubg-oracle-scheduler   "python ops/schedule…"   scheduler   6 minutes ago    Up 5 minutes (healthy)         8000/tcp
+=== LOGS: api ===
+api-1  | INFO:     172.18.0.5:45466 - "GET /config.xml HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45458 - "GET /dump.sql HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45458 - "GET /secrets.json HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45458 - "GET /server.key HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45458 - "GET /.vscode/sftp.json HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45458 - "GET /.npmrc HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45458 - "GET /.bash_history HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45458 - "GET /backup.tar.gz HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45458 - "GET /backup.sql HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45466 - "GET /.ssh/id_ed25519 HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45466 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:45466 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45482 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:45482 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:45482 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:45482 - "GET /static/style.css HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:45482 - "GET /static/app.js HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:45482 - "GET /healthz HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:45482 - "GET /rules HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:45482 - "GET /user/someone/rules HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45482 - "GET /internal/anything HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:45482 - "POST /mlops/retrain HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:37846 - "GET /healthz HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:51988 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:51656 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:43582 - "GET /healthz HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:51666 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:51666 - "GET /static/app.js HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:51666 - "GET /.env HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:51666 - "GET /config.json HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:51666 - "GET /api/config HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:51666 - "GET /.github/copilot-instructions.md HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:51666 - "GET /config.js HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:51666 - "GET /js/env.js HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:51666 - "GET /AGENTS.md HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:51666 - "GET /CLAUDE.md HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:51666 - "GET /README.md HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:34324 - "GET /robots.txt HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:34324 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:34394 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:42496 - "GET /healthz HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:48876 - "GET /healthz HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:54018 - "GET /robots.txt HTTP/1.1" 404 Not Found
+api-1  | INFO:     172.18.0.5:54018 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.4:52926 - "PUT /user/rules HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.4:52932 - "GET /user/rules HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.4:52948 - "DELETE /user/rules/1 HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:53726 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     172.18.0.5:53726 - "GET / HTTP/1.1" 200 OK
+api-1  | INFO:     127.0.0.1:47326 - "GET /healthz HTTP/1.1" 200 OK
+=== LOGS: mcp ===
+mcp-1  | INFO:     Started server process [1]
+mcp-1  | INFO:     Waiting for application startup.
+mcp-1  | 2026-11-30 18:08:47,510 INFO mcp.server.streamable_http_manager StreamableHTTP session manager started
+mcp-1  | INFO:     Application startup complete.
+mcp-1  | INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+mcp-1  | INFO:     172.18.0.5:53604 - "POST /mcp HTTP/1.1" 200 OK
+mcp-1  | 2026-11-30 18:08:57,452 INFO mcp.server.streamable_http Terminating session: None
+mcp-1  | INFO:     172.18.0.5:53604 - "POST /mcp HTTP/1.1" 200 OK
+mcp-1  | 2026-11-30 18:08:57,515 INFO mcp.server.streamable_http Terminating session: None
+mcp-1  | INFO:     172.18.0.5:53604 - "POST /mcp HTTP/1.1" 200 OK
+mcp-1  | 2026-11-30 18:08:57,542 INFO pubg_oracle.mcp.audit ts=2026-11-30T18:08:57.542437+00:00 tool=set_alert_rule user_id=live-reader status=forbidden duration_ms=0.01 detail=Forbidden: user 'live-reader' has role 'read'; 'write' role required
+mcp-1  | 2026-11-30 18:08:57,542 INFO mcp.server.mcpserver.server Tool 'set_alert_rule' failed: "Error executing tool set_alert_rule: Forbidden: user 'live-reader' has role 'read'; 'write' role required"
+mcp-1  | 2026-11-30 18:08:57,543 INFO mcp.server.streamable_http Terminating session: None
+mcp-1  | INFO:     172.18.0.5:53604 - "POST /mcp HTTP/1.1" 200 OK
+mcp-1  | 2026-11-30 18:08:58,969 INFO httpx HTTP Request: PUT http://api:8000/user/rules "HTTP/1.1 200 OK"
+mcp-1  | 2026-11-30 18:08:58,970 INFO pubg_oracle.mcp.audit ts=2026-11-30T18:08:58.970251+00:00 tool=set_alert_rule user_id=live-writer status=ok duration_ms=1400.73 detail=
+mcp-1  | 2026-11-30 18:08:58,971 INFO mcp.server.streamable_http Terminating session: None
+mcp-1  | INFO:     172.18.0.5:53604 - "POST /mcp HTTP/1.1" 200 OK
+mcp-1  | 2026-11-30 18:08:59,055 INFO httpx HTTP Request: GET http://api:8000/user/rules "HTTP/1.1 200 OK"
+mcp-1  | 2026-11-30 18:08:59,057 INFO pubg_oracle.mcp.audit ts=2026-11-30T18:08:59.056987+00:00 tool=list_my_alert_rules user_id=live-writer status=ok duration_ms=31.38 detail=
+mcp-1  | 2026-11-30 18:08:59,058 INFO mcp.server.streamable_http Terminating session: None
+mcp-1  | INFO:     172.18.0.5:53604 - "POST /mcp HTTP/1.1" 200 OK
+mcp-1  | 2026-11-30 18:08:59,123 INFO httpx HTTP Request: DELETE http://api:8000/user/rules/1 "HTTP/1.1 200 OK"
+mcp-1  | 2026-11-30 18:08:59,124 INFO pubg_oracle.mcp.audit ts=2026-11-30T18:08:59.124515+00:00 tool=delete_alert_rule user_id=live-writer status=ok duration_ms=36.79 detail=
+mcp-1  | 2026-11-30 18:08:59,126 INFO mcp.server.streamable_http Terminating session: None
+mcp-1  | INFO:     127.0.0.1:41362 - "GET /healthz HTTP/1.1" 200 OK
+=== LOGS: caddy ===
+caddy-1  | {"level":"info","ts":1796062010.2560306,"logger":"http","msg":"enabling HTTP/3 listener","addr":":443"}
+caddy-1  | {"level":"info","ts":1796062010.259405,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+caddy-1  | {"level":"warn","ts":1796062010.2599332,"logger":"http","msg":"HTTP/2 skipped because it requires TLS","network":"tcp","addr":":80"}
+caddy-1  | {"level":"warn","ts":1796062010.2608538,"logger":"http","msg":"HTTP/3 skipped because it requires TLS","network":"tcp","addr":":80"}
+caddy-1  | {"level":"info","ts":1796062010.2608633,"logger":"http.log","msg":"server running","name":"remaining_auto_https_redirects","protocols":["h1","h2","h3"]}
+caddy-1  | {"level":"info","ts":1796062010.2608707,"logger":"http","msg":"enabling automatic TLS certificate management","domains":["pubgoracle.duckdns.org"]}
+caddy-1  | {"level":"info","ts":1796062010.261221,"msg":"autosaved config (load with --resume flag)","file":"/config/caddy/autosave.json"}
+caddy-1  | {"level":"info","ts":1796062010.2612307,"msg":"serving initial configuration"}
+caddy-1  | {"level":"info","ts":1796062010.267565,"logger":"tls","msg":"storage cleaning happened too recently; skipping for now","storage":"FileStorage:/data/caddy","instance":"1952a83c-986f-42d7-8a2c-ad7a197927ee","try_again":1796148410.2675629,"try_again_in":86399.999999495}
+caddy-1  | {"level":"info","ts":1796062010.2676358,"logger":"tls","msg":"finished cleaning storage units"}
+caddy-1  | {"level":"info","ts":1796062010.2680202,"logger":"tls.obtain","msg":"acquiring lock","identifier":"pubgoracle.duckdns.org"}
+caddy-1  | {"level":"info","ts":1796062010.2702558,"logger":"tls.obtain","msg":"lock acquired","identifier":"pubgoracle.duckdns.org"}
+caddy-1  | {"level":"info","ts":1796062010.2703571,"logger":"tls.obtain","msg":"obtaining certificate","identifier":"pubgoracle.duckdns.org"}
+caddy-1  | {"level":"info","ts":1796062010.2713811,"logger":"http","msg":"creating new account because no account for configured email is known to us","email":"","ca":"https://acme-v02.api.letsencrypt.org/directory","error":"open /data/caddy/acme/acme-v02.api.letsencrypt.org-directory/users/default/default.json: no such file or directory"}
+caddy-1  | {"level":"info","ts":1796062010.2714262,"logger":"http","msg":"ACME account has empty status; registering account with ACME server","contact":[],"location":""}
+caddy-1  | {"level":"info","ts":1796062010.2735598,"logger":"http","msg":"creating new account because no account for configured email is known to us","email":"","ca":"https://acme-v02.api.letsencrypt.org/directory","error":"open /data/caddy/acme/acme-v02.api.letsencrypt.org-directory/users/default/default.json: no such file or directory"}
+caddy-1  | {"level":"info","ts":1796062010.7336962,"logger":"http","msg":"new ACME account registered","contact":[],"status":"valid"}
+caddy-1  | {"level":"info","ts":1796062010.7384398,"logger":"http","msg":"waiting on internal rate limiter","identifiers":["pubgoracle.duckdns.org"],"ca":"https://acme-v02.api.letsencrypt.org/directory","account":""}
+caddy-1  | {"level":"info","ts":1796062010.7384703,"logger":"http","msg":"done waiting on internal rate limiter","identifiers":["pubgoracle.duckdns.org"],"ca":"https://acme-v02.api.letsencrypt.org/directory","account":""}
+caddy-1  | {"level":"info","ts":1796062010.7385035,"logger":"http","msg":"using ACME account","account_id":"https://acme-v02.api.letsencrypt.org/acme/acct/4063651781","account_contact":[]}
+caddy-1  | {"level":"info","ts":1796062010.9768248,"logger":"http.acme_client","msg":"trying to solve challenge","identifier":"pubgoracle.duckdns.org","challenge_type":"http-01","ca":"https://acme-v02.api.letsencrypt.org/directory"}
+caddy-1  | {"level":"info","ts":1796062011.1964498,"logger":"http","msg":"served key authentication","identifier":"pubgoracle.duckdns.org","challenge":"http-01","remote":"23.178.112.103:64377","distributed":false}
+caddy-1  | {"level":"info","ts":1796062011.292571,"logger":"http","msg":"served key authentication","identifier":"pubgoracle.duckdns.org","challenge":"http-01","remote":"3.144.94.33:37922","distributed":false}
+caddy-1  | {"level":"info","ts":1796062011.3981879,"logger":"http","msg":"served key authentication","identifier":"pubgoracle.duckdns.org","challenge":"http-01","remote":"54.188.102.141:54196","distributed":false}
+caddy-1  | {"level":"info","ts":1796062011.5783632,"logger":"http","msg":"served key authentication","identifier":"pubgoracle.duckdns.org","challenge":"http-01","remote":"13.49.225.190:14922","distributed":false}
+caddy-1  | {"level":"info","ts":1796062011.6037374,"logger":"http","msg":"served key authentication","identifier":"pubgoracle.duckdns.org","challenge":"http-01","remote":"54.232.171.185:54396","distributed":false}
+caddy-1  | {"level":"info","ts":1796062011.8672931,"logger":"http","msg":"served key authentication","identifier":"pubgoracle.duckdns.org","challenge":"http-01","remote":"13.229.149.161:33240","distributed":false}
+caddy-1  | {"level":"info","ts":1796062011.926334,"logger":"http","msg":"served key authentication","identifier":"pubgoracle.duckdns.org","challenge":"http-01","remote":"15.240.111.53:56962","distributed":false}
+caddy-1  | {"level":"info","ts":1796062013.2463057,"logger":"http.acme_client","msg":"authorization finalized","identifier":"pubgoracle.duckdns.org","authz_status":"valid"}
+caddy-1  | {"level":"info","ts":1796062013.2463403,"logger":"http.acme_client","msg":"validations succeeded; finalizing order","order":"https://acme-v02.api.letsencrypt.org/acme/order/4063651781/588919904881"}
+caddy-1  | {"level":"info","ts":1796062016.3355668,"logger":"http.acme_client","msg":"got renewal info","names":["pubgoracle.duckdns.org"],"window_start":1801165947,"window_end":1801321397,"selected_time":1801296960,"recheck_after":1796086823.3355558,"explanation_url":""}
+caddy-1  | {"level":"info","ts":1796062016.475315,"logger":"http.acme_client","msg":"got renewal info","names":["pubgoracle.duckdns.org"],"window_start":1801165947,"window_end":1801321397,"selected_time":1801304054,"recheck_after":1796084428.4753041,"explanation_url":""}
+caddy-1  | {"level":"info","ts":1796062016.600033,"logger":"http.acme_client","msg":"got renewal info","names":["pubgoracle.duckdns.org"],"window_start":1801165947,"window_end":1801321397,"selected_time":1801310990,"recheck_after":1796085639.600022,"explanation_url":""}
+caddy-1  | {"level":"info","ts":1796062016.6001084,"logger":"http.acme_client","msg":"successfully downloaded available certificate chains","count":3,"first_url":"https://acme-v02.api.letsencrypt.org/acme/cert/05de2b37dc20c57cf03a6812a92abc1783d6"}
+caddy-1  | {"level":"info","ts":1796062016.6085668,"logger":"tls.obtain","msg":"certificate obtained successfully","identifier":"pubgoracle.duckdns.org","issuer":"acme-v02.api.letsencrypt.org-directory"}
+caddy-1  | {"level":"info","ts":1796062016.6086812,"logger":"tls.obtain","msg":"releasing lock","identifier":"pubgoracle.duckdns.org"}
+caddy-1  | {"level":"info","ts":1796062091.3202565,"logger":"admin.api","msg":"received request","method":"POST","host":"localhost:2019","uri":"/load","remote_ip":"127.0.0.1","remote_port":"33096","headers":{"Content-Type":["application/json"],"Origin":["http://localhost:2019"],"Accept-Encoding":["gzip"],"User-Agent":["Go-http-client/1.1"],"Content-Length":["732"],"Caddy-Config-Source-Adapter":["caddyfile"],"Caddy-Config-Source-File":["/etc/caddy/Caddyfile"]}}
+caddy-1  | {"level":"info","ts":1796062091.3287845,"logger":"admin","msg":"admin endpoint started","address":"localhost:2019","enforce_origin":false,"origins":["//localhost:2019","//[::1]:2019","//127.0.0.1:2019"]}
+caddy-1  | {"level":"info","ts":1796062091.3298407,"logger":"http.auto_https","msg":"server is listening only on the HTTPS port but has no TLS connection policies; adding one to enable TLS","server_name":"srv0","https_port":443}
+caddy-1  | {"level":"info","ts":1796062091.329891,"logger":"http.auto_https","msg":"enabling automatic HTTP->HTTPS redirects","server_name":"srv0"}
+caddy-1  | {"level":"info","ts":1796062091.3315198,"logger":"http","msg":"enabling HTTP/3 listener","addr":":443"}
+caddy-1  | {"level":"info","ts":1796062091.3315508,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+caddy-1  | {"level":"warn","ts":1796062091.3316152,"logger":"http","msg":"HTTP/2 skipped because it requires TLS","network":"tcp","addr":":80"}
+caddy-1  | {"level":"warn","ts":1796062091.3316195,"logger":"http","msg":"HTTP/3 skipped because it requires TLS","network":"tcp","addr":":80"}
+caddy-1  | {"level":"info","ts":1796062091.3316224,"logger":"http.log","msg":"server running","name":"remaining_auto_https_redirects","protocols":["h1","h2","h3"]}
+caddy-1  | {"level":"info","ts":1796062091.3316278,"logger":"http","msg":"enabling automatic TLS certificate management","domains":["pubgoracle.duckdns.org"]}
+caddy-1  | {"level":"info","ts":1796062091.3326714,"logger":"http","msg":"servers shutting down with eternal grace period"}
+caddy-1  | {"level":"info","ts":1796062091.3350544,"msg":"autosaved config (load with --resume flag)","file":"/config/caddy/autosave.json"}
+caddy-1  | {"level":"info","ts":1796062091.3351276,"logger":"admin.api","msg":"load complete"}
+caddy-1  | {"level":"info","ts":1796062091.3393981,"logger":"admin","msg":"stopped previous server","address":"localhost:2019"}
+=== LOGS: scheduler ===
+scheduler-1  | [ops-scheduler] starting; interval=360.0 min
+scheduler-1  | 
+scheduler-1  | [2026-11-30 18:04:03] === scheduler cycle start ===
+scheduler-1  | [freshness] status=empty last=None 24h=0 channels_24h=0
+scheduler-1  | [freshness] WARNING: listings are stale — is the scraper running?
+scheduler-1  | Traceback (most recent call last):
+scheduler-1  | [dataset] FAILED: Base dataset missing: data/parsed/csv/all_parsed_accounts.csv
+scheduler-1  |   File "/app/ops/scheduler.py", line 43, in run_cycle
+scheduler-1  |     report = build_training_dataset()
+scheduler-1  |              ^^^^^^^^^^^^^^^^^^^^^^^^
+scheduler-1  |   File "/app/ml/dataset_builder.py", line 40, in build_training_dataset
+scheduler-1  |     raise FileNotFoundError(f"Base dataset missing: {base_csv}")
+scheduler-1  | FileNotFoundError: Base dataset missing: data/parsed/csv/all_parsed_accounts.csv
+scheduler-1  | ============================================================
+scheduler-1  |    PUBG Market Intelligence - Retraining & Drift Monitor
+scheduler-1  | ============================================================
+scheduler-1  | [ERROR] Failed to count CSV dataset rows: Dataset CSV not found at: /app/data/parsed/csv/all_parsed_accounts.csv
+scheduler-1  | [INFO] Skipping retrain check — dataset CSV not available.
+scheduler-1  | [lifecycle] expired=0 reminded=0 sent=0 failed=0 skipped=0 digest=False
+scheduler-1  | [2026-11-30 18:04:07] === scheduler cycle done ===
+scheduler-1  | [ops-scheduler] sleeping 359.9 min
+=== LOGS: bot ===
+bot-1  | ValueError: invalid literal for int() with base 10: 'your_api_id_here'
+bot-1  | ⏳ جاري تحميل الذكاء الاصطناعي ومحرك التسعير...
+bot-1  | ✅ محرك التسعير جاهز للاصطياد!
+bot-1  | Traceback (most recent call last):
+bot-1  |   File "/app/bot/telegram_bot.py", line 67, in <module>
+bot-1  |     client = TelegramClient('pubg_scraper_session', int(API_ID), API_HASH)
+bot-1  |                                                     ^^^^^^^^^^^
+bot-1  | ValueError: invalid literal for int() with base 10: 'your_api_id_here'
+bot-1  | ⏳ جاري تحميل الذكاء الاصطناعي ومحرك التسعير...
+bot-1  | ✅ محرك التسعير جاهز للاصطياد!
+bot-1  | Traceback (most recent call last):
+bot-1  |   File "/app/bot/telegram_bot.py", line 67, in <module>
+bot-1  |     client = TelegramClient('pubg_scraper_session', int(API_ID), API_HASH)
+bot-1  |                                                     ^^^^^^^^^^^
+bot-1  | ValueError: invalid literal for int() with base 10: 'your_api_id_here'
+bot-1  | Traceback (most recent call last):
+bot-1  |   File "/app/bot/telegram_bot.py", line 67, in <module>
+bot-1  |     client = TelegramClient('pubg_scraper_session', int(API_ID), API_HASH)
+bot-1  |                                                     ^^^^^^^^^^^
+bot-1  | ValueError: invalid literal for int() with base 10: 'your_api_id_here'
+bot-1  | ⏳ جاري تحميل الذكاء الاصطناعي ومحرك التسعير...
+bot-1  | ✅ محرك التسعير جاهز للاصطياد!
+bot-1  | ⏳ جاري تحميل الذكاء الاصطناعي ومحرك التسعير...
+bot-1  | ✅ محرك التسعير جاهز للاصطياد!
+bot-1  | Traceback (most recent call last):
+bot-1  |   File "/app/bot/telegram_bot.py", line 67, in <module>
+bot-1  |     client = TelegramClient('pubg_scraper_session', int(API_ID), API_HASH)
+bot-1  |                                                     ^^^^^^^^^^^
+bot-1  | ValueError: invalid literal for int() with base 10: 'your_api_id_here'
+bot-1  | Traceback (most recent call last):
+bot-1  |   File "/app/bot/telegram_bot.py", line 67, in <module>
+bot-1  | ⏳ جاري تحميل الذكاء الاصطناعي ومحرك التسعير...
+bot-1  | ✅ محرك التسعير جاهز للاصطياد!
+bot-1  |     client = TelegramClient('pubg_scraper_session', int(API_ID), API_HASH)
+bot-1  |                                                     ^^^^^^^^^^^
+bot-1  | ValueError: invalid literal for int() with base 10: 'your_api_id_here'
+bot-1  | Traceback (most recent call last):
+bot-1  |   File "/app/bot/telegram_bot.py", line 67, in <module>
+bot-1  | ⏳ جاري تحميل الذكاء الاصطناعي ومحرك التسعير...
+bot-1  | ✅ محرك التسعير جاهز للاصطياد!
+bot-1  |     client = TelegramClient('pubg_scraper_session', int(API_ID), API_HASH)
+bot-1  |                                                     ^^^^^^^^^^^
+bot-1  | ValueError: invalid literal for int() with base 10: 'your_api_id_here'
+bot-1  | ⏳ جاري تحميل الذكاء الاصطناعي ومحرك التسعير...
+bot-1  | ✅ محرك التسعير جاهز للاصطياد!
+bot-1  | Traceback (most recent call last):
+bot-1  |   File "/app/bot/telegram_bot.py", line 67, in <module>
+bot-1  |     client = TelegramClient('pubg_scraper_session', int(API_ID), API_HASH)
+bot-1  |                                                     ^^^^^^^^^^^
+bot-1  | ValueError: invalid literal for int() with base 10: 'your_api_id_here'
+

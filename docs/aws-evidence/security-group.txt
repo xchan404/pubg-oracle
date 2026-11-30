@@ -1,0 +1,138 @@
+﻿# Security Group Verification — sg-0a3c55542b8ad80a4 (pubg-oracle-sg)
+Date: 2026-11-30 19:45:04 +02:00
+Instance: i-0a52583fd325b9e87 (3.88.249.194)
+
+## BEFORE (aws ec2 describe-security-groups --group-ids sg-0a3c55542b8ad80a4)
+{
+    "SecurityGroups": [
+        {
+            "GroupId": "sg-0a3c55542b8ad80a4",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "-1",
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "project",
+                    "Value": "cse363"
+                }
+            ],
+            "VpcId": "vpc-07bd230cf1328deca",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:992382742407:security-group/sg-0a3c55542b8ad80a4",
+            "OwnerId": "992382742407",
+            "GroupName": "pubg-oracle-sg",
+            "Description": "PUBG Oracle: 8000 public, 22 from my IP only",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 22,
+                    "ToPort": 22,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "196.155.76.216/32"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 8000,
+                    "ToPort": 8000,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        }
+    ]
+}
+
+## AFTER (aws ec2 describe-security-groups --group-ids sg-0a3c55542b8ad80a4)
+{
+    "SecurityGroups": [
+        {
+            "GroupId": "sg-0a3c55542b8ad80a4",
+            "IpPermissionsEgress": [
+                {
+                    "IpProtocol": "-1",
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ],
+            "Tags": [
+                {
+                    "Key": "project",
+                    "Value": "cse363"
+                }
+            ],
+            "VpcId": "vpc-07bd230cf1328deca",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:992382742407:security-group/sg-0a3c55542b8ad80a4",
+            "OwnerId": "992382742407",
+            "GroupName": "pubg-oracle-sg",
+            "Description": "PUBG Oracle: 8000 public, 22 from my IP only",
+            "IpPermissions": [
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 80,
+                    "ToPort": 80,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 22,
+                    "ToPort": 22,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "196.155.70.181/32"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                },
+                {
+                    "IpProtocol": "tcp",
+                    "FromPort": 443,
+                    "ToPort": 443,
+                    "UserIdGroupPairs": [],
+                    "IpRanges": [
+                        {
+                            "CidrIp": "0.0.0.0/0"
+                        }
+                    ],
+                    "Ipv6Ranges": [],
+                    "PrefixListIds": []
+                }
+            ]
+        }
+    ]
+}

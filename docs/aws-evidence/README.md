@@ -46,6 +46,22 @@
 | T7 | Automation — three AWS scripts | PASS | tests/T7.md |
 | T8 | Operational failure — stop/start api, system recovers | PASS | tests/T8.md |
 
+## Bonus Part 2 — Live HTTPS, SG & MCP Verification (2026-11-30)
+
+Verified live against `pubgoracle.duckdns.org` (`3.88.249.194`, `i-0a52583fd325b9e87`, `sg-0a3c55542b8ad80a4`):
+
+| Check | Description | Result | Evidence |
+|---|---|---|---|
+| SG before/after | `sg-0a3c55542b8ad80a4`: `80`/`443` open, `22` IP-restricted, `8000` revoked | PASS | [security-group.txt](security-group.txt) |
+| EC2 stack deploy | Caddy Let's Encrypt TLS + `api`, `mcp`, `scheduler` healthy (`bot` waits for creds) | PASS | [deploy.txt](deploy.txt) |
+| Step 4(a) | `curl -i https://pubgoracle.duckdns.org/healthz` → `200 OK` | PASS | [healthz.txt](healthz.txt) |
+| Step 4(b) | `POST /mcp` without Bearer token → `401 Unauthorized` | PASS | [mcp-no-token.txt](mcp-no-token.txt) |
+| Step 4(c) | `scripts/create_mcp_token.py` + read token `initialize` / `tools/list` → 7 tools | PASS | [mcp-list-tools.txt](mcp-list-tools.txt) |
+| Step 4(d) | Read-only token calling `set_alert_rule` → rejected (`isError: true`) | PASS | [mcp-read-write-deny.txt](mcp-read-write-deny.txt) |
+| Step 4(e) | Write token: `set_alert_rule` → `list_my_alert_rules` → `delete_alert_rule` | PASS | [mcp-write-lifecycle.txt](mcp-write-lifecycle.txt) |
+| Step 4(f) | Ports `8000` and `8001` unreachable from external internet | PASS | [ports-closed.txt](ports-closed.txt) |
+| Step 4(g) | `/rules`, `/user*`, `/internal*`, `/mlops/retrain` → `403 Forbidden` (after `Caddyfile` fix) | PASS | [caddy-403.txt](caddy-403.txt) |
+
 ## Cost note
 
 - **No NAT Gateway** — private subnet has no internet route (cost avoidance).

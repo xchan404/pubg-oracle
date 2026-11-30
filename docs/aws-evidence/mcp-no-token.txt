@@ -1,0 +1,15 @@
+﻿# Step 4(b) — /mcp Without Token Returns 401
+Date: 2026-11-30 20:07:11 +02:00
+
+$ curl -i -s -X POST https://pubgoracle.duckdns.org/mcp -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'
+HTTP/1.1 401 Unauthorized
+Alt-Svc: h3=":443"; ma=2592000
+Content-Length: 63
+Content-Type: application/json
+Date: Mon, 30 Nov 2026 18:07:13 GMT
+Server: uvicorn
+Via: 1.1 Caddy
+Www-Authenticate: Bearer
+
+{"error":"unauthorized","detail":"Valid Bearer token required"}
+

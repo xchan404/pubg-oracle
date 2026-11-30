@@ -1,0 +1,48 @@
+# Step 4(e) — Write Token: Create, List, and Delete Alert Rule
+Date: 2026-11-30 20:08:58 +02:00
+Endpoint: https://pubgoracle.duckdns.org/mcp
+
+## 1. `set_alert_rule`
+
+```bash
+curl -s -X POST https://pubgoracle.duckdns.org/mcp \
+  -H "Authorization: Bearer <WRITE_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"set_alert_rule","arguments":{"name":"verify-rule","max_price_egp":8500,"item_keyword":"glacier","min_profit_egp":300,"enabled":true}}}'
+```
+
+```text
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"text":"{\n  \"status\": \"created\",\n  \"rule\": {\n    \"id\": 1,\n    \"user_id\": \"live-writer\",\n    \"name\": \"verify-rule\",\n    \"item_keyword\": \"glacier\",\n    \"max_price_egp\": 8500.0,\n    \"min_profit_egp\": 300.0,\n    \"enabled\": true,\n    \"created_at\": \"2026-11-30T18:08:58.781760\",\n    \"updated_at\": \"2026-11-30T18:08:58.781760\"\n  }\n}","type":"text"}],"isError":false,"structuredContent":{"status":"created","rule":{"id":1,"user_id":"live-writer","name":"verify-rule","item_keyword":"glacier","max_price_egp":8500.0,"min_profit_egp":300.0,"enabled":true,"created_at":"2026-11-30T18:08:58.781760","updated_at":"2026-11-30T18:08:58.781760"}}}}
+```
+
+## 2. `list_my_alert_rules`
+
+```bash
+curl -s -X POST https://pubgoracle.duckdns.org/mcp \
+  -H "Authorization: Bearer <WRITE_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"list_my_alert_rules","arguments":{}}}'
+```
+
+```text
+event: message
+data: {"jsonrpc":"2.0","id":5,"result":{"content":[{"text":"{\n  \"user_id\": \"live-writer\",\n  \"count\": 1,\n  \"rules\": [\n    {\n      \"id\": 1,\n      \"user_id\": \"live-writer\",\n      \"name\": \"verify-rule\",\n      \"item_keyword\": \"glacier\",\n      \"max_price_egp\": 8500.0,\n      \"min_profit_egp\": 300.0,\n      \"enabled\": true,\n      \"created_at\": \"2026-11-30T18:08:58.781760\",\n      \"updated_at\": \"2026-11-30T18:08:58.781760\"\n    }\n  ]\n}","type":"text"}],"isError":false,"structuredContent":{"user_id":"live-writer","count":1,"rules":[{"id":1,"user_id":"live-writer","name":"verify-rule","item_keyword":"glacier","max_price_egp":8500.0,"min_profit_egp":300.0,"enabled":true,"created_at":"2026-11-30T18:08:58.781760","updated_at":"2026-11-30T18:08:58.781760"}]}}}
+```
+
+## 3. `delete_alert_rule`
+
+```bash
+curl -s -X POST https://pubgoracle.duckdns.org/mcp \
+  -H "Authorization: Bearer <WRITE_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"delete_alert_rule","arguments":{"rule_id":1}}}'
+```
+
+```text
+event: message
+data: {"jsonrpc":"2.0","id":6,"result":{"content":[{"text":"{\n  \"status\": \"deleted\",\n  \"rule_id\": 1\n}","type":"text"}],"isError":false,"structuredContent":{"status":"deleted","rule_id":1}}}
+```

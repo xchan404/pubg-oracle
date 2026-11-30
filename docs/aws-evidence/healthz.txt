@@ -1,0 +1,15 @@
+﻿# Step 4(a) — Live HTTPS Health Check (pubgoracle.duckdns.org)
+Date: 2026-11-30 20:07:11 +02:00
+
+$ curl -i https://pubgoracle.duckdns.org/healthz
+HTTP/1.1 200 OK
+Alt-Svc: h3=":443"; ma=2592000
+Content-Length: 15
+Content-Type: application/json
+Date: Mon, 30 Nov 2026 18:07:12 GMT
+Server: uvicorn
+Vary: Origin
+Via: 1.1 Caddy
+
+{"status":"ok"}
+

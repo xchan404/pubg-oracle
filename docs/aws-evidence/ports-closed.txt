@@ -1,0 +1,39 @@
+﻿# Step 4(f) — Ports 8000 and 8001 Closed from Internet
+Date: 2026-11-30 20:05:38 +02:00
+Source IP: 196.155.70.181 (external client)
+Target IP: 3.88.249.194
+
+## Test-NetConnection -ComputerName 3.88.249.194 -Port 8000
+
+ComputerName RemotePort TcpTestSucceeded
+------------ ---------- ----------------
+3.88.249.194       8000            False
+
+
+
+## Test-NetConnection -ComputerName 3.88.249.194 -Port 8001
+
+ComputerName RemotePort TcpTestSucceeded
+------------ ---------- ----------------
+3.88.249.194       8001            False
+
+
+
+## curl.exe -i -m 5 http://3.88.249.194:8000/healthz
+curl.exe : curl: (28) Connection timed out after 5005 milliseconds
+At line:7 char:10
++ $c8000 = curl.exe -i -m 5 http://3.88.249.194:8000/healthz 2>&1 | Out ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (28) Conn...05 milliseconds:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+## curl.exe -i -m 5 http://3.88.249.194:8001/healthz
+curl.exe : curl: (28) Connection timed out after 5004 milliseconds
+At line:8 char:10
++ $c8001 = curl.exe -i -m 5 http://3.88.249.194:8001/healthz 2>&1 | Out ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (curl: (28) Conn...04 milliseconds:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
