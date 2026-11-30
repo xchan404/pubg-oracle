@@ -47,10 +47,13 @@ def mcp_tool_to_dict(tool: Any) -> dict[str, Any]:
             "description": tool.get("description") or "",
             "parameters": tool.get("inputSchema") or tool.get("parameters") or {"type": "object", "properties": {}},
         }
+    schema = getattr(tool, "input_schema", None)
+    if schema is None:
+        schema = getattr(tool, "inputSchema", None)
     return {
         "name": tool.name,
         "description": tool.description or "",
-        "parameters": getattr(tool, "inputSchema", None) or {"type": "object", "properties": {}},
+        "parameters": schema or {"type": "object", "properties": {}},
     }
 
 

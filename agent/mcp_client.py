@@ -19,8 +19,11 @@ from mcp.client.streamable_http import streamable_http_client
 
 def _extract_tool_output(result: Any) -> str:
     """Extracts text/JSON payload from an MCP CallToolResult."""
-    if getattr(result, "structuredContent", None) is not None:
-        return json.dumps(result.structuredContent, ensure_ascii=False)
+    structured = getattr(result, "structured_content", None)
+    if structured is None:
+        structured = getattr(result, "structuredContent", None)
+    if structured is not None:
+        return json.dumps(structured, ensure_ascii=False)
     parts: list[str] = []
     for item in getattr(result, "content", None) or []:
         text = getattr(item, "text", None)
@@ -68,7 +71,9 @@ class StreamableMCPClient:
         if self._session is None:
             raise RuntimeError("MCP client is not connected")
         result = await self._session.call_tool(name, arguments=arguments)
-        is_error = bool(getattr(result, "isError", False))
+        is_error = bool(
+            getattr(result, "is_error", False) or getattr(result, "isError", False)
+        )
         return is_error, _extract_tool_output(result)
 
 

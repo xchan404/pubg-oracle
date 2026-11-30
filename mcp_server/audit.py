@@ -13,7 +13,16 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import TypeVar
 
+from mcp_server.api_client import BackendAPIError
 from mcp_server.auth import TokenPrincipal, current_principal
+
+try:
+    from mcp.server.mcpserver.exceptions import ToolError
+except ImportError:  # pragma: no cover - fallback for mcp 1.x
+    try:
+        from mcp.server.fastmcp.exceptions import ToolError
+    except ImportError:
+        ToolError = RuntimeError  # type: ignore[assignment,misc]
 
 logger = logging.getLogger("pubg_oracle.mcp.audit")
 
@@ -83,17 +92,17 @@ async def run_audited(
             duration_ms=duration_ms,
             detail=str(exc),
         )
-        raise
-    except ValueError as exc:
+        raise ToolError(str(exc)) from exc
+    except (ValueError, BackendAPIError) as exc:
         duration_ms = (time.perf_counter() - start) * 1000.0
         log_tool_call(
             tool_name=tool_name,
             user_id=uid,
-            status="validation_error",
+            status="validation_error" if isinstance(exc, ValueError) else "backend_error",
             duration_ms=duration_ms,
             detail=str(exc),
         )
-        raise
+        raise ToolError(str(exc)) from exc
     except Exception as exc:
         duration_ms = (time.perf_counter() - start) * 1000.0
         log_tool_call(
