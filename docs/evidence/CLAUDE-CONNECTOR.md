@@ -9,7 +9,7 @@
 1. Open Claude → **Settings → Connectors → Add custom connector**.
 2. Set:
    - **Name:** `PUBG Oracle`
-   - **Remote MCP server URL:** `https://<DOMAIN>/mcp`
+   - **Remote MCP server URL:** `https://pubgoracle.duckdns.org/mcp` (verified live; use `<YOUR_DOMAIN>` if domain changes)
    - **Authentication:** Fixed header / credential
    - **Header:** `Authorization` = `Bearer <token>` (use a write-role token)
 3. Save the connector.

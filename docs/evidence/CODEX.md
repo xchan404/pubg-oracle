@@ -14,7 +14,7 @@
 2. Add to `~/.codex/config.toml`:
    ```toml
    [mcp_servers.pubg_oracle]
-   url = "https://<DOMAIN>/mcp"
+   url = "https://pubgoracle.duckdns.org/mcp"
    bearer_token_env_var = "PUBG_ORACLE_MCP_TOKEN"
    ```
 
