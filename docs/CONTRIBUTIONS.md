@@ -5,13 +5,11 @@
 
 ## Git Author Summary
 
-Raw `git log --format='%an'` / `git shortlog -sn` output (as of commit `92589e5`):
+Raw `git shortlog -sn HEAD` and `git log --format='%an'` output:
 
 ```text
-Count Name
------ ----
-   22 Mohamed Habib
-    6 oracle-dev
+    28  Mohamed Habib
+     6  oracle-dev
 ```
 
 **Note:** Currently only one named git author (`Mohamed Habib`) plus 6 early commits under the generic `oracle-dev` (`dev@local`) identity appear in git history. For the final submission, each team member must configure their own `user.name` and `user.email` and commit under their own name so contributions are attributable.

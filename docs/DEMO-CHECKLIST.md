@@ -6,13 +6,13 @@ Tick-box list in recording order. Each scene is tied to a real feature in the re
 
 ## Pre-Flight (Off Camera)
 
-- [ ] **Domain resolves:** `nslookup <DOMAIN>` returns the EC2 public IP
-- [ ] **Stack healthy:** `docker compose ps` shows `api`, `mcp`, `caddy`, `scheduler` as Up/Healthy
+- [x] **Domain resolves & HTTPS live (verified 2026-11-30):** `pubgoracle.duckdns.org` → `3.88.249.194` (if EC2 restarts later, update DuckDNS `A` record to the new IP)
+- [x] **Stack healthy (verified 2026-11-30):** `api`, `mcp`, `scheduler` Up (healthy) and `caddy` Up on `80`/`443`
 - [ ] **Tokens ready:** one `write` token exported as `MCP_AGENT_TOKEN` / `PUBG_ORACLE_MCP_TOKEN`, one invalid string ready
-- [ ] **LLM key set:** `LLM_API_KEY`, `LLM_PROVIDER`, `LLM_MODEL` exported in shell
-- [ ] **Claude connector configured:** custom connector pointing to `https://<DOMAIN>/mcp` with Bearer token
-- [ ] **Codex config ready:** `~/.codex/config.toml` has `pubg_oracle` entry with `bearer_token_env_var`
-- [ ] **Mobile hotspot ready** (for T6b/T6c if recording those)
+- [ ] **LLM key set:** `LLM_API_KEY`, `LLM_PROVIDER`, `LLM_MODEL` exported in shell / `.env`
+- [ ] **Claude connector configured:** custom connector pointing to `https://pubgoracle.duckdns.org/mcp` with Bearer token
+- [ ] **Codex config ready:** `~/.codex/config.toml` has `pubg_oracle` entry with `bearer_token_env_var` pointing to `https://pubgoracle.duckdns.org/mcp`
+- [ ] **Mobile hotspot ready** (for `T6b`/`T6c` if recording those)
 - [ ] **Screen recorder running** (OBS / built-in)
 - [ ] **Microphone tested** (if doing voice narration)
 - [ ] **All secrets masked** in terminal / editor (never show raw tokens on screen)
@@ -44,10 +44,10 @@ Tick-box list in recording order. Each scene is tied to a real feature in the re
 
 ## Scene 4 — Authentication Rejection (~20 s)
 
-- [ ] Run: `curl -i -s -X POST https://<DOMAIN>/mcp -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'`
-- [ ] **Must be visible:** `HTTP/2 401` and `{"error":"unauthorized","detail":"Valid Bearer token required"}`
+- [ ] Run: `curl -i -s -X POST https://pubgoracle.duckdns.org/mcp -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'`
+- [ ] **Must be visible:** `HTTP/1.1 401 Unauthorized` (or `HTTP/2 401`) and `{"error":"unauthorized","detail":"Valid Bearer token required"}`
 - [ ] Run same with `-H "Authorization: Bearer invalid-token-demo"`
-- [ ] **Must be visible:** `HTTP/2 401` again
+- [ ] **Must be visible:** `401 Unauthorized` again
 
 ---
 
