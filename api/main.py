@@ -65,8 +65,10 @@ def admin_dashboard():
 
 
 from api.dashboards import router as dashboards_router  # noqa: E402
+from api.user_rules import router as user_rules_router  # noqa: E402
 
 app.include_router(dashboards_router)
+app.include_router(user_rules_router)
 
 
 # Load the model

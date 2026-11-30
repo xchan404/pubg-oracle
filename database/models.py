@@ -203,3 +203,22 @@ class CreditLedger(Base):
     reason: Mapped[str] = mapped_column(String(64), nullable=False)
     balance_after: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class UserAlertRule(Base):
+    """Per-user deal alert rule managed via API / MCP."""
+    __tablename__ = "user_alert_rules"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(80), nullable=False)
+    item_keyword: Mapped[str] = mapped_column(String(120), default="")
+    max_price_egp: Mapped[float] = mapped_column(Float, nullable=False)
+    min_profit_egp: Mapped[float] = mapped_column(Float, default=0.0)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "name", name="uq_user_alert_rule_name"),
+    )
