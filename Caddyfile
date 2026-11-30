@@ -7,9 +7,11 @@
 	# Block internal-only API endpoints from public internet access.
 	# Use /api/admin/retrain (authenticated) instead of /mlops/retrain.
 	@internal_only {
-		path /mlops/retrain /internal/* /user/* /rules /rules/*
+		path /mlops/retrain /internal /internal/* /user /user/* /rules /rules/*
 	}
-	respond @internal_only 403
+	handle @internal_only {
+		respond 403
+	}
 
 	handle /mcp* {
 		reverse_proxy mcp:8001 {
