@@ -42,7 +42,7 @@
 | T3 | Persistence — data survives container recreate | PASS | tests/T3.md |
 | T4 | Storage protection — S3 versioning + presigned URL + public denied | PASS | tests/T4.md |
 | T5 | Recovery — snapshot restore, read record | PASS | tests/T5.md |
-| T6 | Security — 8000 allowed, DB port blocked, SSH restricted, iam denied | PASS (c not tested) | tests/T6.md |
+| T6 | Security — 8000 allowed, DB port blocked, SSH restricted, iam denied | PARTIAL (T6b to re-run/confirm; T6c NOT YET RUN) | tests/T6.md, tests/T6c.md |
 | T7 | Automation — three AWS scripts | PASS | tests/T7.md |
 | T8 | Operational failure — stop/start api, system recovers | PASS | tests/T8.md |
 
