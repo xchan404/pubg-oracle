@@ -95,7 +95,8 @@ curl -s https://$DOMAIN/healthz
 | `VODAFONE_CASH_NUMBER` / `INSTAPAY_HANDLE` | Manual payment collection details |
 | `MIN_PROFIT_THRESHOLD` | Minimum profit (EGP) for deal alerts |
 | `TARGET_CHATS` | Comma-separated target chats for the bot |
-| `INTERNAL_TOKEN` | Token for bot → API deal push |
+| `INTERNAL_TOKEN` | Shared token for bot/MCP → API internal calls and `/user/*` scoping |
+| `ADMIN_DASHBOARD_TOKEN` | Admin dashboard/API token (otherwise generated under `logs/`) |
 | `SCHEDULER_INTERVAL_MINUTES` | Scheduler cadence (default 360) |
 | `ALLOWED_ORIGINS` | CORS origins (comma-separated) |
 | `S3_BUCKET` | S3 bucket name (empty disables S3) |
@@ -218,6 +219,7 @@ Run `python -m pytest -q` (221 tests: 211 core + 10 MCP/auth/scoping/agent tests
 | Telegram bot requires real credentials (`API_ID`, `API_HASH`, `BOT_TOKEN`, `MY_CHAT_ID`); without them it restarts | Accepted; operator supplies real credentials in `.env` on the instance (never committed) |
 | No dataset CSV uploaded by default, so scheduler and market endpoints can return empty data | Accepted; `/evaluate` still works with pre-trained `models/*.pkl`, and dataset populates as listings are scraped/evaluated |
 | Model quality limits and distribution drift on evolving Arabic listing slang | Partially mitigated via conformal prediction intervals, PSI drift check in `/mlops/status`, and feedback-loop retraining |
+| Internal `/user/*` API trusts `X-User-Id` supplied by the MCP server; with an empty `INTERNAL_TOKEN` the trust boundary is the Docker network | Set a strong `INTERNAL_TOKEN` in `.env`; Caddy blocks `/user/*` from the internet and neither `api` nor `mcp` publishes a port |
 
 ## Team and contributions
 
