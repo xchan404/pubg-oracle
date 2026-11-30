@@ -188,7 +188,7 @@ Then run `/mcp` in Codex to confirm `pubg_oracle` and its tools are listed.
 
 ## Testing
 
-Run `python -m pytest -q` (221 tests: 211 core + 10 MCP/auth/scoping/agent tests). Test evidence T1–T8 lives in `docs/aws-evidence/` (AWS console/CLI outputs). Bonus demo shot list is in [docs/demo-script.md](docs/demo-script.md) and verification status is tracked in [docs/bonus-checklist.md](docs/bonus-checklist.md).
+Run `python -m pytest -q` — **221 tests passed** (211 core + 10 MCP/auth/scoping/agent, verified on Python 3.12, 12.25 s). Test evidence T1–T8 lives in [docs/aws-evidence/](docs/aws-evidence/README.md) (AWS console/CLI outputs). Bonus demo shot list is in [docs/demo-script.md](docs/demo-script.md), recording checklist in [docs/DEMO-CHECKLIST.md](docs/DEMO-CHECKLIST.md), and verification status is tracked in [docs/bonus-checklist.md](docs/bonus-checklist.md). The deployment runbook is at [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Troubleshooting
 
@@ -225,14 +225,14 @@ Run `python -m pytest -q` (221 tests: 211 core + 10 MCP/auth/scoping/agent tests
 
 | Name | Student ID | Role | What they did |
 |---|---|---|---|
-| Mohamed Soliman | 23101462 | TBD | TO FILL |
-| Ahmed Ebrahem | 23102354 | TBD | TO FILL |
-| Mahmoud Emad | 23101474 | TBD | TO FILL |
-| Kareem Mahmoud | 22101408 | TBD | TO FILL |
-| TBD | TBD | TBD | TO FILL |
-| TBD | TBD | TBD | TO FILL |
+| Mohamed Soliman | 23101462 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas |
+| Ahmed Ebrahem | 23102354 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas |
+| Mahmoud Emad | 23101474 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas |
+| Kareem Mahmoud | 22101408 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas |
+| TODO(Mohamed): name | TODO(Mohamed): ID | TODO(Mohamed): role | TODO(Mohamed): fill areas |
+| TODO(Mohamed): name | TODO(Mohamed): ID | TODO(Mohamed): role | TODO(Mohamed): fill areas |
 
 ## Contribution log & AI assistance
 
-- Initial repository commits were authored under `Mohamed Habib (xchan404)` and `oracle-dev`.
+- Initial repository commits were authored under `Mohamed Habib (xchan404)` and `oracle-dev`. See [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) for the full `git shortlog` breakdown.
 - AI assistance (Cursor/Codex) was used for scaffolding, refactoring, and documentation; all code was reviewed and tested by the team. No credentials are committed.
