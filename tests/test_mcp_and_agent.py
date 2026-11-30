@@ -23,19 +23,16 @@ import threading
 import time
 
 import httpx
-import httpx2
 import pytest
 import uvicorn
 from fastapi import FastAPI
-from mcp.client.session import ClientSession
-from mcp.client.streamable_http import streamable_http_client
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from agent.llm import TurnResult, ToolCallRequest
+from agent.llm import ToolCallRequest, TurnResult
 from agent.mcp_client import StreamableMCPClient
 from agent.runner import MAX_TOOL_RESULT_CHARS, SYSTEM_PROMPT, run_agent_task, truncate_tool_output
 from api.user_rules import router as user_rules_router

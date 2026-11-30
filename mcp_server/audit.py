@@ -11,7 +11,6 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
-from typing import TypeVar
 
 from mcp_server.api_client import BackendAPIError
 from mcp_server.auth import TokenPrincipal, current_principal
@@ -25,8 +24,6 @@ except ImportError:  # pragma: no cover - fallback for mcp 1.x
         ToolError = RuntimeError  # type: ignore[assignment,misc]
 
 logger = logging.getLogger("pubg_oracle.mcp.audit")
-
-T = TypeVar("T")
 
 
 def require_principal(required_role: str = "read") -> TokenPrincipal:
@@ -63,7 +60,7 @@ def log_tool_call(
     )
 
 
-async def run_audited(
+async def run_audited[T](
     tool_name: str,
     required_role: str,
     fn: Callable[[TokenPrincipal], Awaitable[T]],

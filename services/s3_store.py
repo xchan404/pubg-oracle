@@ -10,7 +10,6 @@ so local dev keeps working without S3.
 
 import logging
 import os
-from typing import Optional
 
 logger = logging.getLogger("pubg_s3")
 
@@ -35,7 +34,7 @@ def configured() -> bool:
     return bool(S3_BUCKET)
 
 
-def upload_file(local_path: str, key: str) -> Optional[str]:
+def upload_file(local_path: str, key: str) -> str | None:
     """Upload a local file to s3://BUCKET/key. Returns the key on success."""
     client = _client()
     if client is None:
@@ -49,7 +48,7 @@ def upload_file(local_path: str, key: str) -> Optional[str]:
         return None
 
 
-def download_file(key: str, local_path: str) -> Optional[str]:
+def download_file(key: str, local_path: str) -> str | None:
     """Download s3://BUCKET/key to local_path. Returns local_path on success."""
     client = _client()
     if client is None:
@@ -85,7 +84,7 @@ def list_versions(prefix: str = "") -> list:
         return []
 
 
-def generate_presigned_url(key: str, expiry_seconds: int = 300) -> Optional[str]:
+def generate_presigned_url(key: str, expiry_seconds: int = 300) -> str | None:
     """Generate a short-lived presigned GET URL for a key."""
     client = _client()
     if client is None:
