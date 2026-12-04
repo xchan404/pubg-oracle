@@ -40,6 +40,7 @@ services:
       - MY_CHAT_ID=${MY_CHAT_ID:-}
       - ADMIN_DASHBOARD_TOKEN=${ADMIN_DASHBOARD_TOKEN:-}
       - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-pubg}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-pubg_oracle}}
+      - DB_APP_NAME=api
       - INTERNAL_TOKEN=${INTERNAL_TOKEN:-}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://localhost}
       - S3_BUCKET=${S3_BUCKET:-}
@@ -72,6 +73,7 @@ services:
       - INTERNAL_TOKEN=${INTERNAL_TOKEN:-}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://localhost}
       - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-pubg}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-pubg_oracle}}
+      - DB_APP_NAME=bot
     volumes:
       - models-data:/app/models
       - app-data:/app/data
@@ -99,6 +101,7 @@ services:
       - AWS_REGION=${AWS_REGION:-us-east-1}
       - API_URL=http://api:8000
       - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-pubg}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-pubg_oracle}}
+      - DB_APP_NAME=scheduler
     volumes:
       - models-data:/app/models
       - app-data:/app/data

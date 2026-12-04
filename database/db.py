@@ -70,6 +70,8 @@ def make_engine(url: str | None = None) -> Engine:
 
     return create_engine(
         resolved,
+        # Shows up in pg_stat_activity, so each container's connections are visible.
+        connect_args={"application_name": os.getenv("DB_APP_NAME", "pubg-oracle")},
         pool_pre_ping=True,
         pool_size=_int_env("DB_POOL_SIZE", 3),
         max_overflow=_int_env("DB_MAX_OVERFLOW", 2),

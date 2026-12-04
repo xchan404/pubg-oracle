@@ -126,3 +126,39 @@ def test_init_db_idempotent(tmp_path):
     dbmod.init_db(eng)
     from sqlalchemy import inspect
     assert "checkpoints" in inspect(eng).get_table_names()
+
+
+class TestAnonymizer:
+    """Synthetic values only."""
+
+    def _anon(self):
+        from scripts.migrate_sqlite_to_postgres import Anonymizer
+        return Anonymizer("unit-test-salt")
+
+    def test_scrubs_handles_links_phones(self):
+        a = self._anon()
+        src = ("حساب للبيع @Fake_Seller99 او t.me/fake_seller99 "
+               "واتساب wa.me/201000000000 رقم 01012345678 او ٠١٠١٢٣٤٥٦٧٨ السعر 9500")
+        out = a.scrub_text(src)
+        assert "Fake_Seller99" not in out and "fake_seller99" not in out
+        assert "01012345678" not in out and "٠١٠١٢٣٤٥٦٧٨" not in out
+        assert "wa.me/2010" not in out
+        assert "9500" in out          # prices untouched
+        assert "@user_" in out and "<phone_" in out
+
+    def test_deterministic_per_salt(self):
+        a, b = self._anon(), self._anon()
+        assert a.scrub_text("@SomeOne_1") == b.scrub_text("@someone_1")
+
+    def test_user_row_fields(self):
+        a = self._anon()
+        row = a.row("users", {"username": "fake", "first_name": "Fake",
+                              "telegram_id": 123456})
+        assert row["username"].startswith("user_")
+        assert row["first_name"].startswith("name_")
+        assert row["telegram_id"] != 123456 and len(str(row["telegram_id"])) == 15
+
+    def test_requires_salt(self):
+        from scripts.migrate_sqlite_to_postgres import Anonymizer
+        with pytest.raises(SystemExit):
+            Anonymizer("")
