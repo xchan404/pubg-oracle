@@ -3,18 +3,22 @@ Data Freshness Monitor (Week 1)
 Answers the only question that matters for a market-intelligence product:
 "how old is the newest listing?"
 
-Read-only by design: opens SQLite in `mode=ro` so it can run from health
-checks and dashboards without ever taking a write lock.
+Read-only by design: only SELECT queries. By default it uses the shared
+application engine (PostgreSQL in production via DATABASE_URL). Passing a
+SQLite file path opens that file read-only (`mode=ro`), which the unit tests
+and offline tools use.
 """
 
-import sqlite3
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.exc import SQLAlchemyError
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = PROJECT_ROOT / "data" / "raw" / "sqlite" / "pubg_accounts.db"
+sys.path.append(str(PROJECT_ROOT))
 
 DEFAULT_STALE_HOURS = 24.0
 
@@ -34,7 +38,6 @@ def _parse_ts(raw: str) -> datetime | None:
 def get_freshness(db_path: Path | str | None = None,
                   stale_after_hours: float = DEFAULT_STALE_HOURS) -> dict:
     """Returns freshness KPIs for the listings store."""
-    path = Path(db_path) if db_path else DB_PATH
     empty = {
         "status": "missing",
         "is_stale": True,
@@ -46,39 +49,46 @@ def get_freshness(db_path: Path | str | None = None,
         "channels_24h": 0,
         "stale_after_hours": stale_after_hours,
     }
-    if not path.exists():
-        return empty
+    if db_path is not None:
+        path = Path(db_path)
+        if not path.exists():
+            return empty
+        uri = f"sqlite:///file:{quote(path.as_posix())}?mode=ro&uri=true"
+        eng = create_engine(uri, connect_args={"timeout": 5})
+        owns_engine = True
+    else:
+        from database.db import engine as eng
+        owns_engine = False
 
-    uri = f"file:{quote(path.as_posix())}?mode=ro"
     try:
-        conn = sqlite3.connect(uri, uri=True, timeout=5)
-    except sqlite3.Error:
-        return {**empty, "status": "unreadable"}
+        with eng.connect() as conn:
+            if not inspect(conn).has_table("raw_messages"):
+                return {**empty, "status": "missing"}
+            total = conn.execute(text("SELECT COUNT(*) FROM raw_messages")).scalar()
+            if not total:
+                return {**empty, "status": "empty"}
 
-    try:
-        total = conn.execute("SELECT COUNT(*) FROM raw_messages").fetchone()[0]
-        if not total:
-            return {**empty, "status": "empty"}
+            last_raw = conn.execute(text("SELECT MAX(date) FROM raw_messages")).scalar()
+            now = datetime.now(UTC)
+            cutoff_24 = (now - timedelta(hours=24)).isoformat()
+            cutoff_7d = (now - timedelta(days=7)).isoformat()
 
-        last_raw = conn.execute("SELECT MAX(date) FROM raw_messages").fetchone()[0]
-        now = datetime.now(UTC)
-        cutoff_24 = (now - timedelta(hours=24)).isoformat()
-        cutoff_7d = (now - timedelta(days=7)).isoformat()
-
-        listings_24h = conn.execute(
-            "SELECT COUNT(*) FROM raw_messages WHERE date >= ?", (cutoff_24,)
-        ).fetchone()[0]
-        listings_7d = conn.execute(
-            "SELECT COUNT(*) FROM raw_messages WHERE date >= ?", (cutoff_7d,)
-        ).fetchone()[0]
-        channels_24h = conn.execute(
-            "SELECT COUNT(DISTINCT channel_username) FROM raw_messages WHERE date >= ?",
-            (cutoff_24,),
-        ).fetchone()[0]
-    except sqlite3.Error:
+            listings_24h = conn.execute(
+                text("SELECT COUNT(*) FROM raw_messages WHERE date >= :c"), {"c": cutoff_24}
+            ).scalar()
+            listings_7d = conn.execute(
+                text("SELECT COUNT(*) FROM raw_messages WHERE date >= :c"), {"c": cutoff_7d}
+            ).scalar()
+            channels_24h = conn.execute(
+                text("SELECT COUNT(DISTINCT channel_username) FROM raw_messages "
+                     "WHERE date >= :c"),
+                {"c": cutoff_24},
+            ).scalar()
+    except SQLAlchemyError:
         return {**empty, "status": "unreadable"}
     finally:
-        conn.close()
+        if owns_engine:
+            eng.dispose()
 
     last_dt = _parse_ts(last_raw)
     hours_since = round((now - last_dt).total_seconds() / 3600, 1) if last_dt else None

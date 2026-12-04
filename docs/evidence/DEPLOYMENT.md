@@ -1,7 +1,7 @@
 # Deployment Evidence — EC2 + EBS + Caddy HTTPS
 
 **Status:** **DONE** (2026-11-30)
-**Target Instance:** `i-0a52583fd325b9e87` (`pubg-oracle`, `t3.micro`, AWS Account `992382742407`, `us-east-1`)
+**Target Instance:** `i-0a52583fd325b9e87` (`pubg-oracle`, `t3.micro`, AWS Account `<account-id>`, `us-east-1`)
 **Public IP:** `3.88.249.194`
 **Domain:** `pubgoracle.duckdns.org` (DNS `A` record → `3.88.249.194`)
 **Security Group:** `sg-0a3c55542b8ad80a4` (`pubg-oracle-sg`)

@@ -1,218 +1,228 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <!-- PUBG Oracle architecture, updated 2026-12-04 for the PostgreSQL db container.
+       How to read: boxes are real AWS resources or containers; solid arrows are traffic, numbered in the
+       order described in README.md; the red box lists the paths that are blocked (measured in T6). -->
   <defs>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
-    </marker>
-    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
-    </marker>
-    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
-    </marker>
-    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6D28D9"/>
-    </marker>
-    <filter id="shadow" x="-3%" y="-3%" width="106%" height="106%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
-    </filter>
+    <marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#1D4ED8"/></marker>
+    <marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#6D28D9"/></marker>
+    <marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#0F766E"/></marker>
+    <marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#15803D"/></marker>
+    <marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#B45309"/></marker>
+    <marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#475569"/></marker>
+    <filter id="sh" x="-3%" y="-3%" width="106%" height="106%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.10"/></filter>
+    <style>
+      .t  { font-size: 21px; font-weight: 700; fill: #0F172A; }
+      .tw { font-size: 21px; font-weight: 700; fill: #FFFFFF; }
+      .b  { font-size: 16px; fill: #334155; }
+      .bs { font-size: 15px; fill: #334155; }
+      .k  { font-size: 16px; font-weight: 700; }
+      .g  { font-size: 19px; font-weight: 700; }
+      .n  { font-size: 15px; font-weight: 700; }
+    </style>
   </defs>
 
-  <!-- Canvas background -->
   <rect width="1920" height="1080" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="1920" height="64" fill="#0F172A"/>
+  <text x="28" y="42" fill="#FFFFFF" font-size="27" font-weight="700">PUBG Oracle — AWS architecture with a separate PostgreSQL container (CSE363)</text>
+  <text x="1892" y="41" fill="#94A3B8" font-size="17" text-anchor="end">updated 2026-12-04 · us-east-1</text>
 
-  <!-- Header -->
-  <rect x="0" y="0" width="1920" height="72" fill="#0F172A"/>
-  <text x="40" y="45" fill="#FFFFFF" font-size="28" font-weight="700">PUBG Oracle — Final Cloud, MCP &amp; AI Agent Architecture (CSE363)</text>
-  <text x="1880" y="44" fill="#94A3B8" font-size="18" text-anchor="end">HTTPS :443 (Caddy) -&gt; Streamable HTTP /mcp -&gt; FastAPI :8000 -&gt; EBS / S3</text>
+  <!-- ============ LEFT: Internet ============ -->
+  <text x="28" y="98" class="g" fill="#1E3A8A">Internet</text>
 
-  <!-- GROUP 1: INTERNET & CLIENTS -->
-  <rect x="28" y="96" width="445" height="954" rx="16" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2.5" stroke-dasharray="10,6"/>
-  <text x="48" y="130" fill="#1E3A8A" font-size="22" font-weight="700">1. Internet &amp; External Clients</text>
+  <rect x="24" y="112" width="316" height="118" rx="12" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2" filter="url(#sh)"/>
+  <text x="40" y="144" class="t">Users (browser)</text>
+  <text x="40" y="172" class="b">Dashboard, /evaluate, admin</text>
+  <text x="40" y="198" class="b" fill="#1D4ED8">https://&lt;domain&gt;/</text>
 
-  <!-- Client 0: Browser Users -->
-  <rect x="48" y="155" width="355" height="105" rx="12" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2" filter="url(#shadow)"/>
-  <text x="66" y="190" fill="#0F172A" font-size="20" font-weight="700">Users (Web / Telegram)</text>
-  <text x="66" y="218" fill="#334155" font-size="16">Dashboard, /evaluate, Admin &amp; Bot UI</text>
-  <text x="66" y="242" fill="#1D4ED8" font-size="15" font-weight="600">HTTPS https://&lt;domain&gt;/</text>
+  <rect x="24" y="300" width="316" height="140" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#sh)"/>
+  <text x="40" y="332" class="t">AI clients (MCP)</text>
+  <text x="40" y="360" class="b">Claude connector, Codex CLI,</text>
+  <text x="40" y="384" class="b">in-app agent (agent/)</text>
+  <text x="40" y="410" class="b" fill="#6D28D9">Bearer &lt;token&gt; → /mcp</text>
 
-  <!-- Client 1: Claude -->
-  <rect x="48" y="285" width="355" height="118" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
-  <text x="66" y="320" fill="#0F172A" font-size="20" font-weight="700">Claude Custom Connector</text>
-  <text x="66" y="348" fill="#334155" font-size="16">Remote MCP Client (Streamable HTTP)</text>
-  <text x="66" y="374" fill="#6D28D9" font-size="15" font-weight="600">Header: Authorization: Bearer &lt;token&gt;</text>
+  <rect x="24" y="470" width="316" height="300" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="8,5"/>
+  <text x="40" y="502" class="t" fill="#991B1B">Blocked paths (T6)</text>
+  <text x="40" y="532" class="b" fill="#7F1D1D">measured 2026-12-04, time out:</text>
+  <text x="40" y="566" class="k" fill="#B91C1C">✗ :5432 PostgreSQL</text>
+  <text x="40" y="596" class="k" fill="#B91C1C">✗ :8000 api   ✗ :8001 mcp</text>
+  <text x="40" y="626" class="bs" fill="#7F1D1D">expected, not yet measured (T6c):</text>
+  <text x="40" y="650" class="k" fill="#B91C1C">✗ :22 from any other IP</text>
+  <text x="40" y="690" class="k" fill="#15803D">✓ allowed: api → db:5432</text>
+  <text x="40" y="714" class="bs" fill="#14532D">inside the Compose network</text>
+  <text x="40" y="746" class="k" fill="#15803D">✓ allowed: :443 / :80 to Caddy</text>
 
-  <!-- Client 2: Codex -->
-  <rect x="48" y="428" width="355" height="118" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#shadow)"/>
-  <text x="66" y="463" fill="#0F172A" font-size="20" font-weight="700">Codex CLI (/mcp)</text>
-  <text x="66" y="491" fill="#334155" font-size="16">~/.codex/config.toml -&gt; /mcp</text>
-  <text x="66" y="517" fill="#6D28D9" font-size="15" font-weight="600">Env: PUBG_ORACLE_MCP_TOKEN</text>
+  <rect x="24" y="800" width="316" height="120" rx="12" fill="#FFFFFF" stroke="#0369A1" stroke-width="2" filter="url(#sh)"/>
+  <text x="40" y="832" class="t">Telegram platform</text>
+  <text x="40" y="860" class="b">Market channels, bot users</text>
+  <text x="40" y="886" class="b" fill="#0369A1">API_ID / API_HASH / BOT_TOKEN</text>
 
-  <!-- Client 3: In-App AI Agent -->
-  <rect x="48" y="571" width="355" height="135" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5" filter="url(#shadow)"/>
-  <text x="66" y="606" fill="#0F172A" font-size="20" font-weight="700">In-App AI Agent (agent/)</text>
-  <text x="66" y="634" fill="#334155" font-size="16">python -m agent "task" (max 8 steps)</text>
-  <text x="66" y="660" fill="#334155" font-size="16">Runtime tools/list + LLM tool loop</text>
-  <text x="66" y="686" fill="#0F766E" font-size="15" font-weight="600">Bearer MCP_AGENT_TOKEN (per-user)</text>
+  <rect x="24" y="944" width="316" height="112" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="40" y="972" class="n" fill="#0F172A">How to read</text>
+  <text x="40" y="994" class="bs">Solid arrow = traffic, number =</text>
+  <text x="40" y="1014" class="bs">step in README. Dashed arrow =</text>
+  <text x="40" y="1034" class="bs">batch copy. Dashed box = boundary.</text>
 
-  <!-- External: Telegram -->
-  <rect x="48" y="830" width="355" height="130" rx="12" fill="#FFFFFF" stroke="#0284C7" stroke-width="2" filter="url(#shadow)"/>
-  <text x="66" y="868" fill="#0F172A" font-size="20" font-weight="700">Telegram Platform</text>
-  <text x="66" y="897" fill="#334155" font-size="16">Market Channels + Bot Subscribers</text>
-  <text x="66" y="925" fill="#0369A1" font-size="15" font-weight="600">API_ID / API_HASH / BOT_TOKEN</text>
+  <!-- ============ VPC ============ -->
+  <rect x="440" y="80" width="1060" height="984" rx="18" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
+  <text x="500" y="110" class="g" fill="#0F172A">AWS VPC 10.0.0.0/16 (vpc-07bd230cf1328deca) · Internet Gateway igw-0c8ddefda9b81cb30</text>
 
-  <!-- GROUP 2: AWS EC2 INSTANCE -->
-  <rect x="555" y="96" width="1335" height="954" rx="16" fill="#FFFFFF" stroke="#475569" stroke-width="2.5"/>
-  <text x="580" y="130" fill="#0F172A" font-size="22" font-weight="700">2. AWS EC2 Instance (t3.micro, Amazon Linux 2023, us-east-1a, Public VPC Subnet)</text>
 
-  <!-- Security Group Banner -->
-  <rect x="580" y="148" width="1285" height="58" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
-  <text x="600" y="183" fill="#92400E" font-size="18" font-weight="700">Security Group (sg-0a3c55542b8ad80a4):</text>
-  <text x="990" y="183" fill="#78350F" font-size="17" font-weight="600">Allow TCP 443 &amp; 80 (0.0.0.0/0) | Allow TCP 22 (My IP/32) | Ports 8000 &amp; 8001 CLOSED externally</text>
+  <!-- Public subnet -->
+  <rect x="470" y="122" width="1010" height="758" rx="14" fill="#F0FDF4" stroke="#16A34A" stroke-width="2" stroke-dasharray="10,6"/>
+  <text x="1466" y="146" text-anchor="end" class="k" fill="#166534">Public subnet 10.0.1.0/24 · route 0.0.0.0/0 → IGW · us-east-1a</text>
 
-  <!-- GROUP 3: DOCKER COMPOSE INTERNAL NETWORK -->
-  <rect x="580" y="226" width="985" height="800" rx="14" fill="#F1F5F9" stroke="#64748B" stroke-width="2" stroke-dasharray="8,5"/>
-  <text x="602" y="260" fill="#1E293B" font-size="20" font-weight="700">3. Docker Compose Internal Network (No Direct DB/API Exposure)</text>
+  <!-- Security group band -->
+  <rect x="490" y="158" width="970" height="54" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+  <text x="506" y="182" class="k" fill="#92400E">Security group sg-0a3c55542b8ad80a4</text>
+  <text x="506" y="203" class="bs" fill="#78350F">inbound: 443, 80 from 0.0.0.0/0 · 22 from the admin /32 only · no rule for 5432, 8000, 8001</text>
+
+  <!-- EC2 instance -->
+  <rect x="490" y="226" width="970" height="642" rx="14" fill="#F8FAFC" stroke="#EA580C" stroke-width="2.5"/>
+  <text x="506" y="254" class="k" fill="#9A3412">EC2 i-0a52583fd325b9e87 · t3.micro · Amazon Linux 2023 · Docker Compose host (1.5 GiB swap)</text>
+
+  <!-- Compose network -->
+  <rect x="510" y="268" width="930" height="584" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="1426" y="292" text-anchor="end" class="bs" fill="#475569">Docker Compose network (internal)</text>
 
   <!-- Caddy -->
-  <rect x="602" y="290" width="310" height="275" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.5" filter="url(#shadow)"/>
-  <rect x="602" y="290" width="310" height="44" rx="12" fill="#1D4ED8"/>
-  <text x="757" y="319" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">Caddy Reverse Proxy (caddy:2)</text>
-  <text x="620" y="362" fill="#0F172A" font-size="16" font-weight="600">• Public ports :443 (TLS) &amp; :80</text>
-  <text x="620" y="392" fill="#334155" font-size="16">• Auto Let's Encrypt cert ($DOMAIN)</text>
-  <text x="620" y="422" fill="#334155" font-size="16">• /mcp* -&gt; mcp:8001 (flush_interval -1)</text>
-  <text x="620" y="452" fill="#334155" font-size="16">• Forwards Authorization: Bearer</text>
-  <text x="620" y="482" fill="#334155" font-size="16">• / -&gt; api:8000 (Dashboard/Evaluate)</text>
-  <text x="620" y="514" fill="#B91C1C" font-size="15" font-weight="700">• Blocks /mlops/retrain, /user/* (403)</text>
+  <rect x="540" y="306" width="260" height="164" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" filter="url(#sh)"/>
+  <rect x="540" y="306" width="260" height="40" rx="12" fill="#1D4ED8"/><rect x="540" y="330" width="260" height="16" fill="#1D4ED8"/>
+  <text x="556" y="333" class="tw">Caddy (caddy:2)</text>
+  <text x="556" y="370" class="bs">only public entry</text>
+  <text x="556" y="392" class="bs" fill="#1D4ED8" font-weight="700">publishes :80 / :443</text>
+  <text x="556" y="414" class="bs">TLS (Let's Encrypt)</text>
+  <text x="556" y="436" class="bs" fill="#B91C1C">403: /internal /user /rules</text>
+  <text x="556" y="456" class="bs" fill="#B91C1C">/mlops/retrain</text>
 
-  <!-- MCP Server -->
-  <rect x="995" y="290" width="535" height="275" rx="12" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.5" filter="url(#shadow)"/>
-  <rect x="995" y="290" width="535" height="44" rx="12" fill="#6D28D9"/>
-  <text x="1262" y="319" fill="#FFFFFF" font-size="20" font-weight="700" text-anchor="middle">MCP Server (mcp_server, :8001 internal)</text>
+  <!-- MCP -->
+  <rect x="870" y="306" width="300" height="164" rx="12" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2" filter="url(#sh)"/>
+  <rect x="870" y="306" width="300" height="40" rx="12" fill="#6D28D9"/><rect x="870" y="330" width="300" height="16" fill="#6D28D9"/>
+  <text x="886" y="333" class="tw">mcp :8001 (internal)</text>
+  <text x="886" y="370" class="bs">Streamable HTTP /mcp</text>
+  <text x="886" y="392" class="bs">Bearer → (user, read|write)</text>
+  <text x="886" y="414" class="bs">7 tools (5 read, 2 write)</text>
+  <text x="886" y="436" class="bs" fill="#B91C1C" font-weight="700">no database access</text>
 
-  <!-- Auth Box inside MCP Server -->
-  <rect x="1015" y="348" width="495" height="86" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
-  <text x="1030" y="376" fill="#991B1B" font-size="17" font-weight="700">AUTH &amp; ACCESS GATE (Every /mcp Request)</text>
-  <text x="1030" y="402" fill="#7F1D1D" font-size="15">SHA-256 + hmac.compare_digest -&gt; 401 if invalid/missing</text>
-  <text x="1030" y="424" fill="#7F1D1D" font-size="15">Resolves token -&gt; (user_id, role: read | write)</text>
+  <!-- bot -->
+  <rect x="540" y="520" width="260" height="150" rx="12" fill="#FFFFFF" stroke="#0369A1" stroke-width="2" filter="url(#sh)"/>
+  <rect x="540" y="520" width="260" height="40" rx="12" fill="#0369A1"/><rect x="540" y="544" width="260" height="16" fill="#0369A1"/>
+  <text x="556" y="547" class="tw">bot (Telethon)</text>
+  <text x="556" y="584" class="bs">scrapes deal channels</text>
+  <text x="556" y="606" class="bs">alerts owner, pushes deals</text>
+  <text x="556" y="628" class="bs" fill="#B91C1C">needs Telegram keys</text>
 
-  <text x="1017" y="464" fill="#0F172A" font-size="16" font-weight="600">• Streamable HTTP endpoint: /mcp (FastMCP / MCPServer)</text>
-  <text x="1017" y="492" fill="#334155" font-size="16">• Read tools: evaluate_listing, get_market_summary,</text>
-  <text x="1031" y="514" fill="#334155" font-size="15">get_item_price, list_recent_deals, list_my_alert_rules</text>
-  <text x="1017" y="542" fill="#0F766E" font-size="16" font-weight="600">• Write tools: set_alert_rule, delete_alert_rule (write role)</text>
+  <!-- api -->
+  <rect x="870" y="520" width="300" height="150" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" filter="url(#sh)"/>
+  <rect x="870" y="520" width="300" height="40" rx="12" fill="#0F766E"/><rect x="870" y="544" width="300" height="16" fill="#0F766E"/>
+  <text x="886" y="547" class="tw">api :8000 (internal)</text>
+  <text x="886" y="584" class="bs">FastAPI: /evaluate (ML),</text>
+  <text x="886" y="606" class="bs">/market, /deals, dashboards</text>
+  <text x="886" y="628" class="bs">/user/* (X-User-Id from mcp)</text>
 
-  <!-- FastAPI Backend -->
-  <rect x="995" y="630" width="315" height="240" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5" filter="url(#shadow)"/>
-  <rect x="995" y="630" width="315" height="44" rx="12" fill="#0F766E"/>
-  <text x="1152" y="659" fill="#FFFFFF" font-size="20" font-weight="700" text-anchor="middle">FastAPI API (api, :8000 internal)</text>
-  <text x="1015" y="703" fill="#0F172A" font-size="16" font-weight="600">• POST /evaluate (ML ensemble)</text>
-  <text x="1015" y="731" fill="#334155" font-size="16">• GET /market/*, /deals/recent</text>
-  <text x="1015" y="759" fill="#334155" font-size="16">• /user/rules (X-Internal-Token</text>
-  <text x="1029" y="781" fill="#334155" font-size="15">+ X-User-Id per-user scoping)</text>
-  <text x="1015" y="811" fill="#334155" font-size="16">• /api/* User &amp; Admin Dashboards</text>
-  <text x="1015" y="843" fill="#64748B" font-size="15">No direct public port 8000!</text>
+  <!-- scheduler -->
+  <rect x="1230" y="520" width="190" height="150" rx="12" fill="#FFFFFF" stroke="#B45309" stroke-width="2" filter="url(#sh)"/>
+  <rect x="1230" y="520" width="190" height="40" rx="12" fill="#B45309"/><rect x="1230" y="544" width="190" height="16" fill="#B45309"/>
+  <text x="1246" y="547" class="tw">scheduler</text>
+  <text x="1246" y="584" class="bs">freshness, dataset,</text>
+  <text x="1246" y="606" class="bs">drift, lifecycle,</text>
+  <text x="1246" y="628" class="bs">CSV sync to S3</text>
 
-  <!-- Telethon Bot -->
-  <rect x="602" y="780" width="310" height="205" rx="12" fill="#FFFFFF" stroke="#0284C7" stroke-width="2" filter="url(#shadow)"/>
-  <rect x="602" y="780" width="310" height="44" rx="12" fill="#0284C7"/>
-  <text x="757" y="809" fill="#FFFFFF" font-size="20" font-weight="700" text-anchor="middle">Telethon Bot (bot)</text>
-  <text x="620" y="852" fill="#334155" font-size="16">• Scrapes Telegram deal channels</text>
-  <text x="620" y="882" fill="#334155" font-size="16">• Evaluates &amp; alerts owner</text>
-  <text x="620" y="912" fill="#334155" font-size="16">• Pushes live deals to api</text>
-  <text x="620" y="942" fill="#0369A1" font-size="15" font-weight="600">• Header: X-Internal-Token</text>
+  <!-- db -->
+  <rect x="830" y="716" width="380" height="122" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="3" filter="url(#sh)"/>
+  <rect x="830" y="716" width="380" height="40" rx="12" fill="#15803D"/><rect x="830" y="740" width="380" height="16" fill="#15803D"/>
+  <text x="846" y="743" class="tw">db — PostgreSQL 16.16</text>
+  <text x="846" y="780" class="bs" fill="#B91C1C" font-weight="700">no ports: published · db:5432 only</text>
+  <text x="846" y="802" class="bs">healthcheck pg_isready · restart</text>
+  <text x="846" y="824" class="bs">unless-stopped · app starts after healthy</text>
 
-  <!-- Scheduler -->
-  <rect x="1340" y="630" width="190" height="240" rx="12" fill="#FFFFFF" stroke="#B45309" stroke-width="2" filter="url(#shadow)"/>
-  <rect x="1340" y="630" width="190" height="44" rx="12" fill="#B45309"/>
-  <text x="1435" y="659" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">Scheduler (ops)</text>
-  <text x="1354" y="703" fill="#334155" font-size="15">• Rebuild dataset</text>
-  <text x="1354" y="733" fill="#334155" font-size="15">• PSI drift check</text>
-  <text x="1354" y="763" fill="#334155" font-size="15">• Daily lifecycle</text>
-  <text x="1354" y="793" fill="#334155" font-size="15">• Sync CSV to S3</text>
-  <text x="1354" y="827" fill="#B45309" font-size="14" font-weight="600">Interval: 360 min</text>
+  <!-- Private subnet -->
+  <rect x="470" y="896" width="1010" height="150" rx="14" fill="#F1F5F9" stroke="#64748B" stroke-width="2" stroke-dasharray="10,6"/>
+  <text x="494" y="930" class="k" fill="#334155">Private subnet 10.0.2.0/24 · route table without IGW route · no NAT Gateway</text>
+  <text x="494" y="960" class="b">Created and documented as the place for an internal tier. Nothing runs here:</text>
+  <text x="494" y="984" class="b">an instance without an internet path cannot pull images. The database is isolated</text>
+  <text x="494" y="1008" class="b">instead by the unpublished container port and the security group (brief R2 core design).</text>
 
-  <!-- GROUP 4: STORAGE (EBS + S3) -->
-  <rect x="1605" y="226" width="265" height="800" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
-  <text x="1625" y="260" fill="#92400E" font-size="20" font-weight="700">4. AWS Storage</text>
+  <!-- ============ RIGHT: IAM, EBS, S3 ============ -->
+  <rect x="1540" y="96" width="356" height="236" rx="12" fill="#FFFFFF" stroke="#BE123C" stroke-width="2" filter="url(#sh)"/>
+  <rect x="1540" y="96" width="356" height="40" rx="12" fill="#BE123C"/><rect x="1540" y="120" width="356" height="16" fill="#BE123C"/>
+  <text x="1556" y="123" class="tw">IAM (Learner Lab)</text>
+  <text x="1556" y="162" class="b">LabInstanceProfile → LabRole</text>
+  <text x="1556" y="186" class="b">attached to the EC2 instance</text>
+  <text x="1556" y="214" class="b" fill="#15803D">allowed: S3 put/get (backups)</text>
+  <text x="1556" y="238" class="b" fill="#B91C1C">denied: iam:CreateUser</text>
+  <text x="1556" y="266" class="b">no access keys on the host</text>
+  <text x="1556" y="290" class="b">or in the repository</text>
 
-  <!-- EBS Volume -->
-  <rect x="1622" y="320" width="230" height="295" rx="12" fill="#FFFFFF" stroke="#B45309" stroke-width="2" filter="url(#shadow)"/>
-  <rect x="1622" y="320" width="230" height="44" rx="12" fill="#B45309"/>
-  <text x="1737" y="349" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle">EBS Volume (10 GiB)</text>
-  <text x="1636" y="392" fill="#0F172A" font-size="15" font-weight="700">vol-07379544f7a798551</text>
-  <text x="1636" y="420" fill="#334155" font-size="15">gp3 / ext4 / /mnt/pubg-data</text>
-  <text x="1636" y="454" fill="#334155" font-size="15">• data/pubg_accounts.db</text>
-  <text x="1636" y="482" fill="#334155" font-size="15">• models/*.pkl</text>
-  <text x="1636" y="510" fill="#334155" font-size="15">• sessions/ (Telethon)</text>
-  <text x="1636" y="546" fill="#991B1B" font-size="14" font-weight="600">Never mounted to mcp!</text>
-  <text x="1636" y="574" fill="#64748B" font-size="14">Snapshots for recovery</text>
+  <rect x="1540" y="360" width="356" height="460" rx="12" fill="#FFFFFF" stroke="#C2410C" stroke-width="2" filter="url(#sh)"/>
+  <rect x="1540" y="360" width="356" height="40" rx="12" fill="#C2410C"/><rect x="1540" y="384" width="356" height="16" fill="#C2410C"/>
+  <text x="1556" y="387" class="tw">EBS volume (10 GiB gp3)</text>
+  <text x="1556" y="426" class="b">vol-07379544f7a798551</text>
+  <text x="1556" y="450" class="b">ext4, mounted /mnt/pubg-data</text>
+  <text x="1556" y="486" class="k" fill="#15803D">postgres/  → db data dir</text>
+  <text x="1556" y="508" class="bs">  owner 999:999, mode 700</text>
+  <text x="1556" y="540" class="b">models/  → api, bot, scheduler</text>
+  <text x="1556" y="566" class="b">data/  → CSV/JSON exports,</text>
+  <text x="1556" y="588" class="bs">  old SQLite file kept for rollback</text>
+  <text x="1556" y="616" class="b">sessions/  → bot (Telethon)</text>
+  <text x="1556" y="642" class="b">backups/  → local pg_dump files</text>
+  <text x="1556" y="680" class="b">Snapshots: crash-consistent</text>
+  <text x="1556" y="702" class="b">while db runs; restore tested</text>
+  <text x="1556" y="724" class="bs">(T5: WAL replay, record read)</text>
 
-  <!-- S3 Bucket -->
-  <rect x="1622" y="670" width="230" height="270" rx="12" fill="#FFFFFF" stroke="#B45309" stroke-width="2" filter="url(#shadow)"/>
-  <rect x="1622" y="670" width="230" height="44" rx="12" fill="#92400E"/>
-  <text x="1737" y="699" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle">Amazon S3 Bucket</text>
-  <text x="1636" y="742" fill="#0F172A" font-size="14" font-weight="700">pubg-oracle-cse363-...</text>
-  <text x="1636" y="772" fill="#334155" font-size="15">• Versioning: ON</text>
-  <text x="1636" y="800" fill="#334155" font-size="15">• Block Public Access: ON</text>
-  <text x="1636" y="828" fill="#334155" font-size="15">• Auth: LabInstanceProfile</text>
-  <text x="1636" y="862" fill="#334155" font-size="15">• Exports &amp; DB backups</text>
-  <text x="1636" y="892" fill="#334155" font-size="15">• Presigned URLs (300s)</text>
+  <rect x="1540" y="850" width="356" height="206" rx="12" fill="#FFFFFF" stroke="#B45309" stroke-width="2" filter="url(#sh)"/>
+  <rect x="1540" y="850" width="356" height="40" rx="12" fill="#B45309"/><rect x="1540" y="874" width="356" height="16" fill="#B45309"/>
+  <text x="1556" y="877" class="tw">Amazon S3 bucket</text>
+  <text x="1556" y="916" class="b">pubg-oracle-cse363-&lt;account-id&gt;</text>
+  <text x="1556" y="942" class="b">versioning ON · Block Public ON</text>
+  <text x="1556" y="968" class="b">backups/postgres/ (pg_dump -Fc)</text>
+  <text x="1556" y="992" class="b">backups/sqlite/ (pre-migration)</text>
+  <text x="1556" y="1016" class="b">exports (scheduler sync, arrow 11)</text>
+  <text x="1556" y="1040" class="bs">media: short-lived presigned URLs</text>
 
-  <!-- ARROWS (Numbered, clean non-crossing routes) -->
-  <!-- 1: Browser -> Caddy -->
-  <path d="M 403 208 L 538 208 L 538 345 L 596 345" fill="none" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrow-blue)"/>
-  <rect x="408" y="180" width="122" height="24" rx="6" fill="#DBEAFE"/>
-  <text x="469" y="197" fill="#1E3A8A" font-size="14" font-weight="700" text-anchor="middle">1. HTTPS :443</text>
-
-  <!-- 2: Claude -> Caddy -->
-  <path d="M 403 344 L 516 344 L 516 385 L 596 385" fill="none" stroke="#6D28D9" stroke-width="3" marker-end="url(#arrow-purple)"/>
-  <rect x="408" y="316" width="126" height="24" rx="6" fill="#EDE9FE"/>
-  <text x="471" y="333" fill="#5B21B6" font-size="14" font-weight="700" text-anchor="middle">2. HTTPS /mcp</text>
-
-  <!-- 3: Codex -> Caddy -->
-  <path d="M 403 487 L 538 487 L 538 425 L 596 425" fill="none" stroke="#6D28D9" stroke-width="3" marker-end="url(#arrow-purple)"/>
-  <rect x="408" y="459" width="122" height="24" rx="6" fill="#EDE9FE"/>
-  <text x="469" y="476" fill="#5B21B6" font-size="14" font-weight="700" text-anchor="middle">3. HTTPS /mcp</text>
-
-  <!-- 4: In-App Agent -> Caddy -->
-  <path d="M 403 638 L 560 638 L 560 465 L 596 465" fill="none" stroke="#0F766E" stroke-width="3" marker-end="url(#arrow-teal)"/>
-  <rect x="408" y="610" width="136" height="24" rx="6" fill="#CCFBF1"/>
-  <text x="476" y="627" fill="#115E59" font-size="14" font-weight="700" text-anchor="middle">4. Bearer /mcp</text>
-
-  <!-- 5: Caddy -> MCP Server -->
-  <path d="M 912 385 L 989 385" fill="none" stroke="#6D28D9" stroke-width="3.5" marker-end="url(#arrow-purple)"/>
-  <rect x="914" y="338" width="76" height="38" rx="6" fill="#EDE9FE"/>
-  <text x="952" y="355" fill="#5B21B6" font-size="13" font-weight="700" text-anchor="middle">5. Bearer</text>
-  <text x="952" y="371" fill="#5B21B6" font-size="13" font-weight="700" text-anchor="middle">-&gt; :8001</text>
-
-  <!-- 6: MCP Server -> FastAPI -->
-  <path d="M 1152 565 L 1152 624" fill="none" stroke="#0F766E" stroke-width="3.5" marker-end="url(#arrow-teal)"/>
-  <rect x="1162" y="582" width="215" height="26" rx="6" fill="#CCFBF1"/>
-  <text x="1269" y="600" fill="#115E59" font-size="14" font-weight="700" text-anchor="middle">6. HTTP :8000 + X-User-Id</text>
-
-  <!-- 7: Caddy -> FastAPI (Dashboard/Evaluate) -->
-  <path d="M 757 565 L 757 695 L 989 695" fill="none" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrow-blue)"/>
-  <rect x="767" y="665" width="212" height="26" rx="6" fill="#DBEAFE"/>
-  <text x="873" y="683" fill="#1E3A8A" font-size="14" font-weight="700" text-anchor="middle">7. Dashboard /evaluate :8000</text>
-
-  <!-- 8: Bot -> FastAPI -->
-  <path d="M 912 835 L 989 835" fill="none" stroke="#0F766E" stroke-width="3" marker-end="url(#arrow-teal)"/>
-  <rect x="914" y="794" width="76" height="36" rx="6" fill="#CCFBF1"/>
-  <text x="952" y="810" fill="#115E59" font-size="13" font-weight="700" text-anchor="middle">8. Deal</text>
-  <text x="952" y="825" fill="#115E59" font-size="13" font-weight="700" text-anchor="middle">Push</text>
-
-  <!-- 9: Telegram -> Bot -->
-  <path d="M 403 895 L 596 895" fill="none" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arrow-blue)"/>
-  <rect x="424" y="868" width="136" height="24" rx="6" fill="#DBEAFE"/>
-  <text x="492" y="885" fill="#1E3A8A" font-size="14" font-weight="700" text-anchor="middle">9. MTProto/Bot</text>
-
-  <!-- 10: API/Scheduler -> EBS -->
-  <path d="M 1152 870 L 1152 910 L 1575 910 L 1575 470 L 1616 470" fill="none" stroke="#B45309" stroke-width="3" marker-end="url(#arrow-amber)"/>
-  <path d="M 1435 870 L 1435 910" fill="none" stroke="#B45309" stroke-width="3"/>
-  <rect x="1185" y="886" width="210" height="24" rx="6" fill="#FEF3C7"/>
-  <text x="1290" y="903" fill="#92400E" font-size="13" font-weight="700" text-anchor="middle">10. API &amp; Scheduler -&gt; SQLite/Models</text>
-
-  <!-- 11: Scheduler -> S3 -->
-  <path d="M 1530 780 L 1616 780" fill="none" stroke="#B45309" stroke-width="3" marker-end="url(#arrow-amber)"/>
-  <rect x="1540" y="748" width="68" height="24" rx="6" fill="#FEF3C7"/>
-  <text x="1574" y="765" fill="#92400E" font-size="13" font-weight="700" text-anchor="middle">11. S3</text>
+  <!-- ============ ARROWS ============ -->
+  <!-- 1 users -> IGW -->
+  <path d="M340 171 H428 V343" fill="none" stroke="#1D4ED8" stroke-width="3" marker-end="url(#a-blue)"/>
+  <rect x="352" y="146" width="66" height="22" rx="5" fill="#DBEAFE"/><text x="385" y="162" text-anchor="middle" class="n" fill="#1E40AF">1 HTTPS</text>
+  <!-- 2 AI clients -> IGW -->
+  <path d="M340 385 H390" fill="none" stroke="#6D28D9" stroke-width="3" marker-end="url(#a-purple)"/>
+  <rect x="342" y="354" width="46" height="22" rx="5" fill="#EDE9FE"/><text x="365" y="370" text-anchor="middle" class="n" fill="#5B21B6">2 /mcp</text>
+  <!-- 3 IGW -> Caddy -->
+  <path d="M464 385 H538" fill="none" stroke="#1D4ED8" stroke-width="3" marker-end="url(#a-blue)"/>
+  <rect x="476" y="352" width="54" height="22" rx="5" fill="#DBEAFE"/><text x="503" y="368" text-anchor="middle" class="n" fill="#1E40AF">3 :443</text>
+  <!-- 4 Caddy -> mcp -->
+  <path d="M800 360 H868" fill="none" stroke="#6D28D9" stroke-width="3" marker-end="url(#a-purple)"/>
+  <rect x="804" y="330" width="62" height="22" rx="5" fill="#EDE9FE"/><text x="835" y="346" text-anchor="middle" class="n" fill="#5B21B6">4 /mcp</text>
+  <!-- 5 mcp -> api -->
+  <path d="M1020 470 V518" fill="none" stroke="#0F766E" stroke-width="3" marker-end="url(#a-teal)"/>
+  <rect x="1030" y="482" width="150" height="22" rx="5" fill="#CCFBF1"/><text x="1105" y="498" text-anchor="middle" class="n" fill="#115E59">5 HTTP api:8000</text>
+  <!-- 6 Caddy -> api (dashboard, /evaluate) -->
+  <path d="M800 446 H836 V566 H868" fill="none" stroke="#1D4ED8" stroke-width="3" marker-end="url(#a-blue)"/>
+  <rect x="806" y="480" width="60" height="22" rx="5" fill="#DBEAFE"/><text x="836" y="496" text-anchor="middle" class="n" fill="#1E40AF">6 web</text>
+  <!-- 7 bot -> api (deal push) -->
+  <path d="M800 636 H868" fill="none" stroke="#0369A1" stroke-width="3" marker-end="url(#a-blue)"/>
+  <rect x="806" y="644" width="60" height="22" rx="5" fill="#E0F2FE"/><text x="836" y="660" text-anchor="middle" class="n" fill="#075985">7 deal</text>
+  <!-- 8 Telegram <-> bot -->
+  <path d="M340 873 H525 V600 H538" fill="none" stroke="#0369A1" stroke-width="3" marker-start="url(#a-blue)" marker-end="url(#a-blue)"/>
+  <rect x="352" y="846" width="116" height="22" rx="5" fill="#E0F2FE"/><text x="410" y="862" text-anchor="middle" class="n" fill="#075985">8 MTProto (IGW)</text>
+  <!-- 9 SQL to db: api, bot, scheduler -->
+  <path d="M1020 670 V714" fill="none" stroke="#15803D" stroke-width="3.5" marker-end="url(#a-green)"/>
+  <path d="M670 670 V777 H828" fill="none" stroke="#15803D" stroke-width="3.5" marker-end="url(#a-green)"/>
+  <path d="M1300 670 V694 H1180 V714" fill="none" stroke="#15803D" stroke-width="3.5" marker-end="url(#a-green)"/>
+  <rect x="690" y="740" width="124" height="22" rx="5" fill="#DCFCE7"/><text x="752" y="756" text-anchor="middle" class="n" fill="#14532D">9 SQL db:5432</text>
+  <rect x="1030" y="680" width="28" height="22" rx="5" fill="#DCFCE7"/><text x="1044" y="696" text-anchor="middle" class="n" fill="#14532D">9</text>
+  <rect x="1306" y="672" width="28" height="22" rx="5" fill="#DCFCE7"/><text x="1320" y="688" text-anchor="middle" class="n" fill="#14532D">9</text>
+  <!-- 10 db data dir -> EBS -->
+  <path d="M1210 792 H1538" fill="none" stroke="#C2410C" stroke-width="3.5" marker-end="url(#a-amber)"/>
+  <rect x="1240" y="764" width="180" height="22" rx="5" fill="#FFEDD5"/><text x="1330" y="780" text-anchor="middle" class="n" fill="#9A3412">10 bind mount postgres/</text>
+  <!-- 11 pg_dump -> S3 -->
+  <path d="M1210 822 H1520 V930 H1538" fill="none" stroke="#B45309" stroke-width="3" stroke-dasharray="9,5" marker-end="url(#a-amber)"/>
+  <rect x="1218" y="828" width="276" height="22" rx="5" fill="#FEF3C7"/><text x="1356" y="844" text-anchor="middle" class="n" fill="#92400E">11 pg_dump + CSV sync → S3 (LabRole)</text>
+  <!-- 12 IAM -> EC2 -->
+  <path d="M1538 262 H1462" fill="none" stroke="#BE123C" stroke-width="3" marker-end="url(#a-gray)"/>
+  <rect x="1466" y="232" width="70" height="22" rx="5" fill="#FFE4E6"/><text x="1501" y="248" text-anchor="middle" class="n" fill="#9F1239">12 role</text>
+  <!-- Internet gateway on the VPC border (drawn last so nothing covers it) -->
+  <rect x="392" y="345" width="72" height="80" rx="10" fill="#E0F2FE" stroke="#0369A1" stroke-width="2"/>
+  <text x="428" y="372" text-anchor="middle" class="n" fill="#075985">IGW</text>
+  <text x="428" y="394" text-anchor="middle" font-size="12" fill="#075985">Internet</text>
+  <text x="428" y="410" text-anchor="middle" font-size="12" fill="#075985">Gateway</text>
 </svg>

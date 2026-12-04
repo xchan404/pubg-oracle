@@ -2,15 +2,21 @@
 Sniped Ads Store (unified SQLAlchemy layer)
 Single source of truth for ads captured by the sniper bot.
 Replaces the legacy raw-sqlite `db/database.py` (db/sniper.db).
+
+Writes go to the application database (PostgreSQL in production). The only
+SQLite access left is the one-time import of a legacy db/sniper.db file, read
+through a separate read-only SQLAlchemy engine.
 """
 
 import json
 import logging
 import shutil
-import sqlite3
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import IntegrityError
 
 from database.db import SessionLocal, init_db
 from database.models import SnipedAd
@@ -32,14 +38,15 @@ def migrate_legacy_sniper_db() -> int:
 
     migrated = 0
     try:
-        legacy_conn = sqlite3.connect(LEGACY_SNIPER_DB)
-        legacy_conn.row_factory = sqlite3.Row
-        cursor = legacy_conn.execute(
-            "SELECT chat_id, message_id, raw_text, asked_price, fair_value, "
-            "profit, segment, parsed_data, timestamp FROM ads"
-        )
-        rows = cursor.fetchall()
-        legacy_conn.close()
+        legacy_engine = create_engine(f"sqlite:///{LEGACY_SNIPER_DB.as_posix()}")
+        try:
+            with legacy_engine.connect() as legacy_conn:
+                rows = legacy_conn.execute(text(
+                    "SELECT chat_id, message_id, raw_text, asked_price, fair_value, "
+                    "profit, segment, parsed_data, timestamp FROM ads"
+                )).mappings().all()
+        finally:
+            legacy_engine.dispose()
 
         session = SessionLocal()
         try:
@@ -128,6 +135,11 @@ def save_ad(
         )
         session.commit()
         return True
+    except IntegrityError as dup:
+        # Another process inserted the same (chat_id, message_id) first.
+        session.rollback()
+        logger.info("save_ad: not inserted (integrity error: %s)", type(dup.orig).__name__)
+        return False
     except Exception as e:
         session.rollback()
         logger.error(f"Error saving ad: {e}")

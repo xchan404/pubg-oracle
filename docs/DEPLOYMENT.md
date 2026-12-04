@@ -1,6 +1,7 @@
 # Deployment Runbook — PUBG Oracle on EC2 + Caddy HTTPS
 
 > Copy-pasteable procedure verified live on AWS EC2 (`i-0a52583fd325b9e87`, `3.88.249.194`) with `pubgoracle.duckdns.org` and Let's Encrypt TLS on 2026-11-30.
+> Updated 2026-12-04 for the PostgreSQL `db` service (verified live on `44.205.251.244`; evidence in [aws-evidence/postgres/](aws-evidence/postgres/README.md)). The public IP changes after every lab restart: update DNS first.
 
 ## Prerequisites
 
@@ -12,7 +13,7 @@
 
 ## 1. DNS A Record
 
-Point your domain (e.g. `pubgoracle.duckdns.org`) to the EC2 instance's current public IPv4 address (`3.88.249.194`). Verify propagation:
+Point your domain (e.g. `pubgoracle.duckdns.org`) to the EC2 instance's current public IPv4 address (`<EC2-public-IP>`; it was `3.88.249.194` on 2026-11-30, `44.205.251.244` and then `32.202.17.167` on 2026-12-04 — it changes after every stop/start). Verify propagation:
 
 ```bash
 dig +short pubgoracle.duckdns.org
@@ -72,8 +73,8 @@ MY_CHAT_ID=<your-chat-id>
 Generate hashed MCP tokens (`read` and `write`):
 
 ```bash
-docker exec pubg-oracle-mcp-1 python scripts/create_mcp_token.py --user reader --role read --env-only
-docker exec pubg-oracle-mcp-1 python scripts/create_mcp_token.py --user owner --role write --env-only
+python3 scripts/create_mcp_token.py --user reader --role read --env-only   # on the host: the stack is not running yet
+python3 scripts/create_mcp_token.py --user owner --role write --env-only
 # Copy the merged JSON list into MCP_TOKENS_JSON in .env and put one write token in MCP_AGENT_TOKEN
 ```
 
@@ -83,7 +84,7 @@ First-time EBS setup (`/mnt/pubg-data`):
 
 ```bash
 sudo mkdir -p /mnt/pubg-data/{models,data,sessions}
-sudo chown -R 1000:1000 /mnt/pubg-data
+sudo chown -R 1000:1000 /mnt/pubg-data/{models,data,sessions}   # never /mnt/pubg-data/postgres (uid 999)
 bash scripts/aws/seed_models.sh
 ```
 
@@ -94,6 +95,17 @@ sudo dd if=/dev/zero of=/swapfile bs=1M count=1536 status=none
 sudo chmod 600 /swapfile
 sudo mkswap /swapfile
 sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab   # keep swap after reboots / lab restarts
+swapon --show
+```
+
+The swap must stay on at runtime too: with PostgreSQL added, the running stack used 427 MiB RAM **plus** 391 MiB swap (2026-12-04 13:44 UTC, [evidence](aws-evidence/postgres/11-t2-logs-sqlite-recheck.md)). Without the `/etc/fstab` line the swapfile is off after a lab restart, and starting all six containers made the instance stop answering SSH (fixed with `aws ec2 reboot-instances` + `swapon`).
+
+PostgreSQL data directory and `.env` keys (one-time, idempotent):
+
+```bash
+bash scripts/aws/deploy_postgres.sh   # /mnt/pubg-data/postgres 999:999 mode 700, /mnt/pubg-data/backups,
+                                     # POSTGRES_USER/DB/PASSWORD (password generated, never printed), S3_BUCKET
 ```
 
 ## 6. Build Sequentially & Start the Stack
@@ -103,12 +115,25 @@ Build `api` first so `bot`, `scheduler`, and `mcp` reuse its BuildKit layer cach
 ```bash
 docker compose -f docker-compose.yml -f compose.aws.yaml build api
 docker compose -f docker-compose.yml -f compose.aws.yaml build bot scheduler mcp
-docker compose -f docker-compose.yml -f compose.aws.yaml pull caddy
+docker compose -f docker-compose.yml -f compose.aws.yaml pull caddy db
 docker compose -f docker-compose.yml -f compose.aws.yaml up -d --no-build
 docker compose -f docker-compose.yml -f compose.aws.yaml ps
 ```
 
-`api`, `mcp`, and `scheduler` show **Up (healthy)** and `caddy` is **Up** on `80`/`443` (`bot` restarts until real Telegram `API_ID`/`BOT_TOKEN` are placed in `.env`). See [aws-evidence/deploy.txt](aws-evidence/deploy.txt).
+**Rebuild on an existing instance (root disk is 8 GiB):** the app image is about 2 GB and a change to `requirements.txt` rebuilds the 1.9 GB pip layer, which does not fit next to the old image. Stop and remove the app containers and images first (the site is down until `up` finishes; about 10 minutes on 2026-12-04):
+
+```bash
+C="docker compose -f docker-compose.yml -f compose.aws.yaml"
+$C stop api bot scheduler mcp && $C rm -f api bot scheduler mcp
+docker rmi pubg-oracle-api pubg-oracle-bot pubg-oracle-scheduler pubg-oracle-mcp
+docker builder prune -f
+$C build api && $C build bot scheduler mcp
+$C up -d --no-build
+```
+
+First start on PostgreSQL after the SQLite era: migrate the data once (see the README, "Migrating the SQLite data").
+
+`db`, `api`, `mcp`, and `scheduler` show **Up (healthy)** (`db` lists `5432/tcp` with no host mapping) and `caddy` is **Up** on `80`/`443` (`bot` restarts until real Telegram `API_ID`/`BOT_TOKEN` are placed in `.env`). See [aws-evidence/deploy.txt](aws-evidence/deploy.txt).
 
 ---
 
@@ -191,10 +216,12 @@ curl -s -X POST https://pubgoracle.duckdns.org/mcp \
 ### (f) Ports 8000 and 8001 closed from outside
 
 ```powershell
-Test-NetConnection -ComputerName 3.88.249.194 -Port 8000
-Test-NetConnection -ComputerName 3.88.249.194 -Port 8001
-curl.exe -i -m 5 http://3.88.249.194:8000/healthz
-curl.exe -i -m 5 http://3.88.249.194:8001/healthz
+# <EC2-public-IP>: 3.88.249.194 on 2026-11-30 (output below); 5432 added for the PostgreSQL design
+Test-NetConnection -ComputerName <EC2-public-IP> -Port 8000
+Test-NetConnection -ComputerName <EC2-public-IP> -Port 8001
+Test-NetConnection -ComputerName <EC2-public-IP> -Port 5432
+curl.exe -i -m 5 http://<EC2-public-IP>:8000/healthz
+curl.exe -i -m 5 http://<EC2-public-IP>:8001/healthz
 ```
 
 **Expected / Observed:** `TcpTestSucceeded: False` for both ports; `curl` timed out after 5 s. Evidence: [ports-closed.txt](aws-evidence/ports-closed.txt).

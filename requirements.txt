@@ -12,6 +12,7 @@ mcp>=2.0.0,<3.0.0
 numpy==2.3.5
 optuna==4.8.0
 pandas==2.3.3
+psycopg[binary]==3.3.9
 pydantic==2.13.2
 python-dotenv==1.0.1
 PyYAML==6.0.3

@@ -1,33 +1,35 @@
-# T6c — SSH from Unauthorized IP (Mobile Hotspot)
+# T6c — SSH from an unauthorized IP (phone hotspot)
 
-**Status:** **NOT YET RUN**  
-**Goal:** Verify that AWS Security Group `sg-0a3c55542b8ad80a4` (SSH port 22 restricted to the allowed `/32` IP) drops/times out SSH connection attempts from any other public IP (e.g., a mobile hotspot).  
-**Expected:** Connection attempt times out (`Connection timed out` / `TcpTestSucceeded : False`).
+**Status:** **NOT YET RUN** (needs a network whose public IP is not `196.155.70.181`)
+**Goal:** show that `sg-0a3c55542b8ad80a4` drops SSH (22) from any source outside the allowed `/32`, and that 5432 is closed from that network too.
+**Expected:** every attempt **times out** (`Connection timed out` / `TcpTestSucceeded : False` after ~20–30 s). "Connection refused" would mean something answered, which is not expected.
+**Target (2026-12-04 13:45 UTC, after the stop/start):** EC2 public IP `32.202.17.167`. Check it first: the IP changes after every lab restart.
 
-## Commands to Run from Mobile Hotspot
+## Commands (run on the laptop while connected to the phone hotspot)
 
-1. Confirm your mobile hotspot public IP is different from the allowed IP in `sg-0a3c55542b8ad80a4`:
-   ```bash
-   curl -s https://checkip.amazonaws.com
-   ```
+```powershell
+# 1. prove the source IP is different from the allowed one
+(Invoke-RestMethod https://checkip.amazonaws.com).Trim()
 
-2. Run SSH with a 10-second connect timeout against the current EC2 public IP:
-   ```bash
-   ssh -i ~/.ssh/pubg-oracle-key.pem -o ConnectTimeout=10 -v ec2-user@<EC2_PUBLIC_IP>
-   ```
-   Or from Windows PowerShell:
-   ```powershell
-   Test-NetConnection -ComputerName <EC2_PUBLIC_IP> -Port 22
-   ```
+# 2. SSH port
+Test-NetConnection -ComputerName 32.202.17.167 -Port 22 -WarningAction SilentlyContinue | Select-Object ComputerName,RemotePort,TcpTestSucceeded
+ssh -i ~/.ssh/pubg-oracle-key.pem -o ConnectTimeout=10 ec2-user@32.202.17.167
+
+# 3. database port from the same foreign network
+Test-NetConnection -ComputerName 32.202.17.167 -Port 5432 -WarningAction SilentlyContinue | Select-Object ComputerName,RemotePort,TcpTestSucceeded
+
+# 4. control: HTTPS still works from the hotspot
+curl.exe -s -o NUL -w "%{http_code}`n" https://pubgoracle.duckdns.org/healthz
+```
 
 ## Output
 
-> **NOT YET RUN** — Paste the real terminal output below after running from a mobile hotspot (do not fabricate).
+> **NOT YET RUN.** Paste the real terminal output here after running from the hotspot. Do not fabricate.
 
 ```text
-<PASTE REAL MOBILE HOTSPOT OUTPUT HERE>
+<PASTE REAL HOTSPOT OUTPUT HERE>
 ```
 
 ## Result
 
-- **NOT YET RUN** (pending execution from an external/mobile hotspot network).
+- **NOT YET RUN.**

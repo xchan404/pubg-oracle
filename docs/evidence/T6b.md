@@ -1,51 +1,40 @@
-# T6b — External Connect to Database Port (5432)
+# T6b — External connect to the database port (5432)
 
-**Status:** **NOT YET RUN**
-**Goal:** Verify that AWS Security Group `sg-0a3c55542b8ad80a4` blocks external TCP connections to port 5432 (database port) since no inbound rule exists for it.
-**Expected:** Connection attempt times out (SG drops packets silently — no RST, no response).
+**Status:** **DONE** (2026-12-04, from the operator laptop)
+**Goal:** show that nobody on the internet can open a TCP connection to PostgreSQL on 5432.
+**Expected:** the attempt times out (the security group drops packets silently: no reply, no RST).
+**Evidence type:** measured
 
-> **Important:** Run this from your laptop or mobile hotspot — NOT from inside the EC2 instance.
+## Commands
 
-## Steps
-
-1. Note your current public IP:
-   ```bash
-   curl -s https://checkip.amazonaws.com
-   ```
-
-2. Attempt TCP connect to port 5432 on the EC2 public IP:
-
-   **Linux / macOS:**
-   ```bash
-   nc -zv -w 10 <EC2_PUBLIC_IP> 5432
-   ```
-
-   **Windows PowerShell:**
-   ```powershell
-   Test-NetConnection -ComputerName <EC2_PUBLIC_IP> -Port 5432 -WarningAction SilentlyContinue
-   ```
-
-## Expected Result
-
-- **Linux/macOS:** `nc: connect to <IP> port 5432 (tcp) timed out: Operation timed out`
-- **Windows:** `TcpTestSucceeded : False` (timeout, no response)
-
-## Actual Result
-
-> **TODO(Mohamed): paste the real terminal output below after running from an external network. Do not fabricate.**
-
-```text
-<PASTE REAL OUTPUT HERE>
+```powershell
+(Invoke-RestMethod https://checkip.amazonaws.com).Trim()
+Test-NetConnection -ComputerName 44.205.251.244 -Port 5432 -WarningAction SilentlyContinue
+curl.exe -s -m 10 -o NUL -w "%{exitcode} %{errormsg}" telnet://44.205.251.244:5432
 ```
 
-## Date / Time
+## Actual result (2026-12-04 14:58 +02:00)
 
-TODO(Mohamed): fill date and time of test
+```text
+Source public IP: 196.155.70.181
+Target: EC2 public IP 44.205.251.244 (i-0a52583fd325b9e87)
 
-## Screenshot
+## Test-NetConnection -ComputerName 44.205.251.244 -Port 5432
+ComputerName   RemotePort TcpTestSucceeded
+------------   ---------- ----------------
+44.205.251.244       5432            False
+elapsed_seconds=32
 
-TODO(Mohamed): screenshot filename (e.g. `T6b-port5432-timeout.png`)
+## curl.exe -s -m 10 telnet://44.205.251.244:5432 (raw TCP, 10 s limit)
+28 Connection timed out after 10001 milliseconds
+```
+
+Also on the host: `docker compose port db 5432` → `:0`, `docker port pubg-oracle-db-1` → nothing, `ss -ltn` → no listener on 5432. Security group: no rule covers 5432.
+
+Full outputs: [../aws-evidence/postgres/06-isolation-outside.md](../aws-evidence/postgres/06-isolation-outside.md), [../aws-evidence/postgres/05-isolation-inside.md](../aws-evidence/postgres/05-isolation-inside.md).
 
 ## Pass / Fail
 
-TODO(Mohamed): PASS or FAIL
+**PASS** — timed out, not refused.
+
+Note: this ran from the allowed SSH source IP. The SG has no 5432 rule for any source, so the result holds for every network; repeating it from the hotspot during T6c is a cheap extra check (command included in [T6c.md](T6c.md)).

@@ -1,7 +1,7 @@
 """
 DEPRECATED: This module is kept only for backwards compatibility.
 All ad storage now lives in the unified SQLAlchemy layer (database/ads.py)
-backed by data/raw/sqlite/pubg_accounts.db.
+backed by the application database (PostgreSQL via DATABASE_URL in production).
 
 The legacy db/sniper.db is migrated automatically on first use.
 """
