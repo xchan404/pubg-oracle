@@ -29,3 +29,6 @@ desktop.ini
 
 # ── SSH keys (never commit) ─────────────────────────────────
 *.pem
+
+# local git bundles (transport files, not source)
+*.bundle

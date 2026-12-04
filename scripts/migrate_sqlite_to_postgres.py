@@ -10,7 +10,10 @@ What it does
   1. Opens the SQLite file read-only (use a `.backup` copy, not the live file).
   2. Creates the schema on the target from the SQLAlchemy models (init_db).
   3. Copies every model table in foreign-key order, in batches, with
-     INSERT ... ON CONFLICT DO NOTHING, so re-running never duplicates rows.
+     INSERT ... ON CONFLICT DO NOTHING RETURNING <pk>, so re-running never
+     duplicates rows. A source row whose key already exists is compared with
+     the target row: identical = fine (re-run), different = MISMATCH (e.g. the
+     app wrote rows before the copy). Stop api/bot/scheduler while migrating.
      --truncate empties the target tables first (full re-copy).
   4. Resets Postgres sequences to MAX(id) so new rows get fresh ids.
   5. Verifies: row counts per table, and min/max/sum spot checks on key
@@ -40,14 +43,14 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sqlalchemy import create_engine, func, inspect, select, text  # noqa: E402
+from sqlalchemy import create_engine, func, inspect, select, text, tuple_  # noqa: E402
 from sqlalchemy.dialects import postgresql  # noqa: E402
 
 # ── anonymization ──────────────────────────────────────────────────────────
 
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 PATTERNS = {
-    "tme_invite": re.compile(r"(?:https?://)?t\.me/(?:\+|joinchat/)[A-Za-z0-9_-]+", re.I),
+    "tme_invite": re.compile(r"(?:https?://)?(?:t|telegram)\.me/(?:\+|joinchat/)[A-Za-z0-9_-]+", re.I),
     # Private-channel message links: t.me/c/<internal channel id>/<message id>
     "tme_private": re.compile(r"(?:https?://)?(?:t|telegram)\.me/c/\d+(?:/\d+)?", re.I),
     "tme_link": re.compile(r"(?:https?://)?(?:t|telegram)\.me/[A-Za-z0-9_]{4,}", re.I),
@@ -55,8 +58,11 @@ PATTERNS = {
     # ASCII-only lookbehind: a handle glued to Arabic text ("كلم@name") must
     # still match, while e-mail domains ("name@gmail") must not.
     "at_handle": re.compile(r"(?<![A-Za-z0-9_.])@[A-Za-z][A-Za-z0-9_]{3,31}"),
+    # Egyptian mobiles need a leading 0 or a +20/0020 prefix, so bare large
+    # numbers (prices such as 120000000) are not mistaken for phones; the match
+    # never starts with whitespace, so the space before a number is kept.
     "phone": re.compile(
-        r"(?<!\d)(?:\+?20|0020)?\s?0?1[0125][\s-]?\d{3,4}[\s-]?\d{4}(?!\d)"
+        r"(?<!\d)(?:(?:\+|00)20[\s-]?0?|0)1[0125][\s-]?\d{3,4}[\s-]?\d{4}(?!\d)"
         r"|(?<!\d)\+\d{1,3}[\s-]?\d{6,12}(?!\d)"
     ),
 }
@@ -163,6 +169,11 @@ def reset_sequences(conn, metadata) -> list[str]:
     done = []
     for table in metadata.sorted_tables:
         pk = list(table.primary_key.columns)
+        pk_names = [c.name for c in pk]
+
+        def key(r: dict, names: list[str] = pk_names) -> tuple:
+            return tuple(r[n] for n in names)
+
         if len(pk) != 1 or not pk[0].autoincrement or pk[0].type.python_type is not int:
             continue
         seq = conn.execute(
@@ -214,13 +225,20 @@ def migrate(source: Path, target_url: str, anonymize: bool = False,
 
     t0 = time.time()
     copied: dict[str, int] = {}
+    conflicts: dict[str, int] = {}
     for table in tables:
         if table.name not in src_tables:
             copied[table.name] = 0
             continue
         src_cols = {c["name"] for c in inspect(src).get_columns(table.name)}
         cols = [c for c in table.c if c.name in src_cols]
-        written = 0
+        pk = list(table.primary_key.columns)
+        pk_names = [c.name for c in pk]
+
+        def key(r: dict, names: list[str] = pk_names) -> tuple:
+            return tuple(r[n] for n in names)
+
+        written = inserted = same = 0
         with src.connect() as sc:
             result = sc.execution_options(stream_results=True).execute(select(*cols))
             while True:
@@ -230,12 +248,30 @@ def migrate(source: Path, target_url: str, anonymize: bool = False,
                 rows = [dict(r._mapping) for r in chunk]
                 if anon:
                     rows = [anon.row(table.name, r) for r in rows]
-                stmt = postgresql.insert(table).on_conflict_do_nothing()
+                stmt = postgresql.insert(table).on_conflict_do_nothing().returning(*pk)
                 with dst.begin() as dc:
-                    dc.execute(stmt, rows)
+                    new_keys = {tuple(r) for r in dc.execute(stmt, rows)}
+                    inserted += len(new_keys)
+                    clashes = [r for r in rows if key(r) not in new_keys]
+                    if clashes:
+                        # A row with this primary key already existed in the target.
+                        # Accept it only if it is the same row (re-run); a different
+                        # row (e.g. written by the app before the copy) is a mismatch,
+                        # even though the row counts may still agree.
+                        existing = [dict(t._mapping) for t in dc.execute(select(*cols).where(
+                            tuple_(*pk).in_([key(r) for r in clashes])))]
+                        found = {key(t): t for t in existing}
+                        for r in clashes:
+                            t = found.get(key(r))
+                            if t is not None and all(normalize(t[k]) == normalize(v) for k, v in r.items()):
+                                same += 1
+                            else:
+                                conflicts[table.name] = conflicts.get(table.name, 0) + 1
                 written += len(rows)
         copied[table.name] = written
-        print(f"[migrate] {table.name:18} read {written:>8,}")
+        bad = conflicts.get(table.name, 0)
+        print(f"[migrate] {table.name:18} read {written:>8,}  inserted {inserted:>8,}  "
+              f"already-identical {same:>8,}  conflicting {bad:>6,}")
 
     with dst.begin() as c:
         seqs = reset_sequences(c, Base.metadata)
@@ -243,7 +279,10 @@ def migrate(source: Path, target_url: str, anonymize: bool = False,
     print(f"[migrate] copy time: {time.time() - t0:.1f}s")
 
     # ── verification ──
-    failures = 0
+    failures = sum(conflicts.values())
+    for name, n in conflicts.items():
+        print(f"[verify] {name}: {n} source rows clash with DIFFERENT rows already in the target "
+              "(stop the app before migrating, or re-run with --truncate)")
     print("\n[verify] table               sqlite   postgres  status")
     with src.connect() as sc, dst.connect() as dc:
         for table in tables:

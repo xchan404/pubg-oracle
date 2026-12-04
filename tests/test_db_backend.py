@@ -153,6 +153,17 @@ class TestAnonymizer:
         assert "1234567890" not in out and "t.me/c/private_" in out
         assert "x@example.com" in out  # e-mail domain is not a handle
 
+    def test_prices_are_not_phones_and_spaces_kept(self):
+        a = self._anon()
+        assert a.scrub_text("price 120000000 EGP") == "price 120000000 EGP"
+        assert a.scrub_text("السعر 1500000000") == "السعر 1500000000"
+        out = a.scrub_text("call 01012345678 now or +20 1012345678 or 00201012345678")
+        assert out.startswith("call <phone_") and "1012345678" not in out and out.count("<phone_") == 3
+
+    def test_telegram_me_invite_is_hashed(self):
+        out = self._anon().scrub_text("https://telegram.me/joinchat/AbCdEfGh12")
+        assert "AbCdEfGh12" not in out and "t.me/+invite_" in out
+
     def test_deterministic_per_salt(self):
         a, b = self._anon(), self._anon()
         assert a.scrub_text("@SomeOne_1") == b.scrub_text("@someone_1")

@@ -132,14 +132,56 @@ def test_repair_prices_transaction(use_pg):
     assert rows and rows[0][0] == "a"
 
 
-def test_concurrent_checkpoint_writers(use_pg):
-    """Several threads upserting the same key: one row, no errors."""
+def test_repair_prices_apply_to_db(use_pg):
+    """apply_to_db on PostgreSQL: COALESCE(:usd, price_usd) with usd=None keeps the old value."""
+    from scripts.repair_prices import apply_to_db
+
+    with use_pg.begin() as c:
+        c.execute(text("INSERT INTO parsed_accounts (channel_username, message_id, price_egp, price_usd) "
+                       "VALUES ('r', 1, 99999999, 12.5), ('r', 2, 88888888, 7.0)"))
+        apply_to_db(c, [(9999.0, None, "r", 1), (8888.0, 180.0, "r", 2)])
+    with use_pg.connect() as c:
+        got = c.execute(text("SELECT message_id, price_egp, price_usd FROM parsed_accounts "
+                             "WHERE channel_username='r' ORDER BY message_id")).all()
+    assert [tuple(r) for r in got] == [(1, 9999.0, 12.5), (2, 8888.0, 180.0)]
+
+
+def test_concurrent_checkpoint_writers(use_pg, caplog):
+    """Several threads upserting the same key: one row, and no error was logged
+    (save_checkpoint swallows exceptions, so the log is the only place they show up)."""
+    import logging
     from concurrent.futures import ThreadPoolExecutor
 
     import database.db as dbmod
 
+    caplog.set_level(logging.ERROR, logger="pubg_scraper")
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(lambda n: dbmod.save_checkpoint(None, "hot", n), range(40)))
     with use_pg.connect() as c:
         n = c.execute(select(text("COUNT(*)")).select_from(text("checkpoints"))).scalar()
     assert n == 1
+    assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
+
+
+def test_migration_detects_clashing_rows(use_pg, tmp_path):
+    """Re-running the copy is fine; a different row already in the target under the
+    same key (e.g. written by the app before the copy) makes the migration fail."""
+    import sqlite3
+
+    from scripts.migrate_sqlite_to_postgres import migrate
+
+    src = tmp_path / "src.db"
+    con = sqlite3.connect(src)
+    con.execute("CREATE TABLE checkpoints (channel_username TEXT PRIMARY KEY, "
+                "last_scraped_message_id INTEGER NOT NULL, updated_at TEXT NOT NULL)")
+    con.execute("INSERT INTO checkpoints VALUES ('chan_a', 10, '2026-01-01T00:00:00')")
+    con.commit()
+    con.close()
+    url = use_pg.url.render_as_string(hide_password=False)
+
+    assert migrate(src, url) == 0          # first copy
+    assert migrate(src, url) == 0          # identical re-run
+    with use_pg.begin() as c:
+        c.execute(text("UPDATE checkpoints SET last_scraped_message_id = 99 "
+                       "WHERE channel_username = 'chan_a'"))
+    assert migrate(src, url) == 1          # same key, different row

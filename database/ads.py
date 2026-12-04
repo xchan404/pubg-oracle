@@ -135,9 +135,10 @@ def save_ad(
         )
         session.commit()
         return True
-    except IntegrityError:
+    except IntegrityError as dup:
         # Another process inserted the same (chat_id, message_id) first.
         session.rollback()
+        logger.info("save_ad: not inserted (integrity error: %s)", type(dup.orig).__name__)
         return False
     except Exception as e:
         session.rollback()

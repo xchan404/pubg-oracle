@@ -37,7 +37,7 @@ add_if_missing() {  # name value (value is never echoed)
 }
 add_if_missing POSTGRES_USER pubg
 add_if_missing POSTGRES_DB pubg_oracle
-if ! grep -q '^POSTGRES_PASSWORD=.\+' .env; then
+if ! grep -q '^POSTGRES_PASSWORD=.\+' .env || grep -qi '^POSTGRES_PASSWORD=change_me' .env; then
   sed -i '/^POSTGRES_PASSWORD=/d' .env
   printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" >> .env
 fi

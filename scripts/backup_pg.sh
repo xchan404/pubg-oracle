@@ -41,17 +41,21 @@ mkdir -p "$BACKUP_DIR"
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 FILE="$BACKUP_DIR/pubg_oracle_${STAMP}.dump"
+PART="$FILE.part"
+# A failed dump must not stay behind and push good dumps out of the rotation.
+trap 'rm -f "$PART"' EXIT
 
 # shellcheck disable=SC2086
 docker compose $COMPOSE_FILES exec -T db \
   pg_dump --format=custom --compress=6 --no-owner \
-  -U "$POSTGRES_USER" -d "$POSTGRES_DB" > "$FILE"
+  -U "$POSTGRES_USER" -d "$POSTGRES_DB" > "$PART"
 
 # A custom-format dump starts with the magic bytes "PGDMP".
-if [[ "$(head -c 5 "$FILE")" != "PGDMP" ]]; then
-  echo "dump file is not a valid pg_dump archive: $FILE" >&2
+if [[ "$(head -c 5 "$PART")" != "PGDMP" ]]; then
+  echo "dump file is not a valid pg_dump archive: $PART" >&2
   exit 1
 fi
+mv "$PART" "$FILE"
 echo "dump: $FILE ($(du -h "$FILE" | cut -f1))"
 
 KEY="backups/postgres/$(basename "$FILE")"
