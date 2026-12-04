@@ -6,7 +6,7 @@ Tick-box list in recording order. Each scene is tied to a real feature in the re
 
 ## Pre-Flight (Off Camera)
 
-- [ ] **Update DuckDNS first:** get the current IP (`aws ec2 describe-instances --instance-ids i-0a52583fd325b9e87 --query 'Reservations[0].Instances[0].PublicIpAddress' --output text`; `32.202.17.167` on 2026-12-04) and point `pubgoracle.duckdns.org` at it; check with `nslookup pubgoracle.duckdns.org` (it still returned the old `3.88.249.194` on 2026-12-04 14:17 UTC; note the name has no hyphen)
+- [ ] **Update DuckDNS first (after every lab start):** get the current IP (`aws ec2 describe-instances --instance-ids i-0a52583fd325b9e87 --query 'Reservations[0].Instances[0].PublicIpAddress' --output text`) and point `pubgoracle.duckdns.org` (no hyphen) at it; check with `nslookup pubgoracle.duckdns.org`. Last done 2026-12-04 14:26 UTC → `32.202.17.167`, HTTPS verified.
 - [ ] **SSH rule:** if your own IP changed, update the port-22 `/32` rule
 - [ ] **On the instance:** `swapon --show` (swap on), `docker compose -f docker-compose.yml -f compose.aws.yaml ps` (`db`, `api`, `mcp`, `scheduler` healthy), `git log --oneline -1` (deployed commit)
 - [x] **Stack healthy (verified 2026-12-04 13:45 UTC after stop/start):** `db`, `api`, `mcp`, `scheduler` Up (healthy) and `caddy` Up on `80`/`443`; `bot` restarting (no Telegram keys)

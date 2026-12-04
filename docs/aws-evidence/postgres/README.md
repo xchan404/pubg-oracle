@@ -17,6 +17,7 @@ printed). Evidence type for every file: **measured**.
 | 9 | T3: record survives `--force-recreate` of db and api | PASS | [09-t3-persistence.md](09-t3-persistence.md) |
 | 10 | T5: EBS snapshot of the running DB → new volume → record read | PASS | [10-t5-ebs-snapshot-restore.md](10-t5-ebs-snapshot-restore.md) |
 | 11 | T2 logs (db, api), memory, SQLite backup re-check (live file unchanged) | PASS | [11-t2-logs-sqlite-recheck.md](11-t2-logs-sqlite-recheck.md) |
+| 14 | Domain after the DuckDNS update: resolves to `32.202.17.167`, `/healthz` 200, `/mcp` 401, 5432 times out | PASS | [14-domain-after-dns-update.md](14-domain-after-dns-update.md) |
 | 13 | Test runs: default suite 242 passed / 11 skipped; PostgreSQL suite 11 passed | PASS | [13-test-runs.md](13-test-runs.md) |
 | 12 | EC2 stop/start: T3 record still readable, stack healthy, new IP `32.202.17.167` | PASS | [12-ec2-stop-start.md](12-ec2-stop-start.md) |
 
@@ -44,5 +45,5 @@ The scripts that produced files 05 and 07–12 are in [scripts/evidence/](../../
 - T6c (SSH from a non-allowed IP) — needs another network: [../tests/T6c.md](../tests/T6c.md).
 - DuckDNS still points at the old IP `3.88.249.194`; HTTPS checks used `curl --resolve` to the instance IP of
   the day (`44.205.251.244`, then `32.202.17.167` after the stop/start at 13:45 UTC). Updating the A record
-  needs the owner's DuckDNS account.
+  needs the owner's DuckDNS account. **Resolved 2026-12-04 14:26 UTC** (file 14).
 - The scheduler was not seen writing a row to PostgreSQL (its cycle stops early: dataset CSV missing).
