@@ -2,45 +2,66 @@
 Market Data Layer
 Builds the enriched analytical dataset used by all intelligence engines:
 parsed listing features (CSV snapshot) joined with real posting timestamps
-from the unified SQLite database, cached as parquet.
+from the application database (PostgreSQL in production, SQLite in tests),
+cached as parquet.
 
 Engines consume plain DataFrames; only this module touches storage.
 """
 
-import sqlite3
 import sys
 from pathlib import Path
 
 import pandas as pd
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.engine import Engine
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(PROJECT_ROOT))
 
 CSV_PATH = PROJECT_ROOT / "data" / "parsed" / "csv" / "all_parsed_accounts.csv"
-DB_PATH = PROJECT_ROOT / "data" / "raw" / "sqlite" / "pubg_accounts.db"
 CACHE_DIR = PROJECT_ROOT / "data" / "analytics"
 CACHE_PATH = CACHE_DIR / "market_enriched.parquet"
 
 _CACHE: pd.DataFrame | None = None
 
 
-def _load_db_enrichment(db_path: Path) -> pd.DataFrame:
-    """Timestamps + canonical item strings from the unified database."""
-    conn = sqlite3.connect(db_path)
+ENRICH_SQL = """
+    SELECT r.channel_username, r.message_id, r.date AS _date,
+           COALESCE(p.extracted_items_str, '') AS extracted_items_str
+    FROM raw_messages r
+    LEFT JOIN parsed_accounts p
+      ON p.channel_username = r.channel_username
+     AND p.message_id = r.message_id
+"""
+
+
+def _resolve_engine(source: "Path | str | Engine | None") -> tuple[Engine, bool]:
+    """(engine, owned). A path means a local SQLite file (tests/offline)."""
+    if source is None:
+        from database.db import engine
+        return engine, False
+    if isinstance(source, Engine):
+        return source, False
+    return create_engine(f"sqlite:///{Path(source).as_posix()}"), True
+
+
+def _db_has_listings(eng: Engine) -> bool:
     try:
-        enriched = pd.read_sql_query(
-            """
-            SELECT r.channel_username, r.message_id, r.date AS _date,
-                   COALESCE(p.extracted_items_str, '') AS extracted_items_str
-            FROM raw_messages r
-            LEFT JOIN parsed_accounts p
-              ON p.channel_username = r.channel_username
-             AND p.message_id = r.message_id
-            """,
-            conn,
-        )
+        with eng.connect() as conn:
+            return inspect(conn).has_table("raw_messages")
+    except Exception:
+        return False
+
+
+def _load_db_enrichment(source: "Path | str | Engine | None" = None) -> pd.DataFrame:
+    """Timestamps + canonical item strings from the application database."""
+    eng, owned = _resolve_engine(source)
+    try:
+        with eng.connect() as conn:
+            enriched = pd.read_sql_query(text(ENRICH_SQL), conn)
     finally:
-        conn.close()
+        if owned:
+            eng.dispose()
     enriched["posted_at"] = pd.to_datetime(enriched["_date"], errors="coerce", utc=True)
     return enriched.drop(columns=["_date"])
 
@@ -84,8 +105,9 @@ def load_market_dataframe(force_refresh: bool = False) -> pd.DataFrame:
         df["extracted_items_str"] = ""
 
     dropped = 0
-    if DB_PATH.exists():
-        enrich = _load_db_enrichment(DB_PATH)
+    from database.db import engine as app_engine
+    if _db_has_listings(app_engine):
+        enrich = _load_db_enrichment(app_engine)
         df = df.merge(enrich, on=["channel_username", "message_id"], how="left")
         before = len(df)
         df = df.dropna(subset=["posted_at"]).reset_index(drop=True)

@@ -32,7 +32,7 @@ class RawMessage(Base):
 
     channel_username = Column(String(255), primary_key=True)
     message_id = Column(Integer, primary_key=True)
-    date = Column(String)  # Stored as string in SQLite
+    date = Column(String)  # ISO-8601 text (kept as text for both backends)
     text = Column(Text)
     views = Column(Integer, default=0)
     forwards = Column(Integer, default=0)
@@ -40,6 +40,15 @@ class RawMessage(Base):
     photo_path = Column(Text)
     is_grouped = Column(Integer, default=0)
     scraped_at = Column(String)
+
+class Checkpoint(Base):
+    """Last scraped message id per channel (used by the scraper)."""
+    __tablename__ = "checkpoints"
+
+    channel_username = Column(Text, primary_key=True)
+    last_scraped_message_id = Column(Integer, nullable=False)
+    updated_at = Column(Text, nullable=False)
+
 
 class ParsedAccount(Base):
     __tablename__ = "parsed_accounts"
@@ -60,8 +69,7 @@ class ParsedAccount(Base):
     combo_multiplier = Column(Float, default=1.0)
     final_market_score = Column(Float, default=0.0)
 
-    # JSON for active combos and raw items could be stored here,
-    # but string representation is easier for SQLite
+    # Comma/JSON strings kept as TEXT on both backends
     active_combos_str = Column(Text, nullable=True)
     extracted_items_str = Column(Text, nullable=True)
 
@@ -86,7 +94,8 @@ class SnipedAd(Base):
     __tablename__ = "ads"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    chat_id = Column(Integer, nullable=False)
+    # Telegram chat ids (e.g. -100xxxxxxxxxx) exceed 32 bits: BIGINT on Postgres.
+    chat_id = Column(BigInteger, nullable=False)
     message_id = Column(Integer, nullable=False)
     raw_text = Column(Text)
     asked_price = Column(Float, nullable=True)
@@ -109,7 +118,7 @@ class DealFeedback(Base):
     __tablename__ = "deal_feedback"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    chat_id = Column(Integer, nullable=False, index=True)
+    chat_id = Column(BigInteger, nullable=False, index=True)
     message_id = Column(Integer, nullable=False, index=True)
     # bought | sold_price | not_a_deal | wrong_parse | scam
     label = Column(String(32), nullable=False)
