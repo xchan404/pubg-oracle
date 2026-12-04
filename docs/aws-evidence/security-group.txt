@@ -27,8 +27,8 @@ Instance: i-0a52583fd325b9e87 (3.88.249.194)
                 }
             ],
             "VpcId": "vpc-07bd230cf1328deca",
-            "SecurityGroupArn": "arn:aws:ec2:us-east-1:992382742407:security-group/sg-0a3c55542b8ad80a4",
-            "OwnerId": "992382742407",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account-id>:security-group/sg-0a3c55542b8ad80a4",
+            "OwnerId": "<account-id>",
             "GroupName": "pubg-oracle-sg",
             "Description": "PUBG Oracle: 8000 public, 22 from my IP only",
             "IpPermissions": [
@@ -88,8 +88,8 @@ Instance: i-0a52583fd325b9e87 (3.88.249.194)
                 }
             ],
             "VpcId": "vpc-07bd230cf1328deca",
-            "SecurityGroupArn": "arn:aws:ec2:us-east-1:992382742407:security-group/sg-0a3c55542b8ad80a4",
-            "OwnerId": "992382742407",
+            "SecurityGroupArn": "arn:aws:ec2:us-east-1:<account-id>:security-group/sg-0a3c55542b8ad80a4",
+            "OwnerId": "<account-id>",
             "GroupName": "pubg-oracle-sg",
             "Description": "PUBG Oracle: 8000 public, 22 from my IP only",
             "IpPermissions": [

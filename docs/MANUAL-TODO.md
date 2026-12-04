@@ -9,7 +9,10 @@ Everything verified automatically or live on `pubgoracle.duckdns.org` (`3.88.249
 - [x] **Domain + A record (`pubgoracle.duckdns.org` → `3.88.249.194`), SG hardening (`80`/`443` open, `8000`/`8001` closed, `22` IP-only), EC2 deploy, and MCP/Caddy checks `a`–`g`** — DONE (2026-11-30; see [docs/evidence/DEPLOYMENT.md](evidence/DEPLOYMENT.md) and [docs/evidence/MCP-AUTH.md](evidence/MCP-AUTH.md))
 - [ ] **Set `LLM_API_KEY` in EC2 `~/pubg-oracle/.env`** (currently empty), then run `python -m agent --demo` (or `docker compose --profile agent run --rm agent --demo`) and paste transcript into [docs/evidence/AGENT-RUN.md](evidence/AGENT-RUN.md)
 - [ ] **Optional for Telegram bot:** put real `API_ID`, `API_HASH`, `BOT_TOKEN`, `MY_CHAT_ID` in EC2 `~/pubg-oracle/.env` and run `docker compose -f docker-compose.yml -f compose.aws.yaml up -d bot`
-- [ ] **T6b and T6c from a phone hotspot** — run from a different public IP and paste outputs/screenshots into [docs/evidence/T6b.md](evidence/T6b.md) and [docs/evidence/T6c.md](evidence/T6c.md)
+- [x] **T6b (5432 from outside)** — done 2026-12-04 from the laptop: timed out ([docs/evidence/T6b.md](evidence/T6b.md)).
+- [ ] **T6c from a phone hotspot** — run the commands in [docs/evidence/T6c.md](evidence/T6c.md) and paste the real output.
+- [ ] **Update DuckDNS** `pubgoracle.duckdns.org` → current EC2 IP (`44.205.251.244` on 2026-12-04; it changes after each lab restart).
+- [ ] **Delete the T5 test volume/snapshot** after review: `vol-063786c935f8a2fbe`, `snap-019dd6a7e93e280d2`.
 - [ ] **Connect Claude and Codex** to `https://pubgoracle.duckdns.org/mcp` — create/export a `write` token, test tools, and add screenshots in [docs/evidence/CLAUDE-CONNECTOR.md](evidence/CLAUDE-CONNECTOR.md) and [docs/evidence/CODEX.md](evidence/CODEX.md)
 - [ ] **Fill team names and roles** in [README.md](../README.md#team-and-contributions) (lines 241–246) and [docs/CONTRIBUTIONS.md](CONTRIBUTIONS.md) (lines 23–28); have each teammate configure `git config user.name` / `user.email` and make their own commits
 - [ ] **Set your own `git user.name` and `git user.email`** to your real name
@@ -75,20 +78,10 @@ Everything verified automatically or live on `pubgoracle.duckdns.org` (`3.88.249
 | 55 | Pass/fail |
 
 ### docs/evidence/T6b.md
-| Line | Content |
-|------|---------|
-| 35 | Real terminal output |
-| 43 | Date/time |
-| 47 | Screenshot filename |
-| 51 | Pass/fail |
+Done 2026-12-04 (no placeholders left).
 
 ### docs/evidence/T6c.md
-| Line | Content |
-|------|---------|
-| 38 | Real terminal output |
-| 46 | Date/time |
-| 50 | Screenshot filename |
-| 54 | Pass/fail |
+Paste the real hotspot output in the `Output` block and fill the `Result` line.
 
 ---
 

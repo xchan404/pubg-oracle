@@ -1,54 +1,37 @@
-# T6c — SSH from Unauthorized IP (Mobile Hotspot)
+# T6c — SSH from an unauthorized IP (phone hotspot)
 
-**Status:** **NOT YET RUN**
-**Goal:** Verify that AWS Security Group `sg-0a3c55542b8ad80a4` (SSH port 22 restricted to the allowed `/32` IP) drops/times out SSH connection attempts from any other public IP (e.g., a mobile hotspot).
-**Expected:** Connection attempt times out (`Connection timed out` / `TcpTestSucceeded : False`).
+> Same file as [../aws-evidence/tests/T6c.md](../aws-evidence/tests/T6c.md); keep both in step.
 
-> **Important:** This MUST be run from a phone hotspot (or any network with a different public IP than the one in the SG allow list).
+**Status:** **NOT YET RUN** (needs a network whose public IP is not `196.155.70.181`)
+**Goal:** show that `sg-0a3c55542b8ad80a4` drops SSH (22) from any source outside the allowed `/32`, and that 5432 is closed from that network too.
+**Expected:** every attempt **times out** (`Connection timed out` / `TcpTestSucceeded : False` after ~20–30 s). "Connection refused" would mean something answered, which is not expected.
+**Target (2026-12-04):** EC2 public IP `44.205.251.244`. Check it first: the IP changes after every lab restart.
 
-## Steps
+## Commands (run on the laptop while connected to the phone hotspot)
 
-1. Connect your laptop to a **mobile hotspot** (different network from your usual one).
+```powershell
+# 1. prove the source IP is different from the allowed one
+(Invoke-RestMethod https://checkip.amazonaws.com).Trim()
 
-2. Confirm your mobile hotspot public IP is **different** from the allowed IP in the SG:
-   ```bash
-   curl -s https://checkip.amazonaws.com
-   ```
-   (The allowed IP in `sgr-0851cbc843ec0f10b` is the one configured for SSH. Your hotspot IP should be different.)
+# 2. SSH port
+Test-NetConnection -ComputerName 44.205.251.244 -Port 22 -WarningAction SilentlyContinue | Select-Object ComputerName,RemotePort,TcpTestSucceeded
+ssh -i ~/.ssh/pubg-oracle-key.pem -o ConnectTimeout=10 ec2-user@44.205.251.244
 
-3. Attempt SSH with a 10-second connect timeout:
+# 3. database port from the same foreign network
+Test-NetConnection -ComputerName 44.205.251.244 -Port 5432 -WarningAction SilentlyContinue | Select-Object ComputerName,RemotePort,TcpTestSucceeded
 
-   **Linux / macOS:**
-   ```bash
-   ssh -i ~/.ssh/pubg-oracle-key.pem -o ConnectTimeout=10 -v ec2-user@<EC2_PUBLIC_IP>
-   ```
-
-   **Windows PowerShell:**
-   ```powershell
-   Test-NetConnection -ComputerName <EC2_PUBLIC_IP> -Port 22
-   ```
-
-## Expected Result
-
-- **SSH:** `ssh: connect to host <IP> port 22: Connection timed out`
-- **PowerShell:** `TcpTestSucceeded : False` with a timeout
-
-## Actual Result
-
-> **TODO(Mohamed): paste the real terminal output below after running from a mobile hotspot. Do not fabricate.**
-
-```text
-<PASTE REAL MOBILE HOTSPOT OUTPUT HERE>
+# 4. control: HTTPS still works from the hotspot
+curl.exe -s -o NUL -w "%{http_code}`n" https://pubgoracle.duckdns.org/healthz
 ```
 
-## Date / Time
+## Output
 
-TODO(Mohamed): fill date and time of test
+> **NOT YET RUN.** Paste the real terminal output here after running from the hotspot. Do not fabricate.
 
-## Screenshot
+```text
+<PASTE REAL HOTSPOT OUTPUT HERE>
+```
 
-TODO(Mohamed): screenshot filename (e.g. `T6c-ssh-hotspot-timeout.png`)
+## Result
 
-## Pass / Fail
-
-TODO(Mohamed): PASS or FAIL
+- **NOT YET RUN.**

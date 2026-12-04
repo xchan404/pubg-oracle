@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-26  
 **Region:** us-east-1  
-**Account:** 992382742407
+**Account:** <account-id>
 
 ## Commands
 

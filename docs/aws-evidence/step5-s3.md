@@ -6,7 +6,7 @@
 ## Commands
 
 ```bash
-BUCKET=pubg-oracle-cse363-992382742407
+BUCKET=pubg-oracle-cse363-<account-id>
 
 # Create bucket
 aws s3api create-bucket --bucket $BUCKET --region us-east-1
@@ -25,8 +25,8 @@ aws s3api put-public-access-block --bucket $BUCKET \
 
 | Field | Value |
 |---|---|
-| Bucket name | pubg-oracle-cse363-992382742407 |
-| Bucket ARN | arn:aws:s3:::pubg-oracle-cse363-992382742407 |
+| Bucket name | pubg-oracle-cse363-<account-id> |
+| Bucket ARN | arn:aws:s3:::pubg-oracle-cse363-<account-id> |
 | Region | us-east-1 |
 | Versioning | Enabled |
 | BlockPublicAcls | true |

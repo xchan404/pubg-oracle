@@ -58,9 +58,9 @@ pubg-oracle-scheduler-1   pubg-oracle-scheduler   Up (healthy)                  
 
 ### S3 upload test (using instance profile, no credentials in code)
 ```
-aws s3 cp /tmp/test_upload.txt s3://pubg-oracle-cse363-992382742407/test/test_upload.txt
-# => upload: ../../tmp/test_upload.txt to s3://pubg-oracle-cse363-992382742407/test/test_upload.txt
-aws s3 ls s3://pubg-oracle-cse363-992382742407/test/
+aws s3 cp /tmp/test_upload.txt s3://pubg-oracle-cse363-<account-id>/test/test_upload.txt
+# => upload: ../../tmp/test_upload.txt to s3://pubg-oracle-cse363-<account-id>/test/test_upload.txt
+aws s3 ls s3://pubg-oracle-cse363-<account-id>/test/
 # => 2026-11-26 14:39:21          5 test_upload.txt
 ```
 
