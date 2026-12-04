@@ -48,9 +48,13 @@ from sqlalchemy.dialects import postgresql  # noqa: E402
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 PATTERNS = {
     "tme_invite": re.compile(r"(?:https?://)?t\.me/(?:\+|joinchat/)[A-Za-z0-9_-]+", re.I),
+    # Private-channel message links: t.me/c/<internal channel id>/<message id>
+    "tme_private": re.compile(r"(?:https?://)?(?:t|telegram)\.me/c/\d+(?:/\d+)?", re.I),
     "tme_link": re.compile(r"(?:https?://)?(?:t|telegram)\.me/[A-Za-z0-9_]{4,}", re.I),
     "wa_link": re.compile(r"(?:https?://)?(?:wa\.me|(?:api\.|chat\.)?whatsapp\.com)/\S+", re.I),
-    "at_handle": re.compile(r"(?<![\w.])@[A-Za-z][A-Za-z0-9_]{3,31}"),
+    # ASCII-only lookbehind: a handle glued to Arabic text ("كلم@name") must
+    # still match, while e-mail domains ("name@gmail") must not.
+    "at_handle": re.compile(r"(?<![A-Za-z0-9_.])@[A-Za-z][A-Za-z0-9_]{3,31}"),
     "phone": re.compile(
         r"(?<!\d)(?:\+?20|0020)?\s?0?1[0125][\s-]?\d{3,4}[\s-]?\d{4}(?!\d)"
         r"|(?<!\d)\+\d{1,3}[\s-]?\d{6,12}(?!\d)"
@@ -80,6 +84,7 @@ class Anonymizer:
         out = value
         replacements = {
             "tme_invite": lambda m: "t.me/+invite_" + self.token(m.group(0), 8),
+            "tme_private": lambda m: "t.me/c/private_" + self.token(m.group(0), 8),
             "tme_link": lambda m: "t.me/user_" + self.token(m.group(0).rsplit("/", 1)[-1]),
             "wa_link": lambda m: "wa.me/anon_" + self.token(m.group(0), 8),
             "at_handle": lambda m: "@user_" + self.token(m.group(0)[1:]),

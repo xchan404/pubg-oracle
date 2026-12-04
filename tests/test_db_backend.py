@@ -146,6 +146,13 @@ class TestAnonymizer:
         assert "9500" in out          # prices untouched
         assert "@user_" in out and "<phone_" in out
 
+    def test_handle_glued_to_arabic_and_private_links(self):
+        a = self._anon()
+        out = a.scrub_text("كلم@fake9999 https://t.me/c/1234567890/4321 mail x@example.com")
+        assert "fake9999" not in out and "@user_" in out
+        assert "1234567890" not in out and "t.me/c/private_" in out
+        assert "x@example.com" in out  # e-mail domain is not a handle
+
     def test_deterministic_per_salt(self):
         a, b = self._anon(), self._anon()
         assert a.scrub_text("@SomeOne_1") == b.scrub_text("@someone_1")
