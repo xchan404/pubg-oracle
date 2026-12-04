@@ -1,4 +1,4 @@
-# T6 allowed path + inside isolation checks (EC2 host)
+# 05 — T6 allowed path and inside isolation checks (EC2 host)
 
 - **Date:** 2026-12-04 12:57 UTC
 - **Run from:** EC2 over SSH
@@ -8,10 +8,10 @@
 ## Commands
 
 ```bash
-bash iso.sh   # commands are shown as ### headings in the output
+bash scripts/evidence/isolation_inside.sh   # each command is shown as a ### heading in the output
 ```
 
-## Output: output
+## Output
 
 ```text
 ### date

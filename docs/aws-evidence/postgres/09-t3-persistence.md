@@ -1,4 +1,4 @@
-# T3 — record survives recreation of the db and api containers
+# 09 — T3: record survives recreation of the db and api containers
 
 - **Date:** 2026-12-04 13:00 UTC
 - **Run from:** EC2 over SSH
@@ -8,10 +8,10 @@
 ## Commands
 
 ```bash
-bash t3.sh
+bash scripts/evidence/t3_persistence.sh
 ```
 
-## Output: output
+## Output
 
 ```text
 ### date

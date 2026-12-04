@@ -1,4 +1,4 @@
-# Backup: pg_dump to S3, restore into a throwaway container
+# 08 — Backup: pg_dump to S3, restore into a throwaway container
 
 - **Date:** 2026-12-04 13:02 UTC
 - **Run from:** EC2 over SSH
@@ -8,10 +8,10 @@
 ## Commands
 
 ```bash
-bash bk.sh   # runs scripts/backup_pg.sh, downloads the dump from S3, pg_restore, compares counts
+bash scripts/evidence/backup_restore_check.sh   # backup_pg.sh, download from S3, pg_restore, compare counts
 ```
 
-## Output: output
+## Output
 
 ```text
 ### date

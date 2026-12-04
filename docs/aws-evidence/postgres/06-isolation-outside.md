@@ -1,4 +1,4 @@
-# T6 blocked paths — outside TCP tests
+# 06 — T6 blocked paths: outside TCP tests
 
 - **Date:** 2026-12-04 14:58 +02:00 (12:58 UTC)
 - **Run from:** operator laptop (allowed SSH source IP)

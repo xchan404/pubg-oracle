@@ -13,7 +13,7 @@
 
 ## 1. DNS A Record
 
-Point your domain (e.g. `pubgoracle.duckdns.org`) to the EC2 instance's current public IPv4 address (`3.88.249.194`). Verify propagation:
+Point your domain (e.g. `pubgoracle.duckdns.org`) to the EC2 instance's current public IPv4 address (`<EC2-public-IP>`; it was `3.88.249.194` on 2026-11-30, `44.205.251.244` and then `32.202.17.167` on 2026-12-04 — it changes after every stop/start). Verify propagation:
 
 ```bash
 dig +short pubgoracle.duckdns.org
@@ -73,8 +73,8 @@ MY_CHAT_ID=<your-chat-id>
 Generate hashed MCP tokens (`read` and `write`):
 
 ```bash
-docker exec pubg-oracle-mcp-1 python scripts/create_mcp_token.py --user reader --role read --env-only
-docker exec pubg-oracle-mcp-1 python scripts/create_mcp_token.py --user owner --role write --env-only
+python3 scripts/create_mcp_token.py --user reader --role read --env-only   # on the host: the stack is not running yet
+python3 scripts/create_mcp_token.py --user owner --role write --env-only
 # Copy the merged JSON list into MCP_TOKENS_JSON in .env and put one write token in MCP_AGENT_TOKEN
 ```
 
@@ -84,7 +84,7 @@ First-time EBS setup (`/mnt/pubg-data`):
 
 ```bash
 sudo mkdir -p /mnt/pubg-data/{models,data,sessions}
-sudo chown -R 1000:1000 /mnt/pubg-data
+sudo chown -R 1000:1000 /mnt/pubg-data/{models,data,sessions}   # never /mnt/pubg-data/postgres (uid 999)
 bash scripts/aws/seed_models.sh
 ```
 
@@ -99,7 +99,7 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab   # keep swap after r
 swapon --show
 ```
 
-The swap must stay on at runtime too: with PostgreSQL added, the running stack used 439 MiB RAM **plus** 350 MiB swap (2026-12-04). Without the `/etc/fstab` line the swapfile is off after a lab restart, and starting all six containers made the instance stop answering SSH (fixed with `aws ec2 reboot-instances` + `swapon`).
+The swap must stay on at runtime too: with PostgreSQL added, the running stack used 427 MiB RAM **plus** 391 MiB swap (2026-12-04 13:44 UTC, [evidence](aws-evidence/postgres/11-t2-logs-sqlite-recheck.md)). Without the `/etc/fstab` line the swapfile is off after a lab restart, and starting all six containers made the instance stop answering SSH (fixed with `aws ec2 reboot-instances` + `swapon`).
 
 PostgreSQL data directory and `.env` keys (one-time, idempotent):
 
@@ -216,10 +216,12 @@ curl -s -X POST https://pubgoracle.duckdns.org/mcp \
 ### (f) Ports 8000 and 8001 closed from outside
 
 ```powershell
-Test-NetConnection -ComputerName 3.88.249.194 -Port 8000
-Test-NetConnection -ComputerName 3.88.249.194 -Port 8001
-curl.exe -i -m 5 http://3.88.249.194:8000/healthz
-curl.exe -i -m 5 http://3.88.249.194:8001/healthz
+# <EC2-public-IP>: 3.88.249.194 on 2026-11-30 (output below); 5432 added for the PostgreSQL design
+Test-NetConnection -ComputerName <EC2-public-IP> -Port 8000
+Test-NetConnection -ComputerName <EC2-public-IP> -Port 8001
+Test-NetConnection -ComputerName <EC2-public-IP> -Port 5432
+curl.exe -i -m 5 http://<EC2-public-IP>:8000/healthz
+curl.exe -i -m 5 http://<EC2-public-IP>:8001/healthz
 ```
 
 **Expected / Observed:** `TcpTestSucceeded: False` for both ports; `curl` timed out after 5 s. Evidence: [ports-closed.txt](aws-evidence/ports-closed.txt).

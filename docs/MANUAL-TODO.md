@@ -11,7 +11,9 @@ Everything verified automatically or live on `pubgoracle.duckdns.org` (`3.88.249
 - [ ] **Optional for Telegram bot:** put real `API_ID`, `API_HASH`, `BOT_TOKEN`, `MY_CHAT_ID` in EC2 `~/pubg-oracle/.env` and run `docker compose -f docker-compose.yml -f compose.aws.yaml up -d bot`
 - [x] **T6b (5432 from outside)** — done 2026-12-04 from the laptop: timed out ([docs/evidence/T6b.md](evidence/T6b.md)).
 - [ ] **T6c from a phone hotspot** — run the commands in [docs/evidence/T6c.md](evidence/T6c.md) and paste the real output.
-- [ ] **Update DuckDNS** `pubgoracle.duckdns.org` → current EC2 IP (`44.205.251.244` on 2026-12-04; it changes after each lab restart).
+- [ ] **Update DuckDNS** `pubgoracle.duckdns.org` → current EC2 IP (`32.202.17.167` after the stop/start on 2026-12-04 13:45 UTC; it changes after each lab stop/start). Demo-day checks are in [DEMO-CHECKLIST.md](DEMO-CHECKLIST.md) (DNS, SSH rule, swap, `compose ps`, deployed commit).
+- [ ] **Decide the merge of `postgres-migration`** (PR) and how: the five bundle commits carry AI-attribution trailers; a squash merge would keep them off `main`.
+- [ ] **Two more decision records** (brief §6 needs three; the README has one).
 - [ ] **Delete the T5 test volume/snapshot** after review: `vol-063786c935f8a2fbe`, `snap-019dd6a7e93e280d2`.
 - [ ] **Connect Claude and Codex** to `https://pubgoracle.duckdns.org/mcp` — create/export a `write` token, test tools, and add screenshots in [docs/evidence/CLAUDE-CONNECTOR.md](evidence/CLAUDE-CONNECTOR.md) and [docs/evidence/CODEX.md](evidence/CODEX.md)
 - [ ] **Fill team names and roles** in [README.md](../README.md#team-and-contributions) (lines 241–246) and [docs/CONTRIBUTIONS.md](CONTRIBUTIONS.md) (lines 23–28); have each teammate configure `git config user.name` / `user.email` and make their own commits

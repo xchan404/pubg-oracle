@@ -42,11 +42,11 @@
 
   <rect x="24" y="470" width="316" height="300" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="8,5"/>
   <text x="40" y="502" class="t" fill="#991B1B">Blocked paths (T6)</text>
-  <text x="40" y="532" class="b" fill="#7F1D1D">measured 2026-12-04, all time out:</text>
+  <text x="40" y="532" class="b" fill="#7F1D1D">measured 2026-12-04, time out:</text>
   <text x="40" y="566" class="k" fill="#B91C1C">✗ :5432 PostgreSQL</text>
   <text x="40" y="596" class="k" fill="#B91C1C">✗ :8000 api   ✗ :8001 mcp</text>
-  <text x="40" y="626" class="k" fill="#B91C1C">✗ :22 from any other IP</text>
-  <text x="40" y="652" class="bs" fill="#7F1D1D">(hotspot test T6c not yet run)</text>
+  <text x="40" y="626" class="bs" fill="#7F1D1D">expected, not yet measured (T6c):</text>
+  <text x="40" y="650" class="k" fill="#B91C1C">✗ :22 from any other IP</text>
   <text x="40" y="690" class="k" fill="#15803D">✓ allowed: api → db:5432</text>
   <text x="40" y="714" class="bs" fill="#14532D">inside the Compose network</text>
   <text x="40" y="746" class="k" fill="#15803D">✓ allowed: :443 / :80 to Caddy</text>
@@ -58,13 +58,13 @@
 
   <rect x="24" y="944" width="316" height="112" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
   <text x="40" y="972" class="n" fill="#0F172A">How to read</text>
-  <text x="40" y="996" class="bs">Arrows = traffic; numbers = order</text>
-  <text x="40" y="1018" class="bs">in README. Dashed = boundary.</text>
-  <text x="40" y="1040" class="bs">Only Caddy publishes ports.</text>
+  <text x="40" y="994" class="bs">Solid arrow = traffic, number =</text>
+  <text x="40" y="1014" class="bs">step in README. Dashed arrow =</text>
+  <text x="40" y="1034" class="bs">batch copy. Dashed box = boundary.</text>
 
   <!-- ============ VPC ============ -->
   <rect x="440" y="80" width="1060" height="984" rx="18" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
-  <text x="500" y="110" class="g" fill="#0F172A">AWS VPC 10.0.0.0/16 (vpc-07bd230cf1328deca)</text>
+  <text x="500" y="110" class="g" fill="#0F172A">AWS VPC 10.0.0.0/16 (vpc-07bd230cf1328deca) · Internet Gateway igw-0c8ddefda9b81cb30</text>
 
 
   <!-- Public subnet -->
@@ -176,7 +176,8 @@
   <text x="1556" y="942" class="b">versioning ON · Block Public ON</text>
   <text x="1556" y="968" class="b">backups/postgres/ (pg_dump -Fc)</text>
   <text x="1556" y="992" class="b">backups/sqlite/ (pre-migration)</text>
-  <text x="1556" y="1016" class="b">exports, media (presigned URLs)</text>
+  <text x="1556" y="1016" class="b">exports (scheduler sync, arrow 11)</text>
+  <text x="1556" y="1040" class="bs">media: short-lived presigned URLs</text>
 
   <!-- ============ ARROWS ============ -->
   <!-- 1 users -> IGW -->
@@ -208,18 +209,20 @@
   <path d="M670 670 V777 H828" fill="none" stroke="#15803D" stroke-width="3.5" marker-end="url(#a-green)"/>
   <path d="M1300 670 V694 H1180 V714" fill="none" stroke="#15803D" stroke-width="3.5" marker-end="url(#a-green)"/>
   <rect x="690" y="740" width="124" height="22" rx="5" fill="#DCFCE7"/><text x="752" y="756" text-anchor="middle" class="n" fill="#14532D">9 SQL db:5432</text>
+  <rect x="1030" y="680" width="28" height="22" rx="5" fill="#DCFCE7"/><text x="1044" y="696" text-anchor="middle" class="n" fill="#14532D">9</text>
+  <rect x="1306" y="672" width="28" height="22" rx="5" fill="#DCFCE7"/><text x="1320" y="688" text-anchor="middle" class="n" fill="#14532D">9</text>
   <!-- 10 db data dir -> EBS -->
   <path d="M1210 792 H1538" fill="none" stroke="#C2410C" stroke-width="3.5" marker-end="url(#a-amber)"/>
   <rect x="1240" y="764" width="180" height="22" rx="5" fill="#FFEDD5"/><text x="1330" y="780" text-anchor="middle" class="n" fill="#9A3412">10 bind mount postgres/</text>
   <!-- 11 pg_dump -> S3 -->
   <path d="M1210 822 H1520 V930 H1538" fill="none" stroke="#B45309" stroke-width="3" stroke-dasharray="9,5" marker-end="url(#a-amber)"/>
-  <rect x="1236" y="828" width="236" height="22" rx="5" fill="#FEF3C7"/><text x="1354" y="844" text-anchor="middle" class="n" fill="#92400E">11 pg_dump → S3 (backup_pg.sh)</text>
+  <rect x="1218" y="828" width="276" height="22" rx="5" fill="#FEF3C7"/><text x="1356" y="844" text-anchor="middle" class="n" fill="#92400E">11 pg_dump + CSV sync → S3 (LabRole)</text>
   <!-- 12 IAM -> EC2 -->
   <path d="M1538 262 H1462" fill="none" stroke="#BE123C" stroke-width="3" marker-end="url(#a-gray)"/>
   <rect x="1466" y="232" width="70" height="22" rx="5" fill="#FFE4E6"/><text x="1501" y="248" text-anchor="middle" class="n" fill="#9F1239">12 role</text>
   <!-- Internet gateway on the VPC border (drawn last so nothing covers it) -->
   <rect x="392" y="345" width="72" height="80" rx="10" fill="#E0F2FE" stroke="#0369A1" stroke-width="2"/>
   <text x="428" y="372" text-anchor="middle" class="n" fill="#075985">IGW</text>
-  <text x="428" y="392" text-anchor="middle" font-size="12" fill="#075985">igw-0c8d…</text>
-  <text x="428" y="410" text-anchor="middle" font-size="12" fill="#075985">(VPC edge)</text>
+  <text x="428" y="394" text-anchor="middle" font-size="12" fill="#075985">Internet</text>
+  <text x="428" y="410" text-anchor="middle" font-size="12" fill="#075985">Gateway</text>
 </svg>

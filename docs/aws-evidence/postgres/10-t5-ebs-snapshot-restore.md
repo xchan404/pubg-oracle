@@ -1,4 +1,4 @@
-# T5 — EBS snapshot of the running database, restore, read record
+# 10 — T5: EBS snapshot of the running database, restore, read record
 
 - **Date:** 2026-12-04 13:02–13:14 UTC
 - **Run from:** operator laptop (AWS CLI) and EC2 over SSH
@@ -11,7 +11,7 @@
 aws ec2 create-snapshot --volume-id vol-07379544f7a798551 ...
 aws ec2 create-volume --snapshot-id <snap> --volume-type gp3 --availability-zone us-east-1a ...
 aws ec2 attach-volume --volume-id <vol> --instance-id i-0a52583fd325b9e87 --device /dev/sdg
-# on EC2: mount, start a throwaway postgres (no network) on the restored data dir, query, unmount
+# on EC2: bash scripts/evidence/t5_restore_host.sh  (mount, throwaway postgres without network, query, unmount)
 aws ec2 detach-volume --volume-id <vol>
 ```
 

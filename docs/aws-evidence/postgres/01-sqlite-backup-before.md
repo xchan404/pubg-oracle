@@ -1,4 +1,4 @@
-# PART 0 — SQLite backup and BEFORE state
+# 01 — SQLite backup and BEFORE state
 
 - **Date:** 2026-12-04 12:24–12:30 UTC
 - **Run from:** EC2 i-0a52583fd325b9e87 over SSH, and the operator laptop
@@ -20,7 +20,7 @@ aws s3api head-object --bucket pubg-oracle-cse363-<account-id> --key backups/sql
 aws ec2 describe-security-groups --group-ids sg-0a3c55542b8ad80a4 ...
 ```
 
-## Output: docker compose ps (before, 12:24 UTC; COMMAND and CREATED columns removed for width)
+## Output: docker compose ps (before, 12:24 UTC)
 
 ```text
 NAME                      IMAGE                   SERVICE     STATUS                          PORTS
@@ -85,5 +85,9 @@ AES256	172032	VF21IzipEWZOd8SXkOv_Yl9aja0NWiLC
   with scraped data, so the production migration moves the schema and no rows. The data-volume test of the
   migration script was therefore run locally on a copy of the development dataset (56,006 listings), see
   [03-migration-local-test.md](03-migration-local-test.md).
-- The SQLite file stays at `/mnt/pubg-data/data/raw/sqlite/pubg_accounts.db` (not modified by this work;
-  its sha256 differs from the backup file's (not investigated further — the backup passed `integrity_check` and has the same 13 tables) and the backup stays in S3 for rollback.
+- The SQLite file stays at `/mnt/pubg-data/data/raw/sqlite/pubg_accounts.db` for rollback. Its sha256 at 12:28 UTC
+  (`ad098e32…821ef`, printed above) was the same at 13:44 UTC ([11-t2-logs-sqlite-recheck.md](11-t2-logs-sqlite-recheck.md)),
+  so the migration did not modify it. The backup file has a different sha256 (a `.backup` writes a new file);
+  it passed `integrity_check`, has the same 13 tables, and is in S3 (versioned).
+- The block above was copied from the console of the run; file 11 repeats the read-only parts (integrity,
+  row counts, sha256, S3 head-object) as a separate raw capture.

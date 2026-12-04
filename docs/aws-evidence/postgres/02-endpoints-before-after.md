@@ -1,4 +1,4 @@
-# PART 3 — DB-backed endpoints before and after the migration
+# 02 — DB-backed endpoints before and after the migration
 
 - **Date:** before: 2026-12-04 12:27 UTC (SQLite); after: 2026-12-04 12:54 UTC (PostgreSQL)
 - **Run from:** operator laptop (public internet, through Caddy on 443)

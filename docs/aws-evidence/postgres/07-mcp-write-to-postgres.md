@@ -1,4 +1,4 @@
-# MCP auth and a real write path into PostgreSQL
+# 07 — MCP auth and a real write path into PostgreSQL
 
 - **Date:** 2026-12-04 12:56 UTC
 - **Run from:** EC2 over SSH, requests sent to https://pubgoracle.duckdns.org/mcp through Caddy
@@ -8,6 +8,7 @@
 ## Commands
 
 ```bash
+# bash scripts/evidence/mcp_write_check.sh
 # two temporary tokens (read, write) generated on the host, hashes added to MCP_TOKENS_JSON, mcp recreated;
 # raw tokens never printed. Afterwards .env restored from its backup and mcp recreated (tokens revoked).
 curl ... tools/call set_alert_rule (read token)       # expect Forbidden
@@ -17,7 +18,7 @@ curl ... tools/call delete_alert_rule (write token)
 curl ... tools/list (revoked write token)            # expect 401
 ```
 
-## Output: output
+## Output
 
 ```text
 temporary tokens added: 7 records total

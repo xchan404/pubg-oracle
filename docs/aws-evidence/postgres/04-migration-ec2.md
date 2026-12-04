@@ -1,4 +1,4 @@
-# PART 3 — Migration on EC2 (production SQLite backup -> db container)
+# 04 — Migration on EC2 (production SQLite backup -> db container)
 
 - **Date:** 2026-12-04 12:38 UTC
 - **Run from:** EC2 over SSH
@@ -15,7 +15,7 @@ docker compose -f docker-compose.yml -f compose.aws.yaml run --rm --no-deps \
   python scripts/migrate_sqlite_to_postgres.py --source /backups/pubg_accounts_pre_pg_20261204T122814Z.db
 ```
 
-## Output: output
+## Output
 
 ```text
  Container pubg-oracle-db-1 Starting 
