@@ -1,6 +1,7 @@
 # Deployment Runbook — PUBG Oracle on EC2 + Caddy HTTPS
 
 > Copy-pasteable procedure verified live on AWS EC2 (`i-0a52583fd325b9e87`, `3.88.249.194`) with `pubgoracle.duckdns.org` and Let's Encrypt TLS on 2026-11-30.
+> Updated 2026-12-04 for the PostgreSQL `db` service (verified live on `44.205.251.244`; evidence in [aws-evidence/postgres/](aws-evidence/postgres/README.md)). The public IP changes after every lab restart: update DNS first.
 
 ## Prerequisites
 
@@ -94,6 +95,17 @@ sudo dd if=/dev/zero of=/swapfile bs=1M count=1536 status=none
 sudo chmod 600 /swapfile
 sudo mkswap /swapfile
 sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab   # keep swap after reboots / lab restarts
+swapon --show
+```
+
+The swap must stay on at runtime too: with PostgreSQL added, the running stack used 439 MiB RAM **plus** 350 MiB swap (2026-12-04). Without the `/etc/fstab` line the swapfile is off after a lab restart, and starting all six containers made the instance stop answering SSH (fixed with `aws ec2 reboot-instances` + `swapon`).
+
+PostgreSQL data directory and `.env` keys (one-time, idempotent):
+
+```bash
+bash scripts/aws/deploy_postgres.sh   # /mnt/pubg-data/postgres 999:999 mode 700, /mnt/pubg-data/backups,
+                                     # POSTGRES_USER/DB/PASSWORD (password generated, never printed), S3_BUCKET
 ```
 
 ## 6. Build Sequentially & Start the Stack
@@ -103,12 +115,25 @@ Build `api` first so `bot`, `scheduler`, and `mcp` reuse its BuildKit layer cach
 ```bash
 docker compose -f docker-compose.yml -f compose.aws.yaml build api
 docker compose -f docker-compose.yml -f compose.aws.yaml build bot scheduler mcp
-docker compose -f docker-compose.yml -f compose.aws.yaml pull caddy
+docker compose -f docker-compose.yml -f compose.aws.yaml pull caddy db
 docker compose -f docker-compose.yml -f compose.aws.yaml up -d --no-build
 docker compose -f docker-compose.yml -f compose.aws.yaml ps
 ```
 
-`api`, `mcp`, and `scheduler` show **Up (healthy)** and `caddy` is **Up** on `80`/`443` (`bot` restarts until real Telegram `API_ID`/`BOT_TOKEN` are placed in `.env`). See [aws-evidence/deploy.txt](aws-evidence/deploy.txt).
+**Rebuild on an existing instance (root disk is 8 GiB):** the app image is about 2 GB and a change to `requirements.txt` rebuilds the 1.9 GB pip layer, which does not fit next to the old image. Stop and remove the app containers and images first (the site is down until `up` finishes; about 10 minutes on 2026-12-04):
+
+```bash
+C="docker compose -f docker-compose.yml -f compose.aws.yaml"
+$C stop api bot scheduler mcp && $C rm -f api bot scheduler mcp
+docker rmi pubg-oracle-api pubg-oracle-bot pubg-oracle-scheduler pubg-oracle-mcp
+docker builder prune -f
+$C build api && $C build bot scheduler mcp
+$C up -d --no-build
+```
+
+First start on PostgreSQL after the SQLite era: migrate the data once (see the README, "Migrating the SQLite data").
+
+`db`, `api`, `mcp`, and `scheduler` show **Up (healthy)** (`db` lists `5432/tcp` with no host mapping) and `caddy` is **Up** on `80`/`443` (`bot` restarts until real Telegram `API_ID`/`BOT_TOKEN` are placed in `.env`). See [aws-evidence/deploy.txt](aws-evidence/deploy.txt).
 
 ---
 

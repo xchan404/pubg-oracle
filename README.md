@@ -13,11 +13,14 @@ Source diagram: [docs/architecture.svg](docs/architecture.svg).
 ```
 Internet --443 (TLS)--> caddy (HTTPS, $DOMAIN) --internal--> mcp (:8001, /mcp) --internal HTTP--> api (:8000)
 Clients (Claude, Codex, in-app AI agent) --------Bearer <token>--------^
-Telegram <---> bot ---> api <--- scheduler ---> EBS (/mnt/pubg-data: SQLite, models) + S3
+Telegram <---> bot ---> api <--- scheduler
+               bot, api, scheduler --SQL (db:5432, Compose network only)--> db (PostgreSQL 16)
+db data dir --> EBS /mnt/pubg-data/postgres      pg_dump (scripts/backup_pg.sh) --> S3 backups/postgres/
 ```
 
-- **Public ports:** Only `443` (HTTPS) and `80` (ACME certificate challenge) are open to the internet, plus `22` (SSH) restricted to your IP. Ports `8000` (`api`) and `8001` (`mcp`) stay strictly on the internal Docker network and are **not** published in production.
-- **Data & AI flow:** Telegram listings → scraper → SQLite + CSV/JSON → parser/NLP features → ensemble pricer → fair value + range + security report. Scheduler rebuilds the training dataset, checks drift, runs lifecycle, and syncs exports to S3. External AI clients (Claude, Codex) and the in-app AI agent connect over HTTPS `https://<domain>/mcp` using per-user Bearer tokens verified by `mcp_server`.
+- **Public ports:** Only `443` (HTTPS) and `80` (ACME certificate challenge) are open to the internet, plus `22` (SSH) restricted to your IP. Ports `8000` (`api`), `8001` (`mcp`) and `5432` (`db`) stay on the internal Docker network and are **not** published. The security group has no rule for `5432`.
+- **Database:** PostgreSQL 16 runs as its own `db` container with no `ports:` section. `api`, `bot` and `scheduler` reach it as `db:5432` through `DATABASE_URL`. The `mcp` server has no database access; it calls `api`. See [Database](#database).
+- **Data & AI flow:** Telegram listings → scraper → PostgreSQL + CSV/JSON → parser/NLP features → ensemble pricer → fair value + range + security report. Scheduler rebuilds the training dataset, checks drift, runs lifecycle, and syncs exports to S3. External AI clients (Claude, Codex) and the in-app AI agent connect over HTTPS `https://<domain>/mcp` using per-user Bearer tokens verified by `mcp_server`.
 
 ## Prerequisites
 
@@ -78,11 +81,14 @@ git clone https://github.com/xchan404/pubg-oracle.git && cd pubg-oracle
 cp .env.example .env   # fill in real values locally, never commit
 python3 scripts/create_mcp_token.py --user owner --role write --env-only
 # Add DOMAIN, MCP_TOKENS_JSON, INTERNAL_TOKEN, and Telegram keys to .env
-bash scripts/aws/seed_models.sh   # one-time: seed models into /mnt/pubg-data/models
+bash scripts/aws/seed_models.sh      # one-time: seed models into /mnt/pubg-data/models
+bash scripts/aws/deploy_postgres.sh  # one-time: /mnt/pubg-data/postgres (uid 999, mode 700) + POSTGRES_* in .env
 docker compose -f docker-compose.yml -f compose.aws.yaml up -d --build
-docker compose ps
+docker compose -f docker-compose.yml -f compose.aws.yaml ps   # db must show (healthy)
 curl -s https://$DOMAIN/healthz
 ```
+
+The tables are created at startup (`init_db()` runs SQLAlchemy `create_all`, which is idempotent). Root-disk note: the app image is about 2 GB and the `t3.micro` root volume is 8 GiB, so on a rebuild stop the app containers and remove the old app images first (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 ## Configuration
 
@@ -99,7 +105,11 @@ curl -s https://$DOMAIN/healthz
 | `ADMIN_DASHBOARD_TOKEN` | Admin dashboard/API token (otherwise generated under `logs/`) |
 | `SCHEDULER_INTERVAL_MINUTES` | Scheduler cadence (default 360) |
 | `ALLOWED_ORIGINS` | CORS origins (comma-separated) |
-| `S3_BUCKET` | S3 bucket name (empty disables S3) |
+| `POSTGRES_USER` / `POSTGRES_DB` | PostgreSQL role and database created by the `db` container on first start |
+| `POSTGRES_PASSWORD` | PostgreSQL password. Generate it on the host (`openssl rand -hex 24`, or let `scripts/aws/deploy_postgres.sh` do it); it lives only in `.env` (mode 600) |
+| `DATABASE_URL` | Leave empty: Compose builds `postgresql+psycopg://…@db:5432/…` from the three values above. Set it only for rollback to SQLite or an external database. Unset outside Compose = local SQLite file (tests, offline scripts) |
+| `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` | Optional SQLAlchemy pool per process (defaults 3 / 2) |
+| `S3_BUCKET` | S3 bucket name (empty disables S3; also the target of `scripts/backup_pg.sh`) |
 | `AWS_REGION` | AWS region (default us-east-1) |
 | `DOMAIN` | Public domain / DuckDNS subdomain for Caddy HTTPS |
 | `MCP_TOKENS_JSON` | JSON list of SHA-256 token hashes (`token_hash`, `user_id`, `role`) |
@@ -110,6 +120,77 @@ curl -s https://$DOMAIN/healthz
 | `LLM_MODEL` | Model name for the agent |
 | `LLM_API_KEY` | API key for the selected LLM provider |
 | `LLM_BASE_URL` | Optional base URL for OpenAI-compatible endpoints (e.g. Groq, OpenRouter, Ollama) |
+
+## Database
+
+**Production:** PostgreSQL 16 (`postgres:16.16-bookworm`) in its own `db` container.
+
+- **Isolation (two levels, brief R2):** `db` has no `ports:` section, so it is reachable only as `db:5432` on the Compose network, and the security group has no rule for `5432`. Verified on 2026-12-04: `docker compose port db 5432` → `:0`, no host listener on 5432, external TCP to 5432 times out ([evidence](docs/aws-evidence/postgres/README.md)).
+- **Who connects:** `api`, `bot` and `scheduler` through one SQLAlchemy engine (`database/db.py`) built from `DATABASE_URL` (driver: psycopg 3). Each process keeps a small pool (`pool_size=3`, `max_overflow=2`, `pool_pre_ping`) and sets `application_name`, so `pg_stat_activity` shows which container holds which connection. `mcp` has no database access; it calls `api`.
+- **Storage:** data dir bind-mounted from the EBS volume, `/mnt/pubg-data/postgres` (owner uid/gid 999 = `postgres` in the image, mode 700; created by `scripts/aws/deploy_postgres.sh`). Locally it is the named volume `pg-data`.
+- **Schema:** created from the SQLAlchemy models at startup (`init_db()` → `create_all`, idempotent). Upserts use `INSERT … ON CONFLICT` (`database.db.upsert`), which works on PostgreSQL and SQLite and is safe with several writer processes.
+- **SQLite is used only** by the unit tests (default when `DATABASE_URL` is unset), by the offline analysis scripts `eda.py`, `process_data.py` and `analyze_impact.py` (they read a local copy of `data/raw/sqlite/pubg_accounts.db` on purpose), and as the rollback copy on the instance.
+
+### Run locally with PostgreSQL
+
+```bash
+cp .env.example .env          # set POSTGRES_PASSWORD (openssl rand -hex 24); leave DATABASE_URL empty
+docker compose -f docker-compose.yml -f compose.dev.yaml up --build
+# optional: the PostgreSQL integration tests against a throwaway container
+docker run -d --name pg-test -e POSTGRES_PASSWORD=test -p 127.0.0.1:55432:5432 postgres:16.16-bookworm
+TEST_DATABASE_URL=postgresql+psycopg://postgres:test@127.0.0.1:55432/postgres python -m pytest -q -m postgres
+```
+
+### Migrating the SQLite data
+
+`scripts/migrate_sqlite_to_postgres.py` copies every table in batches from a SQLite **backup** file (opened read-only) into PostgreSQL, resets the id sequences and compares row counts plus min/max/sum spot checks; it exits 1 on any mismatch and can be re-run safely (`ON CONFLICT DO NOTHING`, `--truncate` for a full re-copy). `--anonymize` (needs `ANON_SALT`) replaces Telegram @handles, t.me / wa.me links, phone numbers and user fields with keyed hashes; use it for any copy that leaves the instance, because the course allows synthetic/test data only.
+
+```bash
+sqlite3 /mnt/pubg-data/data/raw/sqlite/pubg_accounts.db ".backup '/mnt/pubg-data/backups/pre_pg.db'"
+docker compose -f docker-compose.yml -f compose.aws.yaml run --rm --no-deps \
+  -v /mnt/pubg-data/backups:/backups:ro api \
+  python scripts/migrate_sqlite_to_postgres.py --source /backups/pre_pg.db
+```
+
+### Backup and restore
+
+```bash
+bash scripts/backup_pg.sh      # pg_dump -Fc inside db → /mnt/pubg-data/backups → s3://$S3_BUCKET/backups/postgres/ (instance role, no keys)
+# restore into the running db (replaces objects that exist in the dump):
+aws s3 cp s3://$S3_BUCKET/backups/postgres/<file>.dump /tmp/restore.dump
+docker compose -f docker-compose.yml -f compose.aws.yaml exec -T db \
+  sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < /tmp/restore.dump
+```
+
+The backup was run for real and restored into a throwaway container with matching row counts ([evidence](docs/aws-evidence/postgres/08-backup-restore.md)). An EBS snapshot of the running database is only **crash-consistent**: PostgreSQL recovers it by replaying WAL (shown in [T5](docs/aws-evidence/tests/T5.md)), but `pg_dump` is the consistent backup.
+
+### Rollback to SQLite
+
+The original SQLite file is kept unchanged at `/mnt/pubg-data/data/raw/sqlite/pubg_accounts.db` (pre-migration backup also in `s3://<bucket>/backups/sqlite/`). To roll back on the instance:
+
+```bash
+cd ~/pubg-oracle
+bash scripts/backup_pg.sh                                   # keep what was written to PostgreSQL meanwhile
+sed -i '/^DATABASE_URL=/d' .env
+echo 'DATABASE_URL=sqlite:////app/data/raw/sqlite/pubg_accounts.db' >> .env   # the /app/data mount is still there
+docker compose -f docker-compose.yml -f compose.aws.yaml up -d --no-build api bot scheduler mcp
+docker compose -f docker-compose.yml -f compose.aws.yaml stop db  # optional
+curl -s https://$DOMAIN/health/data
+```
+
+Full rollback to the previous compose files and code: `git checkout 451efbe` (last commit before this migration), then rebuild with the image procedure in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Rows written to PostgreSQL after the migration are not copied back automatically; they stay in the `pg_dump` file. The rollback steps are written down but were **not executed** on 2026-12-04.
+
+### Engineering decision: PostgreSQL in a separate, unpublished container
+
+| Field | Content |
+|---|---|
+| Decision question | Where should the application's relational data live on a single EC2 instance? |
+| Alternatives | (1) SQLite file on the EBS volume shared by three containers (previous design), optionally improved with WAL mode. (2) PostgreSQL container on the same instance, data on EBS, port not published. (3) Amazon RDS for PostgreSQL. |
+| Criteria | Fit with the brief (R2/R6: "API + database" services, database port not published), safety with three writer processes, backup quality, cost and lab permissions, effort. |
+| Sources | Course brief §5 R2 and R6 (core design names an application and a database container with an unpublished port); SQLite, "Appropriate Uses" (https://www.sqlite.org/whentouse.html: one writer at a time per database file; many concurrent writers → client/server) and "Write-Ahead Logging" (https://www.sqlite.org/wal.html: WAL does not work over a network filesystem); PostgreSQL 16 `pg_dump` (https://www.postgresql.org/docs/16/app-pgdump.html: consistent backups while the database is in use). Checked 2026-12-04. |
+| Evidence | **Measured:** db isolation checks and timeouts ([T6](docs/aws-evidence/tests/T6.md)); pg_dump → S3 → restore with equal row counts; crash recovery of a running-DB snapshot ([T5](docs/aws-evidence/tests/T5.md)); migration of a 56,006-row copy in about 12 s; the stack needs more than the 913 MiB RAM (439 MiB RAM + 350 MiB swap in use). **Estimated:** RDS would add a second billed resource beyond the single t3.micro. **Opinion:** a separate DB service makes the "two cooperating services" requirement easier to defend than a shared file. |
+| Choice and justification | (2). It matches the brief's reference design, gives row-level locking and a real network boundary between three writers, and allows consistent online backups with `pg_dump`, without new AWS cost. |
+| Limitations | Single container, no replication or failover; memory is tight on a t3.micro (swap needed); a bigger workload or an availability requirement would justify RDS (if the lab allows) or a second instance in the private subnet. |
 
 ## Remote MCP Server & AI Agent
 
@@ -139,7 +220,7 @@ For .env (MCP_TOKENS_JSON):
 MCP_TOKENS_JSON='[{"token_hash":"<SHA256_HEX>","user_id":"alice","role":"write","label":"claude-codex","created_at":"..."}]'
 ```
 
-Never commit raw tokens or `.env`. Token hashes can live in `MCP_TOKENS_JSON` in `.env` or a dedicated gitignored `MCP_TOKENS_FILE`. The `mcp` container never mounts SQLite/app data volumes and communicates solely with `http://api:8000`.
+Never commit raw tokens or `.env`. Token hashes can live in `MCP_TOKENS_JSON` in `.env` or a dedicated gitignored `MCP_TOKENS_FILE`. The `mcp` container has no database access and no app data volumes; it communicates solely with `http://api:8000`.
 
 ### MCP Tools
 
@@ -201,7 +282,7 @@ Then run `/mcp` in Codex to confirm `pubg_oracle` and its tools are listed.
 
 ## Testing
 
-Run `python -m pytest -q` — **221 tests passed** (211 core + 10 MCP/auth/scoping/agent, verified on Python 3.12, 12.25 s). Test evidence T1–T8 lives in [docs/aws-evidence/](docs/aws-evidence/README.md) (AWS console/CLI outputs). Bonus demo shot list is in [docs/demo-script.md](docs/demo-script.md), recording checklist in [docs/DEMO-CHECKLIST.md](docs/DEMO-CHECKLIST.md), and verification status is tracked in [docs/bonus-checklist.md](docs/bonus-checklist.md). The deployment runbook is at [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Run `python -m pytest -q` — **240 passed, 9 skipped** (verified 2026-12-04 on Python 3.12: the 221 earlier tests plus 19 for engine selection, the portable upsert and anonymization). The 9 skipped tests are the PostgreSQL integration suite (`-m postgres`); with `TEST_DATABASE_URL` set they ran against a real PostgreSQL 16.16 container: **9 passed**. Test evidence T1–T8 lives in [docs/aws-evidence/](docs/aws-evidence/README.md) (AWS console/CLI outputs). Bonus demo shot list is in [docs/demo-script.md](docs/demo-script.md), recording checklist in [docs/DEMO-CHECKLIST.md](docs/DEMO-CHECKLIST.md), and verification status is tracked in [docs/bonus-checklist.md](docs/bonus-checklist.md). The deployment runbook is at [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Troubleshooting
 
@@ -210,7 +291,9 @@ Run `python -m pytest -q` — **221 tests passed** (211 core + 10 MCP/auth/scopi
 - **Lab session reset / new public IP:** re-run EC2 bootstrap if needed, update your DNS `A` record (`<domain>` → new EC2 IP), update SSH `/32` SG rule, and update `ALLOWED_ORIGINS`.
 - **MCP / Caddy TLS fails or Claude rejects URL:** port `443` (and `80` for ACME) must be open in the EC2 Security Group, the domain must resolve to the EC2 IP with a valid HTTPS certificate, and `localhost` cannot be used for Claude's remote connector.
 - **HTTP 401 on `/mcp`:** `Authorization: Bearer <token>` is missing, malformed, or does not match any SHA-256 entry in `MCP_TOKENS_JSON` / `MCP_TOKENS_FILE`.
-- **Disk full on EBS:** extend the volume or clean `data/` exports.
+- **Disk full on EBS:** extend the volume or clean `data/` exports and old dumps in `/mnt/pubg-data/backups`.
+- **`db` not healthy / app containers waiting:** `docker compose logs db`; check `/mnt/pubg-data/postgres` is owned by `999:999` with mode `700` (`bash scripts/aws/deploy_postgres.sh` fixes it) and that `POSTGRES_PASSWORD` is set in `.env`.
+- **Instance stops answering SSH after `up -d`:** memory. Make sure swap is on (`swapon --show`); reboot with `aws ec2 reboot-instances` if needed.
 
 ## Teardown / cleanup
 
@@ -228,7 +311,11 @@ Run `python -m pytest -q` — **221 tests passed** (211 core + 10 MCP/auth/scopi
 | `/evaluate` and `/mlops/retrain` have no built-in auth/rate limit | Partially mitigated: `api` is internal-only and Caddy blocks `/mlops/retrain`, `/user/*`, `/internal/*`, `/rules*` (403); `/evaluate` stays open on HTTPS without rate limiting |
 | AWS Academy Learner Lab: public IP changes on restart, sessions end (~4h), resources are not permanent | Mitigated by EBS persistence + S3 backups + bootstrap scripts; accepted as a lab constraint |
 | Single EC2 `t3.micro`, single AZ (`us-east-1a`), no autoscaling or multi-region backup beyond S3 | Accepted for CSE363 project scope; automated S3 export sync + EBS snapshots provide recovery |
-| SQLite on a single EBS volume with no database replication | Accepted for single-node scale; mitigated via periodic EBS snapshots and S3 export sync |
+| Single PostgreSQL container, no replication or failover; one EBS volume | Accepted for single-node scale; `pg_dump` backups to versioned S3 (`scripts/backup_pg.sh`, restore tested) and EBS snapshots |
+| An EBS snapshot of the running database is only crash-consistent | PostgreSQL recovers it by WAL replay (tested in T5); use `pg_dump` (or stop `db` first) for a consistent copy |
+| `t3.micro` memory: the stack uses more than the 913 MiB RAM (439 MiB RAM + 350 MiB swap measured on 2026-12-04) | Swap enabled on the root volume; Postgres tuned small (`shared_buffers=64MB`, `max_connections=40`); a larger instance would remove the risk |
+| Root volume 8 GiB: a rebuild of the ~2 GB app image does not fit next to the old image | Rebuild procedure stops app containers and removes old app images first (short downtime) |
+| Scraped Telegram text contains sellers' @handles, links and a few phone numbers | Production DB holds no scraped data (0 rows on 2026-12-04); any copy that leaves the instance must use `--anonymize` |
 | Telegram bot requires real credentials (`API_ID`, `API_HASH`, `BOT_TOKEN`, `MY_CHAT_ID`); without them it restarts | Accepted; operator supplies real credentials in `.env` on the instance (never committed) |
 | No dataset CSV uploaded by default, so scheduler and market endpoints can return empty data | Accepted; `/evaluate` still works with pre-trained `models/*.pkl`, and dataset populates as listings are scraped/evaluated |
 | Model quality limits and distribution drift on evolving Arabic listing slang | Partially mitigated via conformal prediction intervals, PSI drift check in `/mlops/status`, and feedback-loop retraining |

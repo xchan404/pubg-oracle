@@ -29,6 +29,9 @@ printed). Evidence type for every file: **measured**.
 - **Recovery:** `aws ec2 reboot-instances` (keeps the public IP and all data), then enabled the existing
   `/swapfile` (1.5 GiB on the root volume; `swapon`, listed in `/etc/fstab`). After the reboot all services
   came back healthy; at 12:57 UTC 377 MiB RAM and 333 MiB swap were in use.
+- **Root cause found afterwards:** the runbook ([../../DEPLOYMENT.md](../../DEPLOYMENT.md), 2026-11-30) created
+  `/swapfile` but did not add it to `/etc/fstab`, so swap was off after the lab restart on 2026-12-04. The
+  runbook now adds the fstab line, and the instance has it.
 - **Follow-up:** keep swap enabled; see the README limitations.
 
 ## Not done here
