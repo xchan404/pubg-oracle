@@ -8,7 +8,9 @@ PUBG Oracle evaluates PUBG Mobile account listings scraped from Telegram channel
 
 ![PUBG Oracle Final Architecture](docs/architecture.png)
 
-Source diagram: [docs/architecture.svg](docs/architecture.svg).
+Source diagram: [docs/architecture.svg](docs/architecture.svg). How to read it: the big frame is the VPC; the green dashed frame is the public subnet with the security group (yellow band) and the EC2 instance (orange); the grey dashed frame inside EC2 is the Docker Compose network; the private subnet is shown empty at the bottom. Numbered arrows:
+
+1–3. Users and AI clients reach Caddy over HTTPS 443 through the Internet Gateway (Caddy is the only container with published ports). 4. Caddy forwards `/mcp` to `mcp:8001`. 5. `mcp` calls `api:8000` with the token's user id. 6. Caddy forwards the dashboard and `/evaluate` to `api`. 7. `bot` pushes deals to `api`. 8. `bot` talks to Telegram (MTProto, out through the IGW). 9. `api`, `bot` and `scheduler` use SQL on `db:5432` inside the Compose network. 10. The `db` data directory is a bind mount on the EBS volume. 11. `scripts/backup_pg.sh` uploads `pg_dump` files to S3. 12. The LabRole instance profile gives the instance its AWS permissions. The red box lists the paths that are blocked (T6).
 
 ```
 Internet --443 (TLS)--> caddy (HTTPS, $DOMAIN) --internal--> mcp (:8001, /mcp) --internal HTTP--> api (:8000)
