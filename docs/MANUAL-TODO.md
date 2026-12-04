@@ -11,7 +11,7 @@ Everything verified automatically or live on `pubgoracle.duckdns.org` (`3.88.249
 - [ ] **Optional for Telegram bot:** put real `API_ID`, `API_HASH`, `BOT_TOKEN`, `MY_CHAT_ID` in EC2 `~/pubg-oracle/.env` and run `docker compose -f docker-compose.yml -f compose.aws.yaml up -d bot`
 - [x] **T6b (5432 from outside)** — done 2026-12-04 from the laptop: timed out ([docs/evidence/T6b.md](evidence/T6b.md)).
 - [x] **T6c from a phone hotspot** — done 2026-12-04: SSH timed out ([docs/evidence/T6c.md](evidence/T6c.md)).
-- [ ] **Update DuckDNS** `pubgoracle.duckdns.org` (no hyphen — on 2026-12-04 `pubg-oracle.duckdns.org` was updated instead) → current EC2 IP (`32.202.17.167` after the stop/start on 2026-12-04 13:45 UTC; it changes after each lab stop/start). Demo-day checks are in [DEMO-CHECKLIST.md](DEMO-CHECKLIST.md) (DNS, SSH rule, swap, `compose ps`, deployed commit).
+- [x] **Update DuckDNS** `pubgoracle.duckdns.org` → `32.202.17.167` — done 2026-12-04, HTTPS via the domain verified ([evidence](aws-evidence/postgres/14-domain-after-dns-update.md)). Repeat after every lab stop/start (see [DEMO-CHECKLIST.md](DEMO-CHECKLIST.md)).
 - [ ] **Decide the merge of `postgres-migration`** (PR) and how: the five bundle commits carry AI-attribution trailers; a squash merge would keep them off `main`.
 - [ ] **Two more decision records** (brief §6 needs three; the README has one).
 - [ ] **Delete the T5 test volume/snapshot** after review: `vol-063786c935f8a2fbe`, `snap-019dd6a7e93e280d2`.
