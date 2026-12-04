@@ -89,16 +89,21 @@ def backend_name(bind: Engine | None = None) -> str:
 
 
 def upsert(conn, table, values: dict[str, Any], index_elements: list[str],
-           update_columns: list[str] | None = None, do_nothing: bool = False):
+           update_columns: list[str] | None = None, do_nothing: bool = False,
+           returning: list[str] | None = None):
     """
     Portable INSERT ... ON CONFLICT for PostgreSQL and SQLite.
 
     `conn` is a SQLAlchemy Connection or Session. Replaces SQLite-only
     `INSERT OR REPLACE` / `INSERT OR IGNORE`. The statement is atomic, so
     several processes writing the same key cannot create duplicates.
+
+    Use `returning` to learn whether a row was written: psycopg 3 reports
+    rowcount -1 for INSERT ... ON CONFLICT, so rowcount is not reliable.
     """
     table = getattr(table, "__table__", table)
     dialect = conn.get_bind().dialect.name if hasattr(conn, "get_bind") else conn.dialect.name
+    stmt: Any
     if dialect == "postgresql":
         stmt = postgresql.insert(table).values(**values)
     elif dialect == "sqlite":
@@ -114,6 +119,8 @@ def upsert(conn, table, values: dict[str, Any], index_elements: list[str],
             index_elements=index_elements,
             set_={c: stmt.excluded[c] for c in cols},
         )
+    if returning:
+        stmt = stmt.returning(*[table.c[c] for c in returning])
     return conn.execute(stmt)
 
 
@@ -190,8 +197,8 @@ def save_message(conn, msg: dict) -> bool:
         with engine.begin() as c:
             result = upsert(c, RawMessage, values,
                             index_elements=["channel_username", "message_id"],
-                            do_nothing=True)
-            return (result.rowcount or 0) > 0
+                            do_nothing=True, returning=["message_id"])
+            return result.first() is not None
     except Exception as e:
         logger.error(f"Error saving message: {e}")
         return False
