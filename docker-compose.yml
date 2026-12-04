@@ -1,9 +1,34 @@
 # PUBG Oracle — multi-container stack (production / HTTPS bonus layout)
 # Run: docker compose up --build
-# Only Caddy exposes ports 80 and 443. `api` and `mcp` stay on the internal network.
+# Only Caddy exposes ports 80 and 443. `api`, `mcp` and `db` stay on the internal
+# network; `db` (PostgreSQL) has no `ports:` section at all, so it is reachable
+# only as db:5432 from other containers on the Compose network.
 # For local HTTP dev without a domain (NOT for the bonus demo), run:
 #   docker compose -f docker-compose.yml -f compose.dev.yaml up --build
 services:
+  db:
+    # PostgreSQL. No `ports:` on purpose: never published to the host or the
+    # internet. Data dir is a named volume locally and an EBS bind mount on
+    # AWS (compose.aws.yaml). Tag pinned; override with POSTGRES_IMAGE.
+    image: ${POSTGRES_IMAGE:-postgres:16.16-bookworm}
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-pubg}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      - POSTGRES_DB=${POSTGRES_DB:-pubg_oracle}
+      # C collation = byte order, same string ordering as SQLite had
+      - POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=C.UTF-8
+    # Sized for a t3.micro (1 GiB RAM): 3 app processes x pool of 5 = 15 conns
+    command: ["postgres", "-c", "max_connections=40", "-c", "shared_buffers=64MB"]
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
   api:
     build: .
     expose:
@@ -14,14 +39,18 @@ services:
       - BOT_TOKEN=${BOT_TOKEN:-}
       - MY_CHAT_ID=${MY_CHAT_ID:-}
       - ADMIN_DASHBOARD_TOKEN=${ADMIN_DASHBOARD_TOKEN:-}
+      - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-pubg}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-pubg_oracle}}
       - INTERNAL_TOKEN=${INTERNAL_TOKEN:-}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://localhost}
       - S3_BUCKET=${S3_BUCKET:-}
       - AWS_REGION=${AWS_REGION:-us-east-1}
     volumes:
       - models-data:/app/models
-      - app-data:/app/data
+      - app-data:/app/data   # CSV datasets, analytics cache, exports (not the DB)
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
       interval: 30s
@@ -42,12 +71,15 @@ services:
       - API_URL=http://api:8000
       - INTERNAL_TOKEN=${INTERNAL_TOKEN:-}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://localhost}
+      - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-pubg}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-pubg_oracle}}
     volumes:
       - models-data:/app/models
       - app-data:/app/data
       - bot-sessions:/app/sessions
     restart: unless-stopped
     depends_on:
+      db:
+        condition: service_healthy
       api:
         condition: service_healthy
     healthcheck:
@@ -66,11 +98,14 @@ services:
       - S3_BUCKET=${S3_BUCKET:-}
       - AWS_REGION=${AWS_REGION:-us-east-1}
       - API_URL=http://api:8000
+      - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-pubg}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-pubg_oracle}}
     volumes:
       - models-data:/app/models
       - app-data:/app/data
     restart: unless-stopped
     depends_on:
+      db:
+        condition: service_healthy
       api:
         condition: service_healthy
     healthcheck:
@@ -138,6 +173,7 @@ services:
         condition: service_healthy
 
 volumes:
+  pg-data:
   models-data:
   app-data:
   bot-sessions:
