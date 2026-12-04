@@ -42,7 +42,7 @@
 | T3 | Persistence — PostgreSQL record survives recreate of db and api and an EC2 stop/start | PASS — re-run 2026-12-04 | tests/T3.md |
 | T4 | Storage protection — S3 versioning + presigned URL + public denied | PASS (2026-11-26, not re-run; S3 unchanged) | tests/T4.md |
 | T5 | Recovery — EBS snapshot of running PostgreSQL restored + pg_dump/S3 restore | PASS — re-run 2026-12-04 | tests/T5.md |
-| T6 | Security — allowed api → db:5432 and 443; blocked 5432, 8000, 8001 (timeouts); IAM deny/allow | PARTIAL — re-run 2026-12-04; T6c (SSH from another network) NOT YET RUN | tests/T6.md, tests/T6c.md |
+| T6 | Security — allowed api → db:5432 and 443; blocked 5432, 8000, 8001 (timeouts); IAM deny/allow | PASS — re-run 2026-12-04, incl. T6c from a phone hotspot | tests/T6.md, tests/T6c.md |
 | T7 | Automation — three AWS scripts | PASS (2026-11-26, not re-run; `scripts/backup_pg.sh` added and run 2026-12-04) | tests/T7.md |
 | T8 | Operational failure — stop/start api, system recovers | PASS (2026-11-26, SQLite design, not re-run; a real memory incident and its recovery on 2026-12-04 is in postgres/README.md) | tests/T8.md |
 

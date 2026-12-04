@@ -45,8 +45,8 @@
   <text x="40" y="532" class="b" fill="#7F1D1D">measured 2026-12-04, time out:</text>
   <text x="40" y="566" class="k" fill="#B91C1C">✗ :5432 PostgreSQL</text>
   <text x="40" y="596" class="k" fill="#B91C1C">✗ :8000 api   ✗ :8001 mcp</text>
-  <text x="40" y="626" class="bs" fill="#7F1D1D">expected, not yet measured (T6c):</text>
-  <text x="40" y="650" class="k" fill="#B91C1C">✗ :22 from any other IP</text>
+  <text x="40" y="626" class="k" fill="#B91C1C">✗ :22 from any other IP</text>
+  <text x="40" y="650" class="bs" fill="#7F1D1D">(T6c, phone hotspot)</text>
   <text x="40" y="690" class="k" fill="#15803D">✓ allowed: api → db:5432</text>
   <text x="40" y="714" class="bs" fill="#14532D">inside the Compose network</text>
   <text x="40" y="746" class="k" fill="#15803D">✓ allowed: :443 / :80 to Caddy</text>
