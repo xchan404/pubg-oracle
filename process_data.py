@@ -7,13 +7,13 @@
 ويصدرها إلى CSV لتكون جاهزة لتدريب الـ AI.
 """
 
+# Offline batch job. Reads/writes through database.db (follows DATABASE_URL),
+# so it works against PostgreSQL or the local SQLite fallback.
 import sys
 import logging
 import csv
-import sqlite3
 from pathlib import Path
 
-from config import DB_PATH
 from database.db import SessionLocal, engine, init_db
 from database.models import ParsedAccount, RawMessage
 from parser.text_cleaner import clean_text

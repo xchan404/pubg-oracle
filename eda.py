@@ -6,6 +6,10 @@
 بالإضافة إلى تقرير نصي مفصل بالأرقام والإحصاءات.
 """
 
+# NOTE (Postgres migration): offline analysis script. It still reads a local
+# SQLite snapshot at config.DB_PATH on purpose; it is not part of the deployed
+# stack. To analyse production data, export it first (scripts/backup_db.py) or
+# point it at a SQLite copy made by scripts/migrate_sqlite_to_postgres.py.
 import sqlite3
 import pandas as pd
 import matplotlib
