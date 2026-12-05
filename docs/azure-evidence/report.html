@@ -2,340 +2,542 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>CSE363 Bonus - PUBG Oracle on Azure</title>
+<title>CSE363 Azure Bonus Technical Report — PUBG Oracle</title>
 <style>
-  @page { size: A4; margin: 12mm 13mm 10mm 13mm; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    font-family: "Segoe UI", "Calibri", Arial, sans-serif;
-    font-size: 8.8pt; line-height: 1.26; color: #1b2430;
-    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  @page {
+    size: A4;
+    margin: 10mm 12mm 13mm 12mm;
   }
-  .page { page-break-after: always; }
-  .page:last-child { page-break-after: auto; }
-  h1 { font-size: 17.5pt; margin: 0 0 1.6mm; color: #0b4f6c; letter-spacing: -.2pt; }
-  h2 { font-size: 11.3pt; margin: 3.4mm 0 1.4mm; color: #0b4f6c;
-       border-bottom: 1.2px solid #b9d3e0; padding-bottom: .8mm; }
-  h3 { font-size: 10pt; margin: 3mm 0 1.2mm; color: #123b52; }
-  p { margin: 0 0 2mm; }
-  ul { margin: 0 0 2mm; padding-left: 5mm; }
-  li { margin-bottom: .7mm; }
-  .meta { color: #5b6b78; font-size: 8.7pt; margin-bottom: 4mm; }
-  .meta b { color: #1b2430; }
-  .lead { background: #eef6fa; border-left: 3px solid #0b4f6c; padding: 2mm 2.6mm; margin: 0 0 2.4mm; }
-  table { width: 100%; border-collapse: collapse; margin: 1mm 0 2.4mm; font-size: 7.85pt; }
-  th { background: #0b4f6c; color: #fff; text-align: left; padding: 1.1mm 1.4mm; font-weight: 600; }
-  td { border-bottom: .5px solid #d7e2e8; padding: 1.0mm 1.4mm; vertical-align: top; }
-  tr:nth-child(even) td { background: #f6fafc; }
-  code, .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.1pt;
-                background: #f1f4f6; padding: 0 .8mm; border-radius: 1mm; }
-  .ok { color: #0a7a45; font-weight: 700; }
-  .no { color: #b3261e; font-weight: 700; }
-  .fig { text-align: center; margin-top: 2mm; }
-  .fig img { width: 100%; max-height: 244mm; object-fit: contain; border: .5px solid #cfdae1; }
-  .cap { font-size: 8.2pt; color: #5b6b78; margin-top: 1.6mm; text-align: left; }
-  .two { display: flex; gap: 5mm; }
-  .two > div { flex: 1; }
-  .note { background: #fff7e6; border-left: 3px solid #c98a00; padding: 2.2mm 3mm; font-size: 8.6pt; margin: 2mm 0 3mm; }
-  .small { font-size: 8.2pt; color: #5b6b78; }
-  .kpi { display: flex; gap: 3mm; margin: 0 0 3mm; }
-  .kpi div { flex: 1; background: #f2f8fb; border: .5px solid #cfe0e9; border-radius: 1.5mm; padding: 2mm; }
-  .kpi b { display: block; font-size: 11.5pt; color: #0b4f6c; }
-  .kpi span { font-size: 7.8pt; color: #5b6b78; }
-  .footer { position: fixed; bottom: 4mm; left: 15mm; right: 15mm; font-size: 7.5pt; color: #8494a1;
-            border-top: .5px solid #d7e2e8; padding-top: 1mm; }
-  h2, h3 { page-break-after: avoid; }
-  table, tr, td { page-break-inside: avoid; }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 9.2pt;
+    line-height: 1.38;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+  .header-banner {
+    border-bottom: 2.5px solid #0078d4;
+    padding-bottom: 7px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 15.5pt;
+    color: #0f3a66;
+    margin: 0 0 3px 0;
+    letter-spacing: -0.2px;
+  }
+  .subtitle {
+    font-size: 9.6pt;
+    color: #475569;
+    margin: 0 0 5px 0;
+  }
+  .meta-bar {
+    background: #f0f6fc;
+    border: 1px solid #c5ddf5;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 8.3pt;
+    color: #0f3a66;
+    line-height: 1.45;
+  }
+  h2 {
+    font-size: 11.2pt;
+    color: #0f3a66;
+    border-bottom: 1.2px solid #cbd5e1;
+    padding-bottom: 2px;
+    margin: 9px 0 4px 0;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 9.6pt;
+    color: #1e40af;
+    margin: 6px 0 2px 0;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  p {
+    margin: 3px 0 5px 0;
+  }
+  ul {
+    margin: 2px 0 5px 0;
+    padding-left: 16px;
+  }
+  li {
+    margin-bottom: 2px;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.0pt;
+    background: #f1f5f9;
+    padding: 0.5px 3px;
+    border-radius: 2px;
+    color: #0f172a;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 6px 0;
+    font-size: 8.1pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 3.5px 5.5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #e2ecf7;
+    color: #0f3a66;
+    font-weight: 700;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .figure {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 4px 6px;
+    margin: 5px 0 6px 0;
+    text-align: center;
+    background: #ffffff;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .figure img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .caption {
+    font-size: 7.9pt;
+    color: #475569;
+    margin-top: 3px;
+    text-align: left;
+  }
+  .callout {
+    background: #fffbeb;
+    border-left: 3.5px solid #d97706;
+    padding: 4px 8px;
+    margin: 4px 0 6px 0;
+    font-size: 8.3pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .callout-blue {
+    background: #eff6ff;
+    border-left: 3.5px solid #2563eb;
+    padding: 4px 8px;
+    margin: 4px 0 6px 0;
+    font-size: 8.3pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .badge-done {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    border-radius: 3px;
+    padding: 0 4px;
+    font-size: 7.5pt;
+    font-weight: 700;
+  }
+  .badge-note {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #075985;
+    border: 1px solid #7dd3fc;
+    border-radius: 3px;
+    padding: 0 4px;
+    font-size: 7.5pt;
+    font-weight: 700;
+  }
+  .section-break {
+    page-break-before: auto;
+  }
 </style>
 </head>
 <body>
-<div class="footer">CSE363 Bonus - PUBG Oracle on Azure - Mohamed Habib (xchan404) - 5 December 2026</div>
 
-<!-- PAGE 1 -->
-<div class="page">
-  <h1>Deploying PUBG Oracle on Microsoft Azure</h1>
-  <div class="meta">
-    <b>Course:</b> CSE363 &nbsp;|&nbsp; <b>Student:</b> Mohamed Habib (xchan404) &nbsp;|&nbsp;
-    <b>Date:</b> 5 December 2026 &nbsp;|&nbsp; <b>Branch:</b> <span class="mono">azure-bonus</span><br>
-    <b>Application URL:</b> <span class="mono">https://pubg-oracle-az.spaincentral.cloudapp.azure.com</span><br>
-    <b>Status:</b> verified live over HTTPS on 5 Dec 2026; the VM is now deallocated to save student credit,
-    so the URL responds again after <span class="mono">az vm start -g rg-pubg-oracle-azure -n vm-pubg-oracle</span>
-    (static IP and DNS name are retained). Transcripts and screenshots above remain the evidence.<br>
-    <b>Subscription:</b> Azure for Students, <span class="mono">****818e</span> (tenant <span class="mono">****aaed</span>)
-    &nbsp;|&nbsp; <b>Resource group:</b> <span class="mono">rg-pubg-oracle-azure</span> (Spain Central)
+<div class="header-banner">
+  <h1>PUBG Oracle &mdash; Microsoft Azure Deployment Technical Report</h1>
+  <div class="subtitle">CSE363 Cloud Computing Azure Bonus: Compute, Networking, Storage, RBAC, Azure CLI &amp; AWS Comparison</div>
+  <div class="meta-bar">
+    <strong>Course:</strong> CSE363 &nbsp;|&nbsp;
+    <strong>Student:</strong> Mohamed Habib (xchan404) &nbsp;|&nbsp;
+    <strong>Date:</strong> 5 December 2026 &nbsp;|&nbsp;
+    <strong>Branch:</strong> <code>azure-bonus</code><br>
+    <strong>Endpoint:</strong> <code>https://pubg-oracle-az.spaincentral.cloudapp.azure.com</code> &nbsp;|&nbsp;
+    <strong>Subscription:</strong> Azure for Students (<code>****818e</code>, tenant <code>****aaed</code>) &nbsp;|&nbsp;
+    <strong>RG:</strong> <code>rg-pubg-oracle-azure</code> (Spain Central) &nbsp;|&nbsp;
+    <strong>VM State:</strong> Stopped (deallocated) after verification &amp; video capture
   </div>
-
-  <div class="lead">
-    The same four-service application that runs on AWS (PostgreSQL, FastAPI, MCP server, Caddy) was deployed
-    on Azure in one resource group. It serves HTTPS with a Let&rsquo;s Encrypt certificate, keeps the database
-    private, stores data on a managed disk, recovers it from a snapshot, backs up to Blob Storage, and uses a
-    managed identity with a single data role at storage-account scope. Every claim below has a command transcript in
-    <span class="mono">docs/azure-evidence/</span>; the diagram is on page 2.
-  </div>
-
-  <div class="kpi">
-    <div><b>200</b><span>HTTPS on / and /health</span></div>
-    <div><b>3</b><span>public ports (22 admin, 80, 443)</span></div>
-    <div><b>4 GiB</b><span>managed data disk, snapshot-restored</span></div>
-    <div><b>36 KB</b><span>pg_dump written to private Blob</span></div>
-  </div>
-
-  <h2>1. What was deployed</h2>
-  <p>
-    Eleven resources in <span class="mono">rg-pubg-oracle-azure</span>, all tagged
-    <span class="mono">project=cse363-bonus</span> and <span class="mono">owner=student</span>:
-    one VNet with a public and a private subnet, two NSGs, one Standard static public IP with a DNS label,
-    one Ubuntu 24.04 VM, one OS disk, one 4 GiB data disk, one snapshot, one restored 4 GiB disk, and one
-    StorageV2 account with a private container.
-    The stack on the VM is <span class="mono">db + api + mcp + caddy</span> started with
-    <span class="mono">docker compose -f docker-compose.yml -f compose.azure.yaml</span>.
-    The <span class="mono">bot</span> and <span class="mono">scheduler</span> profiles stay disabled because no
-    Telegram or LLM credentials were placed on the VM &mdash; they are not needed for the bonus and are not
-    claimed as running.
-  </p>
-  <p>
-    Application data (56,017 parsed listings, the trained models) lives on the managed disk at
-    <span class="mono">/data</span> (179 MB used of 3.9 GiB), not in the container image. PostgreSQL data is at
-    <span class="mono">/data/postgres</span>; uploaded CSVs at <span class="mono">/data/data</span>; model files at
-    <span class="mono">/data/models</span>.
-  </p>
-
-  <h2>2. Subscription constraints found before deploying</h2>
-  <table>
-    <tr><th style="width:26%">Check</th><th>Real result (not assumed)</th></tr>
-    <tr><td>Subscription</td><td>One only: <b>Azure for Students</b>, <span class="mono">****818e</span>, state Enabled, default</td></tr>
-    <tr><td>Region policy</td><td><span class="mono">sys.regionrestriction</span> allows only <span class="mono">denmarkeast</span>, <span class="mono">italynorth</span>, <span class="mono">polandcentral</span>, <span class="mono">switzerlandnorth</span>, <span class="mono">spaincentral</span></td></tr>
-    <tr><td>B-series availability</td><td><span class="mono">az vm list-skus</span> returned <b>no Standard_B SKUs</b> in italynorth, switzerlandnorth or polandcentral under this subscription; they exist in spaincentral and denmarkeast</td></tr>
-    <tr><td>Quota, Spain Central</td><td>Basv2 10 vCPU, Bsv2 10, Bpsv2 10, BS 4, 6 regional vCPU, 50,000 managed disks</td></tr>
-    <tr><td>Providers</td><td>Microsoft.Compute, Microsoft.Network, Microsoft.Storage were NotRegistered; registered successfully</td></tr>
-  </table>
-  <p>
-    <b>Region decision: Spain Central.</b> Milan is closer to Egypt but cannot run a B-series VM here, so the
-    choice was the closest allowed region that can run the cheapest family. This is documented as a real
-    constraint, not presented as a free choice.
-  </p>
 </div>
 
-<!-- PAGE 2 -->
-<div class="page">
-  <h2>3. Size and cost choices</h2>
-  <table>
-    <tr><th>Resource</th><th>Choice</th><th>Why</th><th>Retail (5 Dec 2026)</th></tr>
-    <tr><td>VM</td><td><span class="mono">Standard_B2als_v2</span>, 2 vCPU / 4 GiB, Ubuntu 24.04 LTS</td><td>Smallest B size with 4 GiB: enough for the 2 GB swap and the Python/ML image build</td><td>$0.0489/h</td></tr>
-    <tr><td>OS disk</td><td>30 GiB StandardSSD_LRS (E4)</td><td>Image, Docker engine and layers</td><td>$2.40/mo</td></tr>
-    <tr><td>Data disk</td><td>4 GiB StandardSSD_LRS (E1)</td><td>PostgreSQL, data, models; LUN 0, mounted by UUID at <span class="mono">/data</span></td><td>$0.30/mo</td></tr>
-    <tr><td>Snapshot</td><td>Standard_LRS, 4 GiB</td><td>Recovery demonstration</td><td>$0.145/GiB-mo = $0.58/mo</td></tr>
-    <tr><td>Restore disk</td><td>4 GiB StandardSSD_LRS (E1)</td><td>Independent copy mounted at <span class="mono">/restore</span></td><td>$0.30/mo</td></tr>
-    <tr><td>Public IP</td><td>Standard, static, DNS label <span class="mono">pubg-oracle-az</span></td><td>Name and certificate survive <span class="mono">deallocate</span></td><td>$0.005/h = $3.65/mo</td></tr>
-    <tr><td>Storage</td><td>StorageV2, Standard_LRS, Hot, private container <span class="mono">backups</span></td><td>pg_dump and test objects</td><td>$0.0184/GiB-mo + ops</td></tr>
-  </table>
-  <p class="small">
-    Prices are the pay-as-you-go retail prices returned by the Azure Retail Prices API on 5 Dec 2026 for
-    <span class="mono">spaincentral</span> (saved in <span class="mono">step1/retail-prices-2026-12-05.json</span>).
-    Running cost is about <b>$0.054/hour</b>; the full monthly picture is on page 6.
-  </p>
+<h2>1. Deployment Overview &amp; Architecture</h2>
+<p>
+  This bonus project deploys the full <strong>PUBG Oracle</strong> container stack (PostgreSQL 16, FastAPI ML valuation service,
+  Model Context Protocol server, and Caddy automatic TLS reverse proxy) on Microsoft Azure without modifying the core application code.
+  All <strong>11 Azure resources</strong> reside inside one tagged resource group (<code>rg-pubg-oracle-azure</code>, tags
+  <code>project=cse363-bonus</code>, <code>owner=student</code>) in <code>spaincentral</code> (Portal screenshot <code>01-resource-group.png</code>).
+  Only the four required serving containers run; the Telegram collector (<code>bot</code>) and scheduled trainer (<code>scheduler</code>) profiles stay
+  disabled so zero Telegram or LLM API secrets are stored on Azure.
+</p>
 
-  <h2>4. Architecture</h2>
-  <div class="fig">
-    <img src="architecture-azure.png" alt="Azure architecture">
+<div class="figure">
+  <img src="architecture-azure.png" alt="PUBG Oracle Azure Deployment Architecture" style="max-height: 132mm;">
+  <div class="caption">
+    <strong>Figure 1:</strong> Verified Azure resource topology (regenerated from deployment evidence). Traffic flows
+    <code>Browser/MCP &rarr; pip-pubg-oracle &rarr; nsg-public &rarr; vm-pubg-oracle &rarr; caddy &rarr; api/mcp &rarr; db</code>.
+    Persistent data mounts by device LUN (<code>/dev/disk/azure/scsi1/lun0 &rarr; /data</code>, <code>lun1 &rarr; /restore</code>) rather than ext4 UUID.
+    Subnet <code>snet-private</code> has no VM deployed to avoid second-VM billing; PostgreSQL runs inside Docker container <code>db:5432</code> without host port publishing.
   </div>
-  <div class="cap">
-    <b>Figure 1.</b> Resources actually created in <span class="mono">rg-pubg-oracle-azure</span>. Blue: network;
-    green: storage and SAS; purple: managed disk and recovery; orange: identity. The VM&rsquo;s NIC is in
-    <span class="mono">snet-public</span>; only Caddy publishes ports. The private subnet is defined and
-    firewalled but intentionally empty (no second VM, to keep the cost down).
+</div>
+
+<h2>2. Compute, Region Constraints &amp; Docker Deployment</h2>
+<div class="grid-2">
+  <div>
+    <ul>
+      <li><strong>Provider &amp; Policy Discovery:</strong> A fresh student subscription initially showed <code>Microsoft.Compute</code>,
+        <code>Microsoft.Network</code>, and <code>Microsoft.Storage</code> as <code>NotRegistered</code>; all three were registered before provisioning.
+        Built-in policy <code>sys.regionrestriction</code> permits only five European regions: <code>denmarkeast</code>, <code>italynorth</code>,
+        <code>polandcentral</code>, <code>spaincentral</code>, and <code>switzerlandnorth</code>.</li>
+      <li><strong>Forced Region Selection:</strong> Querying <code>az vm list-skus</code> across the five regions returned <strong>zero</strong>
+        <code>Standard_B*</code> SKUs in <code>italynorth</code>, <code>polandcentral</code>, and <code>switzerlandnorth</code>.
+        <code>spaincentral</code> was selected as the closest permitted region supporting B-series VMs with available regional quota
+        (<code>Basv2 10 vCPU</code>, <code>6</code> regional vCPU cap).</li>
+      <li><strong>VM Sizing &amp; OS:</strong> <code>Standard_B2als_v2</code> (2 vCPU, 4 GiB RAM) running Ubuntu 24.04 LTS (<code>Ubuntu2404</code>)
+        plus a 2 GiB swap file prevents the OOM pressure observed when building/running the ML stack on AWS's 1 GiB <code>t3.micro</code>.</li>
+    </ul>
   </div>
-  <p style="margin-top:3mm">
-    The request path is: browser &rarr; 443 &rarr; Caddy (TLS) &rarr; <span class="mono">api:8000</span> on the
-    Compose network &rarr; <span class="mono">db:5432</span>, also on the Compose network only. The MCP server
-    talks to the API, never to the database. Caddy obtains and renews the certificate for the
-    <span class="mono">*.spaincentral.cloudapp.azure.com</span> name; <span class="mono">cloudapp.azure.com</span>
-    is on the Public Suffix List, so this is a normal certificate, not a self-signed one.
-  </p>
-</div>
-
-<!-- PAGE 3 -->
-<div class="page">
-  <h2>5. Network and security</h2>
-  <table>
-    <tr><th style="width:22%">Object</th><th>Value / rule</th></tr>
-    <tr><td>VNet</td><td><span class="mono">vnet-pubg</span> 10.20.0.0/16</td></tr>
-    <tr><td>Public subnet</td><td><span class="mono">snet-public</span> 10.20.1.0/24 &mdash; VM NIC at 10.20.1.4, public IP attached</td></tr>
-    <tr><td>Private subnet</td><td><span class="mono">snet-private</span> 10.20.2.0/24 &mdash; no public IP, no NAT, reserved</td></tr>
-    <tr><td><span class="mono">nsg-public</span></td><td>100 allow TCP 80 from Internet; 110 allow TCP 443 from Internet; 120 allow TCP 22 from <span class="mono">196.155.70.181/32</span>; 4000 deny all inbound (explicit)</td></tr>
-    <tr><td><span class="mono">nsg-private</span></td><td>100 allow TCP 5432 from 10.20.1.0/24; 200 deny all from Internet; default deny</td></tr>
-    <tr><td>Database</td><td>No <span class="mono">ports:</span> in Compose, no NSG rule from Internet; 5432 is reachable only inside the Compose network</td></tr>
-    <tr><td>SSH</td><td>Key-only (<span class="mono">ed25519</span>), no password, source restricted to the administrator&rsquo;s current public IP /32</td></tr>
-    <tr><td>Tags</td><td>RG, VNet, both NSGs, VM, disks, snapshot, IP and storage account tagged. Azure subnets are child resources and reject tags at the API level; this was attempted and recorded, not hidden.</td></tr>
-  </table>
-
-  <h2>6. External verification (from the public internet)</h2>
-  <table>
-    <tr><th style="width:34%">Check</th><th style="width:26%">Command</th><th>Result</th></tr>
-    <tr><td>Landing page</td><td><span class="mono">curl -o /dev/null -w %{http_code}</span></td><td><span class="ok">200</span></td></tr>
-    <tr><td>Health endpoint</td><td><span class="mono">/health</span></td><td><span class="ok">200</span> <span class="mono">{"status":"ok","model_loaded":true}</span></td></tr>
-    <tr><td>Dashboard / admin / market / MLOps</td><td><span class="mono">/dashboard</span>, <span class="mono">/admin</span>, <span class="mono">/market/summary</span>, <span class="mono">/mlops/status</span></td><td><span class="ok">200</span> each</td></tr>
-    <tr><td>HTTP to HTTPS</td><td><span class="mono">http://&lt;host&gt;/</span></td><td><span class="ok">308</span> to <span class="mono">https://&lt;host&gt;/</span></td></tr>
-    <tr><td>TLS certificate</td><td><span class="mono">openssl s_client | x509</span></td><td>Issuer Let&rsquo;s Encrypt (CN=YE1), subject CN = the VM FQDN, valid 5 Dec 2026 &ndash; 5 Mar 2027</td></tr>
-    <tr><td>Port 22</td><td><span class="mono">Test-NetConnection</span></td><td><span class="ok">open</span> from the admin IP only (NSG /32)</td></tr>
-    <tr><td>Ports 80 and 443</td><td><span class="mono">Test-NetConnection</span></td><td><span class="ok">open</span></td></tr>
-    <tr><td>Port 5432</td><td><span class="mono">Test-NetConnection</span></td><td><span class="no">closed</span></td></tr>
-    <tr><td>Ports 8000 and 8001</td><td><span class="mono">Test-NetConnection</span></td><td><span class="no">closed</span></td></tr>
-  </table>
-  <p class="small">
-    Transcript: <span class="mono">step3/https-checks.txt</span>. The application returns real market data:
-    <span class="mono">/market/summary</span> reports 56,017 listings, 33,177 priced (59.2%), 9 channels
-    (<span class="mono">step3/api-sample.txt</span>).
-  </p>
-
-  <h2>7. Application screenshot</h2>
-  <div class="fig">
-    <img src="screenshots/landing.png" alt="Live landing page" style="height:76mm;width:auto">
+  <div>
+    <div class="figure" style="margin-top: 0;">
+      <img src="screenshots/landing.png" alt="PUBG Oracle live HTTPS landing page" style="max-height: 55mm;">
+      <div class="caption">
+        <strong>Figure 2:</strong> Live HTTPS valuation UI served by Caddy over Let's Encrypt (<code>CN=YE1</code>, valid Dec 2026 &ndash; Mar 2027).
+        Verified endpoints: <code>/health</code> <code>200</code> (<code>model_loaded: true</code>), <code>/market/summary</code> <code>200</code>
+        (<code>56,017</code> listings, <code>33,177</code> priced = <code>59.2%</code>, 9 channels), <code>/mlops/status</code>, <code>/dashboard</code>, <code>/admin</code> <code>200</code>;
+        HTTP redirects <code>308 &rarr; HTTPS</code>. Portal screenshots <code>01</code> &amp; <code>05</code>.
+      </div>
+    </div>
   </div>
-  <div class="cap"><b>Figure 2.</b> The live site over HTTPS on 5 Dec 2026. The page states the data is stale:
-    no scraper runs on Azure, so this is the honest state, not a demo dataset presented as live.</div>
 </div>
 
-<!-- PAGE 4 -->
-<div class="page">
-  <h2>8. Managed disk, snapshot and recovery</h2>
-  <p>
-    The data disk is a separate Azure managed disk, not a folder on the OS disk:
-    <span class="mono">disk-pubg-data</span>, 4 GiB StandardSSD_LRS, LUN 0, ext4, mounted by UUID with
-    <span class="mono">nofail</span> at <span class="mono">/data</span>. PostgreSQL, the CSVs and the models
-    were written there (179 MB). The test deliberately wrote one marker row and one marker file, took a
-    snapshot, destroyed both on the live disk, created a new disk from the snapshot, attached it as LUN 1,
-    mounted it at <span class="mono">/restore</span>, and read both markers back.
-  </p>
-  <table>
-    <tr><th style="width:24%">Step</th><th>What happened (transcript)</th><th style="width:22%">Result</th></tr>
-    <tr><td>Marker before snapshot</td><td>Table <span class="mono">azure_disk_marker</span> row 1, note <span class="mono">before snapshot 20261205T135716Z</span>; file <span class="mono">/data/backups/marker.txt</span></td><td>sha256 <span class="mono">bdb19517&hellip;e9fb6</span></td></tr>
-    <tr><td>Consistent snapshot</td><td>DB container stopped (clean shutdown in its log), then <span class="mono">az snapshot create</span> on the disk</td><td><span class="mono">snap-pubg-data-20261205T135716Z</span>, 4 GiB, Succeeded</td></tr>
-    <tr><td>Simulated loss</td><td><span class="mono">DROP TABLE azure_disk_marker</span>; <span class="mono">rm /data/backups/marker.txt</span></td><td>table absent, file missing</td></tr>
-    <tr><td>Restore</td><td><span class="mono">az disk create --source &lt;snapshot&gt;</span>, attach LUN 1, mount <span class="mono">/restore</span></td><td><span class="mono">disk-pubg-restore</span>, Succeeded</td></tr>
-    <tr><td>Verify file</td><td><span class="mono">sha256sum /restore/backups/marker.txt</span></td><td><span class="ok">matches bdb19517&hellip;e9fb6</span></td></tr>
-    <tr><td>Verify database</td><td>Temporary PostgreSQL container on <span class="mono">/restore/postgres</span>, no network, then <span class="mono">SELECT * FROM azure_disk_marker</span></td><td><span class="ok">row 1 with the pre-snapshot note</span></td></tr>
-  </table>
-  <div class="note">
-    <b>Honest detail:</b> the restored database was opened by a second, network-less PostgreSQL container
-    (<span class="mono">--network none</span>) so the live database was never touched by the check. The
-    restored disk stays attached as evidence; it costs $0.30/month. The snapshot is a full snapshot, not an
-    incremental one, because the 4 GiB disk is small and the demo is clearer that way. Because the restored
-    disk is a block copy it carries the <b>same ext4 UUID</b> as the source, so it is mounted by its stable
-    Azure LUN path (<span class="mono">/dev/disk/azure/scsi1/lun1</span>), not by UUID; the fstab entry uses
-    <span class="mono">nofail</span>.
+<h2>3. Networking, Subnets &amp; Security</h2>
+<p>
+  Virtual network <code>vnet-pubg</code> (<code>10.20.0.0/16</code>) defines <code>snet-public</code> (<code>10.20.1.0/24</code>) bound to
+  <code>nsg-public</code> and <code>snet-private</code> (<code>10.20.2.0/24</code>) bound to <code>nsg-private</code> (Portal <code>02</code>, <code>03</code>, <code>04</code>;
+  note Azure subnets cannot carry resource tags). Standard Static public IP <code>pip-pubg-oracle</code> (<code>158.158.53.29</code>) and DNS label
+  <code>pubg-oracle-az.spaincentral.cloudapp.azure.com</code> remain attached to <code>vm-pubg-oracleVMNic</code> (<code>10.20.1.4</code>) across VM deallocations.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>NSG &amp; Scope</th>
+      <th>Priority</th>
+      <th>Rule Name</th>
+      <th>Source &rarr; Destination Port</th>
+      <th>Action &amp; Verified Runtime Posture</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>nsg-public</code><br>(<code>snet-public</code> + NIC)</td>
+      <td><code>100</code> / <code>110</code></td>
+      <td><code>allow-http</code>, <code>allow-https</code></td>
+      <td><code>Internet &rarr; TCP 80, 443</code></td>
+      <td>Allow public Caddy ingress (HTTP redirects 308 to HTTPS).</td>
+    </tr>
+    <tr>
+      <td><code>nsg-public</code></td>
+      <td><code>120</code></td>
+      <td><code>allow-ssh-admin-ip</code></td>
+      <td><code>196.155.70.181/32 &rarr; TCP 22</code></td>
+      <td>Allow <code>ed25519</code> key-only SSH (password auth disabled).</td>
+    </tr>
+    <tr>
+      <td><code>nsg-public</code></td>
+      <td><code>4000</code></td>
+      <td><code>deny-all-inbound</code></td>
+      <td><code>* &rarr; *</code></td>
+      <td>Explicit deny; external probes confirm <code>5432</code>, <code>8000</code>, <code>8001</code> closed.</td>
+    </tr>
+    <tr>
+      <td><code>nsg-private</code><br>(<code>snet-private</code>)</td>
+      <td><code>100</code> / <code>200</code></td>
+      <td><code>allow-postgres-from-public-subnet</code>, <code>deny-internet-inbound</code></td>
+      <td><code>10.20.1.0/24 &rarr; 5432</code> (Allow)<br><code>Internet &rarr; *</code> (Deny)</td>
+      <td>No VM deployed in <code>snet-private</code> (cost avoidance); reserved DB policy tested cleanly in NSG rules while <code>db</code> container runs inside Docker internal network.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <strong>AWS VPC vs Azure VNet Mapping:</strong> Azure requires no separate Internet Gateway object for a public subnet: attaching a Standard Public IP to the VM
+  NIC enables inbound/outbound Internet connectivity, whereas <code>snet-private</code> blocks inbound Internet via <code>nsg-private</code> without a NAT Gateway.
+  Unlike AWS Security Groups (allow-only, evaluated as a union without rule ordering), Azure NSGs are stateful <em>and</em> ordered numerically by priority with explicit
+  <code>Deny</code> rules (priority <code>4000</code> overriding Azure defaults for clear auditing).
+</p>
+
+<h2>4. Storage, Snapshot Recovery &amp; Private Blob SAS</h2>
+<div class="grid-2">
+  <div>
+    <h3>4.1 Managed Disks &amp; Snapshot Restore</h3>
+    <p>
+      Besides OS disk <code>osdisk-vm-pubg-oracle</code> (<code>30 GiB</code> StandardSSD_LRS), <code>disk-pubg-data</code> (<code>4 GiB</code>, LUN <code>0</code>)
+      holds PostgreSQL PGDATA, ML models, and CSVs (<code>179 MB</code> used of <code>3.9 GiB</code>). For recovery proof (<code>step4/snapshot-restore.txt</code>):
+    </p>
+    <ul>
+      <li>Inserted marker row in <code>azure_disk_marker</code> + <code>/data/backups/marker.txt</code> (SHA-256 <code>bdb19517530d0bcda2f9c7a758fa6e4f788df03fb3003d93147394f2270e9fb6</code>).</li>
+      <li>Stopped <code>db</code> cleanly and took full snapshot <code>snap-pubg-data-20261205T135716Z</code> (<code>4 GiB</code>, <code>Succeeded</code>, <code>Incremental: False</code>; Portal <code>07</code>).</li>
+      <li>Dropped marker table and deleted marker file on live <code>/data</code>, then created <code>disk-pubg-restore</code> from the snapshot, attached at LUN <code>1</code> (<code>/restore</code>; Portal <code>06</code>).</li>
+      <li>Verified SHA-256 match (<code>bdb19517...e9fb6</code>) and launched a <code>--network none</code> temporary PostgreSQL container against <code>/restore/postgres</code>, returning marker row <code>1</code>.</li>
+    </ul>
   </div>
-  <p class="small">Transcripts: <span class="mono">step4/snapshot-restore.txt</span>,
-    <span class="mono">step4/post-loss-state.txt</span>.</p>
+  <div>
+    <div class="callout" style="margin-top: 2px;">
+      <strong>Real Bug Found &amp; Fixed Durably (Duplicate ext4 UUID):</strong><br>
+      Because <code>disk-pubg-restore</code> is a block copy of <code>disk-pubg-data</code>, both <code>/dev/sdb</code> and <code>/dev/sdc</code> share
+      identical ext4 <code>UUID="114cc87b-861f-45ff-8b10-450bf412c7bc"</code> (<code>step4/restore-fstab.txt</code>). Once both disks were attached across reboot,
+      <code>/etc/fstab</code> <code>UUID=</code> resolution became non-deterministic, leaving <code>/data</code> unmounted and triggering API
+      <code>PermissionError</code> / HTTP <code>502</code>.<br>
+      <strong>Durable Fix Applied:</strong> Replaced UUID lines in <code>/etc/fstab</code> (backup retained) with deterministic Azure SCSI LUN device symlinks:<br>
+      <code>/dev/disk/azure/scsi1/lun0 /data ext4 defaults,nofail 0 2</code><br>
+      <code>/dev/disk/azure/scsi1/lun1 /restore ext4 defaults,nofail 0 2</code><br>
+      Verified across live checks: API returned <code>/health 200</code> (<code>model_loaded=true</code>) and marker SHA-256 held.
+    </div>
 
-  <h2>9. Blob Storage and SAS</h2>
-  <p>
-    The storage account is StorageV2, Standard_LRS, Hot, HTTPS-only, minimum TLS 1.2, with public blob access
-    <b>disabled</b>. The container <span class="mono">backups</span> is private. A test object was uploaded,
-    downloaded and compared byte for byte; a read-only SAS was then tested for scope and expiry.
-  </p>
-  <table>
-    <tr><th style="width:42%">Test</th><th>Result</th></tr>
-    <tr><td>Upload then download <span class="mono">test-object.txt</span></td><td><span class="ok">identical</span>, SHA-256 <span class="mono">d8b581d1&hellip;1265</span> on both sides</td></tr>
-    <tr><td>GET with read-only SAS (1 h)</td><td><span class="ok">200</span></td></tr>
-    <tr><td>GET without SAS (private container)</td><td><span class="no">409</span> &mdash; public access is disabled on the account</td></tr>
-    <tr><td>PUT with a read-only SAS</td><td><span class="no">403</span> &mdash; write is not in the SAS permissions</td></tr>
-    <tr><td>GET before a 2-minute SAS expires</td><td><span class="ok">200</span></td></tr>
-    <tr><td>GET after it expires (waited 130 s)</td><td><span class="no">403</span></td></tr>
-  </table>
-  <p class="small">
-    The SAS token is never printed: only its first four characters and <span class="mono">****</span>.
-    Transcript: <span class="mono">step5/sas.txt</span>; upload log: <span class="mono">step5/blob-upload.txt</span>.
-  </p>
+    <h3>4.2 Storage Account &amp; SAS Validation</h3>
+    <p>
+      <code>stpubgoraclebonus7c4e</code> (<code>StorageV2</code>, <code>Standard_LRS</code>, <code>Hot</code>) enforces <code>Minimum TLS 1.2</code>,
+      <code>HTTPS-only</code>, and <code>Allow Blob anonymous access = Disabled</code> (Portal <code>08</code>, <code>09</code>). Container <code>backups</code> stores
+      <code>test-object.txt</code> (100 B, SHA-256 <code>d8b581d1...1265</code> round-trip identical). Read-only SAS verification (<code>step5/sas.txt</code>):
+      <code>GET + SAS &rarr; 200</code>, <code>GET no SAS &rarr; 409</code>, <code>PUT with read-only SAS &rarr; 403</code>, <code>GET before expiry &rarr; 200</code>,
+      and after waiting <code>130 s</code>, <code>GET after expiry &rarr; 403</code>.
+    </p>
+  </div>
 </div>
 
-<!-- PAGE 5 -->
-<div class="page">
-  <h2>10. RBAC and the managed identity</h2>
-  <p>
-    The VM has a system-assigned managed identity (principal <span class="mono">8532749d&hellip;d7bc</span>).
-    It is granted exactly one role, <b>Storage Blob Data Contributor</b>, at the storage-account scope.
-    Container-level scope returned <span class="mono">MissingSubscription</span> from the ARM API, so the
-    account scope was used and this is recorded rather than hidden. No storage key and no connection string
-    is stored on the VM; the backup script logs in with <span class="mono">az login --identity</span>.
-  </p>
-  <table>
-    <tr><th style="width:34%">Action as the VM identity</th><th>Result</th><th style="width:26%">Why</th></tr>
-    <tr><td>Upload <span class="mono">rbac-proof.txt</span> with <span class="mono">--auth-mode login</span></td><td><span class="ok">allowed</span>, 36 bytes, blob visible</td><td>Storage Blob Data Contributor</td></tr>
-    <tr><td><span class="mono">az storage account keys list</span></td><td><span class="no">AuthorizationFailed</span> (listKeys)</td><td>Role has no key permission</td></tr>
-    <tr><td><span class="mono">az group show</span></td><td><span class="no">AuthorizationFailed</span> (resourceGroups/read)</td><td>No Reader on the resource group</td></tr>
-    <tr><td><span class="mono">pg_dump</span> and upload</td><td><span class="ok">36 KB custom-format dump</span> at <span class="mono">backups/postgres/pubg_oracle_20261205T140151Z.dump</span></td><td>Real backup through the identity</td></tr>
-  </table>
-  <p class="small">
-    Transcripts: <span class="mono">step6/rbac-proof.txt</span>, <span class="mono">step6/pg-backup.txt</span>,
-    <span class="mono">step6/install-az.txt</span>.
-  </p>
+<h2>5. Identity, Least-Privilege RBAC &amp; Azure CLI Operations</h2>
+<p>
+  <code>vm-pubg-oracle</code> uses a <strong>System-Assigned Managed Identity</strong> (Object ID <code>8532749d-be68-4086-8a6f-7833ef59d7bc</code>;
+  Portal <code>10</code>, <code>11</code>) so no storage account keys or SAS connection strings exist on the VM. Azure enforces a strict control-plane vs
+  data-plane boundary: even subscription <strong>Owner</strong> failed <code>--auth-mode login</code> blob uploads until a data-plane RBAC role was assigned.
+  Container-scoped assignment raised <code>MissingSubscription</code>, so a single role &mdash; <strong>Storage Blob Data Contributor</strong> &mdash; was
+  assigned at the storage-account scope. On the VM via <code>az login --identity</code>: uploading <code>rbac-proof.txt</code> (<code>36 B</code>) and running
+  <code>scripts/azure_pg_backup.sh</code> (<code>pg_dump -Fc</code> &rarr; <code>backups/postgres/pubg_oracle_*.dump</code>, <code>35,846 B</code> / refreshed live to
+  <code>~36 KB</code>) <strong>succeeded</strong>, whereas both <code>az storage account keys list</code> (<code>listKeys/action</code>) and <code>az group show</code>
+  (<code>resourcegroups/read</code>) failed with <code>AuthorizationFailed</code>.
+</p>
 
-  <h2>11. AWS vs Azure on six axes</h2>
-  <p class="small">Same app on both clouds; only the cloud layer differs. Full table + shared behaviour in <span class="mono">COMPARISON.md</span>.</p>
-  <table>
-    <tr><th style="width:15%">Axis</th><th style="width:42%">AWS (our current deployment)</th><th>Azure (this bonus, observed)</th></tr>
-    <tr><td>Compute / virtualization</td><td>EC2 <span class="mono">t3.micro</span>, 1 GiB, Amazon Linux 2023, us-east-1</td><td>VM <span class="mono">Standard_B2als_v2</span>, 4 GiB, Ubuntu 24.04, Spain Central; Spain chosen because only <span class="mono">spaincentral</span> + <span class="mono">denmarkeast</span> offer B-series among the five allowed regions</td></tr>
-    <tr><td>Networking / security</td><td>VPC 10.0.0.0/16, public + private subnets, security group 80/443 + 22 from one /32, Internet Gateway; 5432 unpublished</td><td>VNet 10.20.0.0/16, public + private subnets, stateful NSG on each subnet, priorities, explicit deny 4000, no NAT; 5432/8000/8001 verified closed; one /32 for SSH; same DB rule</td></tr>
-    <tr><td>Storage</td><td>EBS gp3 10 GiB + snapshot; S3 versioning, Block Public Access, presigned URL</td><td>Managed disk 4 GiB StandardSSD + snapshot + restored disk at <span class="mono">/restore</span>; private Blob + read-only expiring SAS; byte-identical; 409 no-SAS, 403 write, 403 expired</td></tr>
-    <tr><td>IAM</td><td>Instance IAM role + policy for <span class="mono">aws s3 cp</span></td><td>System-assigned identity + one role; data-plane separate: Owner cannot write blob; container scope rejected (<span class="mono">MissingSubscription</span>) &rarr; account scope; denied listKeys + read RG</td></tr>
-    <tr><td>Pricing / resource management</td><td>Per-second compute; EBS + snapshot + IPv4 meters; public IP released on stop</td><td>Static IP kept across deallocate; <span class="mono">az vm stop</span> still billed vs <span class="mono">az vm deallocate</span>; observed ~$42.94 running / ~$7.24 idle vs AWS baseline; one resource group; tagged; cleanup prepared not run</td></tr>
-    <tr><td>Ease of deployment / administration</td><td>Auto-assigned IP that changes on restart + DuckDNS; existing S3 + IAM</td><td><span class="mono">az</span> 2.94.0 + idempotent <span class="mono">scripts/azure/</span>; register providers; check region + SKU + quota; one RG; <span class="mono">restart:unless-stopped</span>; <span class="mono">az login --identity</span>; same Compose both clouds; hiccups recorded: container scope rejected, stop &ne; deallocate</td></tr>
-  </table>
+<table>
+  <thead>
+    <tr>
+      <th>Service</th>
+      <th>Representative <code>az</code> CLI Command (v2.94.0)</th>
+      <th>Verified Purpose in Workflow</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Provider &amp; Policy</td>
+      <td><code>az provider register -n Microsoft.Compute</code>; <code>az policy assignment list</code></td>
+      <td>Unblocked resource creation and discovered 5-region policy + missing B-series SKUs.</td>
+    </tr>
+    <tr>
+      <td>Networking</td>
+      <td><code>az network vnet create</code> / <code>subnet create</code> / <code>nsg rule create</code></td>
+      <td>Provisioned <code>vnet-pubg</code>, subnets, explicit priority rules, and static public IP/DNS.</td>
+    </tr>
+    <tr>
+      <td>Compute (VM)</td>
+      <td><code>az vm create --size Standard_B2als_v2 --image Ubuntu2404</code>; <code>az vm deallocate</code></td>
+      <td>Deployed key-only Ubuntu VM, assigned system identity, stopped billing cleanly after capture.</td>
+    </tr>
+    <tr>
+      <td>Disks &amp; Snapshots</td>
+      <td><code>az disk create</code>; <code>az vm disk attach --lun 0/1</code>; <code>az snapshot create</code></td>
+      <td>Created data disk, consistent DB snapshot, and restored LUN 1 recovery disk.</td>
+    </tr>
+    <tr>
+      <td>Storage &amp; SAS</td>
+      <td><code>az storage account create --allow-blob-public-access false</code>; <code>blob generate-sas</code></td>
+      <td>Created TLS 1.2 private account, uploaded DB dumps via <code>--auth-mode login</code>, tested expiring SAS.</td>
+    </tr>
+    <tr>
+      <td>RBAC</td>
+      <td><code>az role assignment create --role "Storage Blob Data Contributor" --scope &lt;STG_ID&gt;</code></td>
+      <td>Granted least-privilege blob access without exposing storage keys or RG read rights.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>6. AWS vs Azure Comparative Analysis (Six Required Axes)</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 17%;">Axis</th>
+      <th style="width: 39%;">AWS Baseline (Prior Deployment)</th>
+      <th style="width: 44%;">Azure Deployment &amp; Real Observations (This Run)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Compute / Virtualization</strong></td>
+      <td>EC2 <code>t3.micro</code> (2 burstable vCPU, 1 GiB RAM), Amazon Linux 2023 in <code>us-east-1</code>.</td>
+      <td>VM <code>Standard_B2als_v2</code> (2 vCPU, 4 GiB RAM) in <code>spaincentral</code>, Ubuntu 24.04 + 2 GiB swap. Three of five policy-allowed regions lacked B-series SKUs in <code>az vm list-skus</code>, forcing <code>spaincentral</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Networking / Security</strong></td>
+      <td>VPC <code>10.0.0.0/16</code>, IGW + route tables, DuckDNS for changing auto-IPv4, allow-only Security Groups.</td>
+      <td>VNet <code>vnet-pubg</code> (<code>10.20.0.0/16</code>), ordered stateful NSGs with explicit priority-<code>4000</code> deny, no IGW needed, stable Standard Static IP + <code>cloudapp.azure.com</code> DNS (on PSL for clean Let's Encrypt), <code>snet-private</code> empty to save cost.</td>
+    </tr>
+    <tr>
+      <td><strong>3. Storage</strong></td>
+      <td>EBS <code>gp3</code> 10 GiB at <code>/mnt/pubg-data</code> + EBS snapshot; S3 bucket with Block Public Access &amp; presigned URL.</td>
+      <td><code>StandardSSD_LRS</code> disks + consistent snapshot + <code>Standard_LRS</code> Hot private Blob + HTTPS read-only SAS. Revealed identical-UUID snapshot trap fixed via deterministic <code>/dev/disk/azure/scsi1/lun0|1</code> paths.</td>
+    </tr>
+    <tr>
+      <td><strong>4. IAM</strong></td>
+      <td>EC2 IAM role/credentials granted direct <code>aws s3 cp</code> access without separate data-plane assignment.</td>
+      <td>System-assigned managed identity + single data-plane role (<code>Storage Blob Data Contributor</code>). Split control/data plane caused Owner uploads to fail until explicit RBAC; account scope bypassed container-scope <code>MissingSubscription</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>5. Pricing / Resource Mgmt</strong></td>
+      <td>Per-second compute + EBS/snapshot; dynamic public IPv4 released when EC2 stops; resources managed separately.</td>
+      <td>All 11 resources grouped in <code>rg-pubg-oracle-azure</code> (one-shot <code>az group delete</code> available). Static IP keeps billing ($3.65/mo) while deallocated, and <code>az vm stop</code> keeps billing VM compute unlike <code>az vm deallocate</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>6. Ease of Deployment / Admin</strong></td>
+      <td>Manual step-by-step setup plus DuckDNS cron/workaround across restarts.</td>
+      <td>Reproducible idempotent bash/CLI suite (<code>scripts/azure/01..10</code>, <code>az 2.94.0</code>), automatic TLS hostname stability, <code>nofail</code> LUN mounts, and verified RBAC backups; offset by upfront provider registration &amp; regional SKU discovery.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>7. Cost Analysis &amp; Lifecycle State</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Resource (Spain Central PAYG, 5 Dec 2026)</th>
+      <th>SKU / Spec</th>
+      <th>Running / mo (730 h)</th>
+      <th>Deallocated / mo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>vm-pubg-oracle</code> compute</td>
+      <td><code>Standard_B2als_v2</code> ($0.0489/h)</td>
+      <td>$35.70</td>
+      <td><strong>$0.00</strong></td>
+    </tr>
+    <tr>
+      <td><code>osdisk-vm-pubg-oracle</code> + <code>disk-pubg-data</code> + <code>disk-pubg-restore</code></td>
+      <td>E4 30 GiB ($2.40) + 2 &times; E1 4 GiB ($0.30 ea)</td>
+      <td>$3.00</td>
+      <td>$3.00</td>
+    </tr>
+    <tr>
+      <td><code>snap-pubg-data-20261205T135716Z</code></td>
+      <td>Standard_LRS Snapshot, 4 GiB ($0.145/GiB-mo)</td>
+      <td>$0.58</td>
+      <td>$0.58</td>
+    </tr>
+    <tr>
+      <td><code>pip-pubg-oracle</code> + <code>stpubgoraclebonus7c4e</code></td>
+      <td>Standard Static IP ($0.005/h) + Hot LRS (&lt;1 MB)</td>
+      <td>$3.66</td>
+      <td>$3.66</td>
+    </tr>
+    <tr>
+      <td><strong>Total Estimated Monthly Burn</strong></td>
+      <td><strong>$100 Student Credit: ~2.3 mo running / ~13.7 mo off</strong></td>
+      <td><strong>~$42.94 / mo</strong> ($0.0539/h)</td>
+      <td><strong>~$7.24 / mo</strong></td>
+    </tr>
+  </tbody>
+</table>
+<p>
+  Always stop billing compute with <code>az vm deallocate</code> rather than <code>az vm stop</code> (which preserves the OS halt state while continuing compute charges).
+  Following filming of the deallocation command, Portal screenshot <code>12-deallocated.png</code> and Azure CLI instance view confirmed
+  <code>PowerState/deallocated</code>. Teardown script <code>scripts/azure/cleanup-azure.sh</code> is prepared and verified ready, but held back until TA grading finishes.
+</p>
+
+<h2 style="page-break-before: always;">8. Conclusion &amp; Verified Deliverables</h2>
+<p>
+  Deploying PUBG Oracle onto Microsoft Azure confirmed that container portability allows identical application delivery across AWS and Azure, while cloud governance differs substantially in regional SKU availability, explicit priority-ordered NSGs, data-plane RBAC separation, snapshot disk UUID collision handling via SCSI LUN paths, and <code>az vm deallocate</code> cost control.
+</p>
+
+<div class="grid-2" style="margin-bottom: 6px;">
+  <div class="figure" style="margin: 0; padding: 3px;">
+    <img src="screenshots/portal/03-nsg-public.png" alt="nsg-public inbound rules" style="max-height: 46mm;">
+    <div class="caption"><strong>(a)</strong> <code>03-nsg-public.png</code>: HTTP/HTTPS open, SSH <code>/32</code> only, deny 4000.</div>
+  </div>
+  <div class="figure" style="margin: 0; padding: 3px;">
+    <img src="screenshots/portal/06-vm-disks.png" alt="vm-pubg-oracle attached disks" style="max-height: 46mm;">
+    <div class="caption"><strong>(b)</strong> <code>06-vm-disks.png</code>: OS 30 GiB + LUN 0 data + LUN 1 restore.</div>
+  </div>
+  <div class="figure" style="margin: 0; padding: 3px;">
+    <img src="screenshots/portal/10-iam-role.png" alt="Storage IAM RBAC role assignment" style="max-height: 46mm;">
+    <div class="caption"><strong>(c)</strong> <code>10-iam-role.png</code>: <code>Storage Blob Data Contributor</code> on VM identity.</div>
+  </div>
+  <div class="figure" style="margin: 0; padding: 3px;">
+    <img src="screenshots/portal/12-deallocated.png" alt="VM Stopped deallocated state" style="max-height: 46mm;">
+    <div class="caption"><strong>(d)</strong> <code>12-deallocated.png</code>: Final <code>Stopped (deallocated)</code> state.</div>
+  </div>
 </div>
 
-<!-- PAGE 6 -->
-<div class="page">
-  <h2>12. Cost</h2>
-  <table>
-    <tr><th>Meter</th><th>Calculation</th><th>Running (730 h)</th><th>Deallocated</th></tr>
-    <tr><td>VM B2als_v2</td><td>730 h &times; $0.0489</td><td>$35.70</td><td>$0.00</td></tr>
-    <tr><td>OS disk E4 (30 GiB)</td><td>monthly</td><td>$2.40</td><td>$2.40</td></tr>
-    <tr><td>Data disk E1 (4 GiB)</td><td>monthly</td><td>$0.30</td><td>$0.30</td></tr>
-    <tr><td>Restore disk E1 (4 GiB)</td><td>monthly</td><td>$0.30</td><td>$0.30</td></tr>
-    <tr><td>Snapshot (4 GiB)</td><td>4 &times; $0.145</td><td>$0.58</td><td>$0.58</td></tr>
-    <tr><td>Static public IP</td><td>730 h &times; $0.005</td><td>$3.65</td><td>$3.65</td></tr>
-    <tr><td>Blob storage + operations</td><td>~0.2 GB + a few ops</td><td>~$0.01</td><td>~$0.01</td></tr>
-    <tr><td><b>Total</b></td><td></td><td><b>~$42.94</b></td><td><b>~$7.24</b></td></tr>
-  </table>
-  <p>
-    The $100 student credit therefore covers about 2.3 months if the VM runs continuously, or about 13.7 months
-    with the VM deallocated between sessions. The VM is deallocated when not in use, which is why the static IP
-    and the three disks are the only fixed cost. No Bastion, NAT Gateway, load balancer or second VM was created.
-    Details and the exact start/stop commands: <span class="mono">COST.md</span>.
-  </p>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 24%;">Deliverable</th>
+      <th style="width: 11%;">Status</th>
+      <th style="width: 65%;">Verified Path &amp; Evidence Scope</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Report &amp; Architecture Diagram</td>
+      <td><span class="badge-done">DONE</span></td>
+      <td><code>docs/azure-evidence/report.pdf</code> (&le;6 pages) &amp; <code>docs/azure-evidence/architecture-azure.png</code> (<code>.svg</code> source).</td>
+    </tr>
+    <tr>
+      <td>12 Azure Portal Screenshots + DOM Dumps</td>
+      <td><span class="badge-done">DONE</span></td>
+      <td><code>docs/azure-evidence/screenshots/portal/01..12.png</code> + masked <code>.txt</code> dumps + <code>INDEX.md</code> (<code>1920&times;1080</code>; IDs, keys &amp; emails masked):
+        <code>01</code> RG overview; <code>02</code> VNet subnets; <code>03</code> <code>nsg-public</code>; <code>04</code> <code>nsg-private</code>;
+        <code>05</code> VM running; <code>06</code> VM disks (OS+LUN0+LUN1); <code>07</code> Snapshot; <code>08</code> Storage TLS/no-anon;
+        <code>09</code> Blob container; <code>10</code> IAM role; <code>11</code> VM system identity; <code>12</code> VM Stopped (deallocated).</td>
+    </tr>
+    <tr>
+      <td>Egyptian Arabic Demo Video</td>
+      <td><span class="badge-done">DONE</span></td>
+      <td><code>artifacts/video/azure-demo.mp4</code> (<code>6m 38s</code> / <code>398.18s</code>, <code>1920&times;1080</code> H.264/AAC, burned-in RTL Arabic captions, live HTTPS, SSH LUN check, RBAC backup, Portal tour &amp; filmed <code>az vm deallocate</code>).</td>
+    </tr>
+    <tr>
+      <td>CLI Scripts, Docker &amp; Audit Docs</td>
+      <td><span class="badge-done">DONE</span></td>
+      <td><code>scripts/azure/</code>, <code>docs/AZURE-CLI-COMMANDS.md</code>, <code>Dockerfile</code>, <code>docker-compose.yml</code>, <code>compose.azure.yaml</code>, <code>Caddyfile</code>, <code>docs/AUDIT.md</code>, <code>COMPARISON.md</code>, <code>COST.md</code>.</td>
+    </tr>
+  </tbody>
+</table>
 
-  <h2>13. Evidence index</h2>
-  <table>
-    <tr><th style="width:38%">File</th><th>Content</th></tr>
-    <tr><td><span class="mono">PLAN.md</span></td><td>Constraints, region and size decisions, order of work</td></tr>
-    <tr><td><span class="mono">step1/retail-prices-2026-12-05.json</span></td><td>Raw retail prices used in section 3</td></tr>
-    <tr><td><span class="mono">step2/network.txt</span></td><td>RG, VNet, subnets, NSG creation</td></tr>
-    <tr><td><span class="mono">step3/vm-create.txt</span>, <span class="mono">deploy.txt</span>, <span class="mono">https-checks.txt</span>, <span class="mono">api-sample.txt</span></td><td>VM, Docker build, live HTTPS, ports, API responses</td></tr>
-    <tr><td><span class="mono">step4/disk-create.txt</span>, <span class="mono">snapshot-restore.txt</span>, <span class="mono">post-loss-state.txt</span></td><td>Disk, snapshot, restore, marker comparison</td></tr>
-    <tr><td><span class="mono">step5/storage-create.txt</span>, <span class="mono">blob-upload.txt</span>, <span class="mono">sas.txt</span></td><td>Storage account, byte-identical object, SAS tests</td></tr>
-    <tr><td><span class="mono">step6/rbac.txt</span>, <span class="mono">rbac-proof.txt</span>, <span class="mono">pg-backup.txt</span></td><td>Identity, allowed and denied actions, real pg_dump</td></tr>
-    <tr><td><span class="mono">inventory.txt</span></td><td>All resources, sizes, rules, role assignment</td></tr>
-    <tr><td><span class="mono">architecture-azure.png</span></td><td>Figure 1</td></tr>
-    <tr><td><span class="mono">screenshots/landing.png</span></td><td>Figure 2, live HTTPS page</td></tr>
-  </table>
-
-  <h2>14. What is finished and what is not</h2>
-  <table>
-    <tr><th style="width:52%">Item</th><th>State</th></tr>
-    <tr><td>Azure resources, network, VM, disks, snapshot, restore</td><td><span class="ok">Done and verified</span></td></tr>
-    <tr><td>Live HTTPS, private database, closed ports</td><td><span class="ok">Done and verified</span></td></tr>
-    <tr><td>Blob, SAS, managed identity, least privilege, pg_dump</td><td><span class="ok">Done and verified</span></td></tr>
-    <tr><td>Report, diagram, comparison, cost, video script</td><td><span class="ok">Done</span></td></tr>
-    <tr><td>5&ndash;8 minute video and Azure Portal screenshots</td><td><span class="no">Manual, by the student</span></td></tr>
-    <tr><td>Resource group deletion</td><td>Script prepared; <b>not run</b> before marking</td></tr>
-  </table>
-  <p class="small">
-    The portal screenshots to capture are listed in <span class="mono">SCREENSHOTS.md</span>; the video plan is
-    in <span class="mono">VIDEO-SCRIPT.md</span>. Nothing in this report is claimed from a screenshot that has
-    not been taken: the command transcripts and the two figures above are the evidence supplied here.
-  </p>
-</div>
 </body>
 </html>

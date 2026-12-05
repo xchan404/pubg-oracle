@@ -1,4 +1,4 @@
-﻿# Azure Bonus â€” Audit against the announcement
+# Azure Bonus â€” Audit against the announcement
 
 Date: 5 December 2026. Branch `azure-bonus`, base commit `b9cc56e`, working tree only
 adds files listed below. Report: `docs/azure-evidence/report.pdf` (**6 A4 pages**;
@@ -114,3 +114,8 @@ IP re-read in pre-recording; public IP currently `158.158.53.29`, FQDN stable.
 - **Step 3 completed (`12/12` PNGs):** Captured and visually + DOM verified all 12 Azure Portal screenshots at `1920x1080` in `docs/azure-evidence/screenshots/portal/` (`01-resource-group.png` through `12-deallocated.png`), with paired masked `.txt` DOM dumps and `INDEX.md`. Subscription ID, Tenant ID, and account email masked.
 - **Step 4 & Step 5 completed:** Recorded live CLI, SSH, HTTPS app, and `az vm deallocate` scenes + assembled `artifacts/video/azure-demo.mp4` (`398.18s` / `6.64 min`, `1920x1080`, H.264 + AAC, `10,793,401` bytes) with burned-in RTL Egyptian Arabic captions (`artifacts/video/azure-captions.ass`); 12 extracted verification frames checked (all non-blank, masked).
 - **VM final state & NSG:** `allow-ssh-admin-ip` already matched current IP `196.155.70.181/32` (no NSG change needed). Final filmed `az vm deallocate` completed and `az vm show -d` confirmed `PowerState`: **`VM deallocated`**. `cleanup-azure.sh` was NOT run so evidence survives until grading.
+
+## Report & Architecture Diagram Redo Addendum (2026-12-05)
+
+- **Architecture diagram (`docs/azure-evidence/architecture-azure.svg` + `architecture-azure.png`):** Rebuilt via `scripts/azure/draw_architecture.py` (`2960x2000` at 2x scale) and visually verified: fixed UUID claim to show `/dev/disk/azure/scsi1/lun0 -> /data` and `/dev/disk/azure/scsi1/lun1 -> /restore` (`nofail`) due to identical ext4 UUID on snapshot restore; removed all label/border overlaps; added explicit directional arrows (`Browser/MCP -> pip -> nsg -> vm -> caddy -> api/mcp -> db`, `VM identity -> RBAC -> Storage`, `Read-only SAS`, `LUN 0`/`LUN 1`); documented `snet-private` accurately as reserved/empty with PostgreSQL inside `vm-pubg-oracle`.
+- **Technical report (`docs/azure-evidence/report.html` + `report.pdf`):** Rewritten and rendered via Edge Playwright to **5 A4 pages** with numbered footers (`Page 1 of 5`–`Page 5 of 5`) and **0** `U+FFFD` replacement characters. Keeps exact header `Mohamed Habib (xchan404)`; documents duplicate-UUID LUN mount fix, Azure CLI command summary across 6 services, all 6 required AWS vs Azure comparison axes, cost analysis, verified status of all `12/12` portal screenshots and the `6m 38s` demo video, and visual inspection across all 5 rendered page images.
