@@ -128,9 +128,9 @@ The tables are created at startup (`init_db()` runs SQLAlchemy `create_all`, whi
 | `MCP_URL` | Streamable HTTP endpoint (`https://<domain>/mcp` or `http://mcp:8001/mcp` in Docker) |
 | `MCP_AGENT_TOKEN` | Per-user raw Bearer token used by `agent/` |
 | `LLM_PROVIDER` | Agent LLM backend (`openai`, `anthropic`, `gemini`, `openai_compatible`, `groq`, `openrouter`, `ollama`, `local`) |
-| `LLM_MODEL` | Model name for the agent |
+| `LLM_MODEL` | Model ID for the agent (for Groq, pick an active tool-calling model from `https://console.groq.com/docs/models`, e.g. `openai/gpt-oss-20b`) |
 | `LLM_API_KEY` | API key for the selected LLM provider |
-| `LLM_BASE_URL` | Optional base URL for OpenAI-compatible endpoints (e.g. Groq, OpenRouter, Ollama) |
+| `LLM_BASE_URL` | Base URL for OpenAI-compatible providers (`https://api.groq.com/openai/v1` for Groq; leave empty for OpenAI/Anthropic/Gemini) |
 
 ## Database
 
@@ -216,9 +216,23 @@ Only this decision record is in the repository; the brief (§6) asks for three. 
 
 ## Remote MCP Server & AI Agent
 
-- **MCP Endpoint:** `https://<domain>/mcp` (Streamable HTTP, no stdio).
-- **Authentication:** Every request to `/mcp` requires `Authorization: Bearer <token>`, verified with `hmac.compare_digest` against SHA-256 digests in `MCP_TOKENS_JSON` / `MCP_TOKENS_FILE`. Missing or invalid tokens return HTTP `401`.
-- **Per-user scoping:** Each token maps to `(user_id, role)` (`"read"` or `"write"`). Tools never accept a `user_id` argument from the model; `user_id` is taken strictly from the verified token.
+### What the bonus adds
+
+The CSE363 bonus extension adds a remote authenticated **Streamable HTTP MCP server** (`mcp_server/`) exposed exclusively over HTTPS on port 443 via Caddy (`https://pubgoracle.duckdns.org/mcp`), a per-user **alert-rules API** (`api/user_rules.py` backed by PostgreSQL), and an **in-app AI agent** (`agent/`) that discovers all tools at runtime via `list_tools()` and executes a bounded tool-calling loop against any external or local LLM (Groq, OpenAI, Anthropic, Gemini, Ollama) — alongside Claude's Custom Connector and Codex CLI sharing the exact same `/mcp` endpoint.
+
+### Architecture in one paragraph
+
+External AI clients (Claude Custom Connector, Codex CLI) and the in-app agent (`agent/`) authenticate to `https://pubgoracle.duckdns.org/mcp` with per-user Bearer tokens over HTTPS on port 443; Caddy terminates Let's Encrypt TLS and proxies `/mcp*` (with streaming `flush_interval -1`) to the internal `mcp:8001` container while returning `403` on `/internal/*`, `/user/*`, `/rules*`, and `/mlops/retrain`. Inside the Compose network, `mcp_server` verifies each Bearer token's SHA-256 digest into `(user_id, role)`, validates all tool arguments server-side, strips any model-supplied `user_id`, and calls `api:8000` using `INTERNAL_TOKEN` + `X-User-Id`, while `api`, `bot`, and `scheduler` share the unpublished PostgreSQL 16 database (`db:5432`) backed by EBS and S3.
+
+### Authentication & rejection model
+
+- **MCP Endpoint:** `https://pubgoracle.duckdns.org/mcp` (Streamable HTTP, no stdio).
+- **Per-user Bearer tokens:** Every request to `/mcp` requires `Authorization: Bearer <token>`, verified with `hmac.compare_digest` against SHA-256 digests in `MCP_TOKENS_JSON` / `MCP_TOKENS_FILE`.
+- **Roles & per-user scoping:** Each token maps strictly to `(user_id, role)` (`"read"` or `"write"`). Tools never accept a `user_id` argument from the model; `user_id` is taken solely from the verified token.
+- **Rejection behavior (3 cases):**
+  1. **Missing `Authorization` header:** HTTP `401 Unauthorized` with `{"error":"unauthorized","detail":"Valid Bearer token required"}`.
+  2. **Wrong / unknown Bearer token:** HTTP `401 Unauthorized` with `{"error":"unauthorized","detail":"Valid Bearer token required"}`.
+  3. **`read` token calling a `write` tool (`set_alert_rule` or `delete_alert_rule`):** HTTP `200` SSE JSON-RPC tool-level error `"isError": true` containing `Error executing tool <name>: Forbidden: user '<user_id>' has role 'read'; 'write' role required`.
 
 ### Creating & storing tokens
 
@@ -258,49 +272,74 @@ Never commit raw tokens or `.env`. Token hashes can live in `MCP_TOKENS_JSON` in
 
 ### In-App AI Agent (`python -m agent`)
 
-The agent discovers tools dynamically via MCP `list_tools()`, converts schemas to the configured LLM provider format, treats all tool outputs as untrusted data (with truncation at 4000 chars), and executes up to 8 tool-calling steps:
+The agent discovers tools dynamically via MCP `list_tools()`, logs discovered tool names first, executes a bounded loop (up to 8 steps) logging each tool call + trimmed result and treating tool outputs as untrusted data, and prints the final answer:
 
 ```bash
-export MCP_URL="https://<domain>/mcp"
+export MCP_URL="https://pubgoracle.duckdns.org/mcp"
 export MCP_AGENT_TOKEN="<your-agent-write-token>"
-export LLM_PROVIDER="openai"
-export LLM_MODEL="gpt-4o-mini"
-export LLM_API_KEY="<your-llm-key>"
+export LLM_PROVIDER="groq"
+export LLM_MODEL="openai/gpt-oss-20b"          # from https://console.groq.com/docs/models
+export LLM_BASE_URL="https://api.groq.com/openai/v1"
+export LLM_API_KEY="<your-groq-llm-key>"
+```
+
+One-line **read-only** task (live HTTPS endpoint):
+
+```bash
+python -m agent "Give me the PUBG Oracle market summary and check my alert rules."
+```
+
+One-line **create/update** task (live HTTPS endpoint — evaluates a listing and creates a rule):
+
+```bash
 python -m agent --demo
 ```
 
-Or inside Docker Compose:
+Or inside Docker Compose (using `.env`):
 
 ```bash
-docker compose --profile agent run --rm agent --demo
+docker compose -f docker-compose.yml -f compose.aws.yaml --profile agent run --rm -e MCP_URL=https://pubgoracle.duckdns.org/mcp agent --demo
 ```
 
 ### Connecting Claude (Custom Connector)
 
-1. Open Claude → **Settings → Connectors → Add custom connector** (note: free Claude accounts allow **one** custom connector).
-2. **Name:** `PUBG Oracle`
-3. **Remote MCP server URL:** `https://<domain>/mcp` (must include `/mcp` over HTTPS on port 443; `localhost` does not work).
-4. **Authentication:** Choose fixed header/credential (not OAuth) and add header:
-   `Authorization` = `Bearer <token>`
-5. Save and verify the 7 tools appear in Claude.
+1. Open Claude → **Customize → Connectors → "+ Add" → "Add custom connector"**.
+2. Paste URL: `https://pubgoracle.duckdns.org/mcp` → click **Continue**.
+3. Under **Sign-in method**, choose **"API key"**.
+4. Paste your **read** token (use a `read` token for safe listing/market queries, or a `write` token only if you want Claude to create/update/delete personal alert rules).
+5. Set **"Send as"** to **"Authorization: Bearer"** → click **Add**.
+6. Confirm the 7 PUBG Oracle tools appear in Claude. See [docs/evidence/CLAUDE-CONNECTOR.md](docs/evidence/CLAUDE-CONNECTOR.md).
 
-### Connecting Codex CLI
+### Connecting Codex
 
-Export your token in your shell (never write raw tokens into `config.toml`):
+Export your token in your shell (never write raw tokens into `config.toml`), then register the server with `codex mcp add`:
 
 ```bash
-export PUBG_ORACLE_MCP_TOKEN="your-token-here"
+export MCP_TOKEN="<your-mcp-token>"
+codex mcp add pubgoracle --url https://pubgoracle.duckdns.org/mcp --bearer-token-env-var MCP_TOKEN
 ```
 
-Add to `~/.codex/config.toml`:
+Resulting `~/.codex/config.toml` snippet:
 
 ```toml
-[mcp_servers.pubg_oracle]
-url = "https://<domain>/mcp"
-bearer_token_env_var = "PUBG_ORACLE_MCP_TOKEN"
+[mcp_servers.pubgoracle]
+url = "https://pubgoracle.duckdns.org/mcp"
+bearer_token_env_var = "MCP_TOKEN"
 ```
 
-Then run `/mcp` in Codex to confirm `pubg_oracle` and its tools are listed.
+Run `/mcp` inside Codex to confirm `pubgoracle` and its 7 tools are listed. See [docs/evidence/CODEX.md](docs/evidence/CODEX.md).
+
+### Demo Commands & Expected Output
+
+| Check | Command | Expected Output |
+|---|---|---|
+| Health check | `curl -sS -o /dev/null -w '%{http_code}\n' https://pubgoracle.duckdns.org/healthz` | `200` |
+| No token (rejected) | `curl -i -s -X POST https://pubgoracle.duckdns.org/mcp -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'` | `HTTP/1.1 401 Unauthorized` (`{"error":"unauthorized","detail":"Valid Bearer token required"}`) |
+| Wrong token (rejected) | `curl -i -s -X POST https://pubgoracle.duckdns.org/mcp -H "Authorization: Bearer wrong-token" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'` | `HTTP/1.1 401 Unauthorized` |
+| `read` token calling `write` tool | `curl -i -s -X POST https://pubgoracle.duckdns.org/mcp -H "Authorization: Bearer $READ_TOKEN" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"set_alert_rule","arguments":{"name":"test","max_price_egp":5000}}}'` | SSE payload containing `"isError":true` and `Forbidden: user '...' has role 'read'; 'write' role required` |
+| Valid `tools/list` | `curl -s -X POST https://pubgoracle.duckdns.org/mcp -H "Authorization: Bearer $READ_TOKEN" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'` | SSE JSON listing all 7 tools |
+
+Step-by-step video recording checklist: [docs/DEMO-CHECKLIST.md](docs/DEMO-CHECKLIST.md) (`docs/DEMO-RUNBOOK.md` will be added right after live EC2 verification of the Groq agent commands).
 
 ## Testing
 

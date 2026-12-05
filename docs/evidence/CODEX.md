@@ -1,32 +1,43 @@
-# Codex CLI MCP Connection Evidence
+# Codex CLI MCP Connection Setup & Evidence
 
-**Status:** **NOT YET RUN**
-**Goal:** Connect Codex CLI to the live PUBG Oracle MCP server and verify tools are discovered and usable.
-**Expected:** Codex discovers 7 tools via `/mcp` and can call `get_market_summary` and `list_my_alert_rules`.
+**Status:** **NOT DONE** *(requires Mohamed's Codex login/session against live HTTPS)*
+**Goal:** Register the live PUBG Oracle MCP server in Codex CLI using an environment-variable Bearer token and verify tool calls.
+**Endpoint:** `https://pubgoracle.duckdns.org/mcp`
 
-## Steps
+## Command (Verified Against Installed `codex mcp add --help`)
 
-1. Export the MCP token in your shell:
-   ```bash
-   export PUBG_ORACLE_MCP_TOKEN="<your-token-here>"
-   ```
+Export the token in your shell (never paste raw tokens into `~/.codex/config.toml`):
 
-2. Add to `~/.codex/config.toml`:
-   ```toml
-   [mcp_servers.pubg_oracle]
-   url = "https://pubgoracle.duckdns.org/mcp"
-   bearer_token_env_var = "PUBG_ORACLE_MCP_TOKEN"
-   ```
+**Linux / macOS:**
+```bash
+export MCP_TOKEN="<your-mcp-token>"
+codex mcp add pubgoracle --url https://pubgoracle.duckdns.org/mcp --bearer-token-env-var MCP_TOKEN
+```
 
-3. Open Codex CLI and run `/mcp`.
-4. Verify `pubg_oracle` appears with 7 tools listed.
-5. Ask Codex:
-   > "Use pubg_oracle to get the market summary and list my alert rules."
-6. Confirm tool calls execute and return results.
-7. Take screenshots of:
-   - `config.toml` (token env var only, no raw token)
-   - `/mcp` output showing `pubg_oracle` and 7 tools
-   - Chat with tool calls and results
+**Windows PowerShell:**
+```powershell
+$env:MCP_TOKEN = "<your-mcp-token>"
+codex mcp add pubgoracle --url https://pubgoracle.duckdns.org/mcp --bearer-token-env-var MCP_TOKEN
+```
+
+*(Checked with `codex mcp add --help`: `--url <URL>` registers a Streamable HTTP server and `--bearer-token-env-var <ENV_VAR>` reads the Bearer token from `MCP_TOKEN`.)*
+
+## Resulting `~/.codex/config.toml` Snippet
+
+```toml
+[mcp_servers.pubgoracle]
+url = "https://pubgoracle.duckdns.org/mcp"
+bearer_token_env_var = "MCP_TOKEN"
+```
+
+Use a **`read`** token for read-only analysis (`evaluate_listing`, `get_market_summary`, `get_item_price`, `list_recent_deals`, `list_my_alert_rules`), or a **`write`** token if you want Codex to create/update/delete personal alert rules (`set_alert_rule`, `delete_alert_rule`).
+
+## Verification Steps
+
+1. Start Codex CLI in a shell where `MCP_TOKEN` is exported and run `/mcp` to confirm `pubgoracle` and its 7 tools are listed.
+2. Ask Codex:
+   > "Use pubgoracle to get the market summary and list my alert rules."
+3. Screenshot `config.toml` (only `bearer_token_env_var = "MCP_TOKEN"` visible), `/mcp` output, and the chat tool invocation.
 
 ## Actual Result
 
