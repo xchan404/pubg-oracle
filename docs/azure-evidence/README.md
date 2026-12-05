@@ -35,11 +35,14 @@ LOC=spaincentral bash scripts/azure/01-network.sh
 LOC=spaincentral SIZE=Standard_B2als_v2 IMAGE=Ubuntu2404 DNS=pubg-oracle-az bash scripts/azure/02-vm.sh
 LOC=spaincentral bash scripts/azure/03-disk.sh create
 # deploy-app.sh runs on the VM, then:
-LOC=spaincentral bash scripts/azure/08-snapshot-demo.sh
-STG=stpubgoraclebonus7c4e bash scripts/azure/04-storage.sh
+LOC=spaincentral STG=stpubgoraclebonus7c4e bash scripts/azure/04-storage.sh
 STG=stpubgoraclebonus7c4e bash scripts/azure/05-rbac.sh
-bash scripts/azure/06-storage-demo.sh
-bash scripts/azure/07-sas-demo.sh
+STG=stpubgoraclebonus7c4e bash scripts/azure/06-storage-demo.sh
+STG=stpubgoraclebonus7c4e bash scripts/azure/07-sas-demo.sh
+LOC=spaincentral bash scripts/azure/08-snapshot-demo.sh
+# 09-rbac-proof.sh runs on the VM:
+#   scp scripts/azure/09-rbac-proof.sh azureuser@<ip>:/tmp/
+#   ssh azureuser@<ip> 'bash /tmp/09-rbac-proof.sh'
 bash scripts/azure/10-inventory.sh
 ```
 

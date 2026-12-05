@@ -2,7 +2,7 @@
 # 07-sas-demo.sh - demonstrate a read-only, short-lived SAS.
 # Never prints the token: only status codes and a masked URL are written.
 #
-# Expected: 200 with SAS; 403 without; 403 for a write with r-only SAS;
+# Expected: 200 with SAS; 409 without (private container); 403 for a write with r-only SAS;
 # 200 before expiry, 403 after a 2-minute SAS expires.
 set -euo pipefail
 STG="${STG:-stpubgoraclebonus7c4e}"
