@@ -272,26 +272,17 @@
     <span class="mono">step6/install-az.txt</span>.
   </p>
 
-  <h2>11. AWS vs Azure: what actually differs</h2>
+  <h2>11. AWS vs Azure on six axes</h2>
+  <p class="small">Same app on both clouds; only the cloud layer differs. Full table + shared behaviour in <span class="mono">COMPARISON.md</span>.</p>
   <table>
-    <tr><th style="width:20%">Concern</th><th>AWS (current)</th><th>Azure (this bonus)</th></tr>
-    <tr><td>Compute</td><td>EC2 <span class="mono">t3.micro</span>, 1 GiB, us-east-1</td><td>VM <span class="mono">B2als_v2</span>, 4 GiB, Spain Central</td></tr>
-    <tr><td>Public address</td><td>Auto IP, changes on stop/start; DuckDNS used</td><td>Standard static IP + DNS label, stable across deallocate</td></tr>
-    <tr><td>Firewall</td><td>Security group, one /32 for 22</td><td>NSG on each subnet, one /32 for 22, explicit deny 4000</td></tr>
-    <tr><td>Data volume</td><td>EBS gp3 10 GiB at <span class="mono">/mnt/pubg-data</span></td><td>Managed disk 4 GiB at <span class="mono">/data</span></td></tr>
-    <tr><td>Snapshot / restore</td><td>EBS snapshot &rarr; new volume</td><td>Disk snapshot &rarr; new managed disk, LUN 1, <span class="mono">/restore</span></td></tr>
-    <tr><td>Object storage</td><td>S3, versioning, Block Public Access, presigned URL</td><td>Blob StorageV2, private container, SAS</td></tr>
-    <tr><td>Identity</td><td>IAM credentials on the instance</td><td>Managed identity + one data role, no keys on disk</td></tr>
-    <tr><td>TLS name</td><td>Caddy + DuckDNS</td><td>Caddy + <span class="mono">cloudapp.azure.com</span> label</td></tr>
+    <tr><th style="width:15%">Axis</th><th style="width:42%">AWS (our current deployment)</th><th>Azure (this bonus, observed)</th></tr>
+    <tr><td>Compute / virtualization</td><td>EC2 <span class="mono">t3.micro</span>, 1 GiB, Amazon Linux 2023, us-east-1</td><td>VM <span class="mono">Standard_B2als_v2</span>, 4 GiB, Ubuntu 24.04, Spain Central; Spain chosen because only <span class="mono">spaincentral</span> + <span class="mono">denmarkeast</span> offer B-series among the five allowed regions</td></tr>
+    <tr><td>Networking / security</td><td>VPC 10.0.0.0/16, public + private subnets, security group 80/443 + 22 from one /32, Internet Gateway; 5432 unpublished</td><td>VNet 10.20.0.0/16, public + private subnets, stateful NSG on each subnet, priorities, explicit deny 4000, no NAT; 5432/8000/8001 verified closed; one /32 for SSH; same DB rule</td></tr>
+    <tr><td>Storage</td><td>EBS gp3 10 GiB + snapshot; S3 versioning, Block Public Access, presigned URL</td><td>Managed disk 4 GiB StandardSSD + snapshot + restored disk at <span class="mono">/restore</span>; private Blob + read-only expiring SAS; byte-identical; 409 no-SAS, 403 write, 403 expired</td></tr>
+    <tr><td>IAM</td><td>Instance IAM role + policy for <span class="mono">aws s3 cp</span></td><td>System-assigned identity + one role; data-plane separate: Owner cannot write blob; container scope rejected (<span class="mono">MissingSubscription</span>) &rarr; account scope; denied listKeys + read RG</td></tr>
+    <tr><td>Pricing / resource management</td><td>Per-second compute; EBS + snapshot + IPv4 meters; public IP released on stop</td><td>Static IP kept across deallocate; <span class="mono">az vm stop</span> still billed vs <span class="mono">az vm deallocate</span>; observed ~$42.94 running / ~$7.24 idle vs AWS baseline; one resource group; tagged; cleanup prepared not run</td></tr>
+    <tr><td>Ease of deployment / administration</td><td>Auto-assigned IP that changes on restart + DuckDNS; existing S3 + IAM</td><td><span class="mono">az</span> 2.94.0 + idempotent <span class="mono">scripts/azure/</span>; register providers; check region + SKU + quota; one RG; <span class="mono">restart:unless-stopped</span>; <span class="mono">az login --identity</span>; same Compose both clouds; hiccups recorded: container scope rejected, stop &ne; deallocate</td></tr>
   </table>
-  <p>
-    Two differences are worth a sentence. First, <b>region availability</b>: the student policy allowed five
-    regions but only Spain Central and Denmark East offered B-series, which forced the region. Second,
-    <b>data-plane RBAC is separate</b>: subscription Owner could not upload a blob; the managed identity with
-    one explicit role could. That is a stricter and more realistic model than reusing account credentials, and
-    the deny tests above show it is genuinely scoped. The full table, including the shared behaviour, is in
-    <span class="mono">COMPARISON.md</span>.
-  </p>
 </div>
 
 <!-- PAGE 6 -->

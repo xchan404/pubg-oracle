@@ -17,7 +17,7 @@ SAS=$(az storage blob generate-sas --account-name "$STG" -c "$CONTAINER" -n "$BL
   --permissions r --expiry "$(date -u -d '+1 hour' '+%Y-%m-%dT%H:%M:%SZ')" \
   --https-only --auth-mode key -o tsv)
 echo "GET with SAS      : $(status "$BASE?$SAS")   (expect 200)"
-echo "GET without SAS   : $(status "$BASE")   (expect 403, private container)"
+echo "GET without SAS   : $(status "$BASE")   (expect 409, private container)"
 echo "PUT with r-only SAS: $(status -X PUT -H 'x-ms-blob-type: BlockBlob' --data 'x' "$BASE?$SAS")   (expect 403)"
 echo "SAS (masked)      : ${SAS:0:4}****"
 

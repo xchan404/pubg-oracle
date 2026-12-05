@@ -4,7 +4,12 @@ The report is backed by command transcripts, which are stronger evidence than sc
 The course also expects Azure Portal screenshots. Capture these twelve; keep the
 subscription ID cropped or blurred, and do not open the **Access keys** blade on camera.
 
-Save them in `docs/azure-evidence/screenshots/portal/` with the names below.
+Save them in `docs/azure-evidence/screenshots/portal/` with the names below, in order,
+window size at least 1920x1080. Capture order follows `VIDEO-SCRIPT.md`. **Mask or
+crop** subscription ID, tenant ID, and any SAS token/key; never open the **Access keys**
+blade. Add a `docs/azure-evidence/screenshots/portal/INDEX.md`:
+`filename | what it shows | verified yes/no`. Any screen that can't be captured or
+verified is listed as **missing**, never faked.
 
 | # | Portal page | Show this | Suggested name |
 |---|---|---|---|

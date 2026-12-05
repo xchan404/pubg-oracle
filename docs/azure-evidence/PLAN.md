@@ -31,7 +31,7 @@
 | Storage | StorageV2 / Standard_LRS, container `backups` | pg_dump + test object + SAS | Hot LRS $0.0184/GiB-month + operations |
 
 **Running cost** ≈ $0.054/hour (VM + public IP, disks are monthly).  
-**Idle cost after `az vm deallocate`** ≈ **$7.2/month** (OS disk 2.40 + data disk 0.30 + restored disk 0.30 + snapshot 0.58 + static IP 3.65 + a few cents of blob).
+**Idle cost after `az vm deallocate`** ≈ **$7.24/month** (OS disk 2.40 + data disk 0.30 + restored disk 0.30 + snapshot 0.58 + static IP 3.65 + a few cents of blob).
 
 ## Network
 
