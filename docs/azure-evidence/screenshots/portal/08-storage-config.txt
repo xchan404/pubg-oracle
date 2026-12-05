@@ -1,0 +1,176 @@
+Element matching one of ["Minimum TLS version","Allow Blob anonymous access"] found.
+## Latest page snapshot
+uid=9_0 RootWebArea "stpubgoraclebonus7c4e - Microsoft Azure" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/configuration"
+  uid=9_1 button "Skip to main content"
+  uid=9_2 banner "Microsoft Azure"
+    uid=9_3 button "Show Microsoft Cloud menu" description="Show Microsoft Cloud menu" expandable haspopup="dialog"
+    uid=9_4 button "Show portal menu" description="Show portal menu"
+    uid=9_5 link "Microsoft Azure" url="https://portal.azure.com/#home"
+    uid=9_7 search
+      uid=16_0 combobox "Search resources, services, and docs (G+/)" autocomplete="list" expandable haspopup="listbox"
+      uid=16_1 button "clear"
+    uid=9_9 button "Copilot"
+    uid=9_10 button "Cloud Shell" description="Cloud Shell" expandable
+    uid=9_11 button "Notifications" description="Notifications"
+    uid=9_12 button "Settings" description="Settings"
+    uid=9_13 button "Support + Troubleshooting" description="Support + Troubleshooting"
+    uid=9_14 button "Feedback" description="Feedback"
+    uid=9_15 button "Account menu Currently signed in as student@university, under Alamein International University (Aiu.edu.eg) tenant" description="Name: Mohamed Abdelhamid Email: student@university Directory: Alamein International University (********-****-****-****-********aaed) Domain: Aiu.edu.eg Your sign in used multifactor authentication." expandable haspopup="menu"
+  uid=9_16 main
+    uid=16_2 navigation "Navigation history"
+      uid=16_3 navigation "breadcrumb"
+        uid=16_4 link "Home" url="https://portal.azure.com/#home"
+        uid=16_6 link "Resource Manager | Resource groups" url="https://portal.azure.com/#servicemenu/Microsoft_Azure_Resources/ResourceManager/resourcegroups"
+        uid=106_0 link "rg-pubg-oracle-azure" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/overview"
+        uid=115_0 link "stpubgoraclebonus7c4e" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/overview"
+    uid=106_2 region "stpubgoraclebonus7c4e | Configuration Storage account"
+      uid=106_3 heading "stpubgoraclebonus7c4e | Configuration" description="Storage account" level="2"
+      uid=109_0 button "Pin content 'stpubgoraclebonus7c4e | Configuration' to dashboard" description="Pin blade to dashboard"
+      uid=115_2 button "Add resource to favorites" description="Add resource to favorites"
+      uid=106_4 button "More content actions" description="More content actions" haspopup="menu"
+      uid=106_5 button "Close content 'stpubgoraclebonus7c4e | Configuration'" description="Close"
+      uid=107_4 "Storage account"
+      uid=106_6 generic
+        uid=106_7 generic
+          uid=106_8 searchbox "Search box" autocomplete="list" haspopup="listbox"
+        uid=106_9 LabelText atomic live="polite" relevant="additions text"
+        uid=106_10 button "Expand all headers"
+        uid=107_6 link "Overview" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/overview"
+        uid=107_8 link "Activity log" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/eventlogs"
+        uid=107_10 link "Tags" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/tags"
+        uid=107_12 link "Diagnose and solve problems" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/troubleshoot"
+        uid=107_14 link "Access Control (IAM)" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/iamAccessControl"
+        uid=107_16 link "Data migration" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/datamigration"
+        uid=107_18 link "Events" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/eventgrid"
+        uid=107_20 link "Storage browser" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/storagebrowser"
+        uid=107_22 link "Storage Mover" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/storagemover"
+        uid=107_24 link "Partner solutions" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/partnersolution"
+        uid=107_26 link "Resource visualizer" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/resourcevisualizer"
+        uid=107_28 button "Toggle Data storage" expandable
+        uid=107_29 button "Toggle Security + networking" expandable
+        uid=107_30 button "Toggle Data management" expandable
+        uid=107_31 button "Toggle Settings" expandable expanded
+        uid=114_0 listitem description="Selected Toggle Settings" level="2"
+          uid=110_0 link "Configuration Add Configuration to Favorites" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/configuration"
+            uid=110_1 "Configuration"
+            uid=110_2 button "Add Configuration to Favorites"
+        uid=110_3 link "Data Lake Gen2 upgrade Add Data Lake Gen2 upgrade to Favorites" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/hnsmigration"
+          uid=110_4 "Data Lake Gen2 upgrade"
+          uid=110_5 button "Add Data Lake Gen2 upgrade to Favorites"
+        uid=110_6 link "Resource sharing (CORS) Add Resource sharing (CORS) to Favorites" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/corsblade"
+          uid=110_7 "Resource sharing (CORS)"
+          uid=110_8 button "Add Resource sharing (CORS) to Favorites"
+        uid=110_9 link "Advisor recommendations Add Advisor recommendations to Favorites" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/advisorrecommendations"
+          uid=110_10 "Advisor recommendations"
+          uid=110_11 button "Add Advisor recommendations to Favorites"
+        uid=110_12 link "Endpoints Add Endpoints to Favorites" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/properties"
+          uid=110_13 "Endpoints"
+          uid=110_14 button "Add Endpoints to Favorites"
+        uid=110_15 link "Locks Add Locks to Favorites" url="https://portal.azure.com/#@Aiu.edu.eg/resource/subscriptions/********-****-****-****-********818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/locks"
+          uid=110_16 "Locks"
+          uid=110_17 button "Add Locks to Favorites"
+        uid=107_32 button "Toggle Monitoring" expandable
+        uid=107_33 button "Toggle Automation" expandable
+        uid=107_34 button "Toggle Help" expandable
+        uid=106_11 "Add or remove favorites by pressing "
+        uid=106_12 "Ctrl"
+        uid=106_13 "+"
+        uid=106_14 "Shift"
+        uid=106_15 "+"
+        uid=106_16 "F"
+        uid=106_17 button "Hide the menu for stpubgoraclebonus7c4e" description="Hide the menu for stpubgoraclebonus7c4e" expandable expanded
+      uid=115_3 generic
+        uid=115_4 button "Save" disableable disabled
+        uid=115_5 button "Discard" disableable disabled
+        uid=115_6 button "Refresh"
+        uid=115_7 button "Give feedback"
+      uid=115_8 generic
+        uid=115_9 "The cost of your storage account depends on the usage and the options you choose below."
+        uid=115_10 link "Learn more about storage pricing" focusable focused url="https://go.microsoft.com/fwlink/?LinkId=331014"
+        uid=115_12 "Account kind"
+        uid=115_13 "StorageV2 (general purpose v2)"
+        uid=115_14 "Performance"
+        uid=115_15 button "Performance" description="Standard storage accounts are backed by magnetic drives and provide the lowest cost per GB. They're best for applications that require bulk storage or where data is accessed infrequently. Premium storage accounts are backed by solid state drives and offer consistent, low-latency performance. They can only be used with Azure virtual machine disks, and are best for I/O-intensive applications, like databases. Learn more about storage account performance." expandable
+        uid=115_16 radio "Standard" checked disableable disabled
+        uid=115_17 radio "Premium" disableable disabled
+        uid=115_18 "This setting cannot be changed after the storage account is created."
+        uid=115_19 LabelText atomic live="polite" relevant="additions text"
+        uid=115_20 "Secure transfer required"
+        uid=115_21 button "Secure transfer required" description="The secure transfer option enhances the security of your storage account by only allowing requests to the storage account by secure connection. For example, when calling REST APIs to access your storage accounts, you must connect using HTTPS. Any requests using HTTP will be rejected when 'secure transfer required' is enabled. When you are using the Azure files service, connection without encryption will fail, including scenarios using SMB 2.1, SMB 3.0 without encryption, and some flavors of the Linux SMB client. Because Azure storage doesn’t support HTTPS for custom domain names, this option is not applied when using a custom domain name. Learn more about secure transfer" expandable
+        uid=115_22 radio "Disabled"
+        uid=115_23 radio "Enabled" checked
+        uid=115_24 LabelText atomic live="polite" relevant="additions text"
+        uid=115_25 "Managed Identity for SMB"
+        uid=115_26 button "Managed Identity for SMB" description="Managed Identity enables secure, credential-free access to Azure SMB file shares by allowing authentication through Microsoft Entra ID instead of storage account keys. This approach strengthens security and eliminates the need for storage account key access for VM and application identities. Learn more" expandable
+        uid=115_27 radio "Disabled" checked
+        uid=115_28 radio "Enabled"
+        uid=115_29 LabelText atomic live="polite" relevant="additions text"
+        uid=115_30 "Allow Blob anonymous access"
+        uid=115_31 button "Allow Blob anonymous access" description="When allow blob anonymous access is enabled, one is permitted to configure container ACLs to allow anonymous access to blobs within the storage account. When disabled, no anonymous access to blobs within the storage account is permitted, regardless of underlying ACL configurations Learn more about allowing blob anonymous access" expandable
+        uid=115_32 radio "Disabled" checked
+        uid=115_33 radio "Enabled"
+        uid=115_34 LabelText atomic live="polite" relevant="additions text"
+        uid=115_35 "Allow storage account key access"
+        uid=115_36 button "Allow storage account key access" description="When Allow storage account key access is disabled, any requests to the account that are authorized with Shared Key, including shared access signatures (SAS), will be denied. Learn more about Allow storage account key access" expandable
+        uid=115_37 radio "Disabled"
+        uid=115_38 radio "Enabled" checked
+        uid=115_39 LabelText atomic live="polite" relevant="additions text"
+        uid=115_40 "Require user-bound user delegation SAS"
+        uid=115_41 button "Require user-bound user delegation SAS" description="When enabled, user delegation SAS tokens must be bound to a Microsoft Entra identity. The user must present a matching Microsoft Entra bearer token along with the SAS token to access data." expandable
+        uid=115_42 radio "Disabled" checked
+        uid=115_43 radio "Enabled"
+        uid=115_44 LabelText atomic live="polite" relevant="additions text"
+        uid=115_45 "Allow cross-tenant user-bound user delegation SAS"
+        uid=115_46 button "Allow cross-tenant user-bound user delegation SAS" description="When enabled, user-bound user delegation SAS tokens can be issued to users in a different Microsoft Entra tenant than the delegator." expandable
+        uid=115_47 radio "Disabled" checked
+        uid=115_48 radio "Enabled"
+        uid=115_49 LabelText atomic live="polite" relevant="additions text"
+        uid=115_50 "Allow upper limit for shared access signature (SAS) expiry interval"
+        uid=115_51 button "Allow upper limit for shared access signature (SAS) expiry interval" description="When a SAS token with an expiry interval that exceeds the upper limit is used, that usage is logged or blocked. Learn more." expandable
+        uid=115_52 radio "Disabled" checked
+        uid=115_53 radio "Enabled"
+        uid=115_54 LabelText atomic live="polite" relevant="additions text"
+        uid=115_55 "Default to Microsoft Entra authorization in the Azure portal"
+        uid=115_56 button "Default to Microsoft Entra authorization in the Azure portal" description="When this property is enabled, the Azure portal authorizes requests to blobs, files, queues, and tables with Microsoft Entra ID by default." expandable
+        uid=115_57 radio "Disabled" checked
+        uid=115_58 radio "Enabled"
+        uid=115_59 LabelText atomic live="polite" relevant="additions text"
+        uid=115_60 "Minimum TLS version"
+        uid=115_61 button "Minimum TLS version" description="Set the minimum TLS version needed by applications using your storage account's data. Learn more about TLS" expandable
+        uid=115_62 LabelText atomic busy live="assertive" relevant="additions text"
+        uid=115_63 combobox "Minimum TLS version" expandable haspopup="dialog" value="Version 1.2"
+        uid=115_64 button "Toggle"
+        uid=115_65 LabelText atomic live="polite" relevant="additions text"
+        uid=115_66 "Permitted scope for copy operations (Preview)"
+        uid=115_67 button "Permitted scope for copy operations (Preview)" description="Restrict copy operations from source storage accounts that are within the same Microsoft Entra tenant or that have a private link to the same virtual network as this storage account." expandable
+        uid=115_68 LabelText atomic busy live="assertive" relevant="additions text"
+        uid=115_69 combobox "Permitted scope for copy operations (Preview)" expandable haspopup="dialog" value="From any storage account"
+        uid=115_70 button "Toggle"
+        uid=115_71 LabelText atomic live="polite" relevant="additions text"
+        uid=115_72 "Blob access tier (default)"
+        uid=115_73 button "Blob access tier (default)" description="The account access tier is the default tier that is inferred by any blob without an explicitly set tier. The hot access tier is ideal for frequently accessed data, the cool access tier is ideal for infrequently accessed data, and the cold access tier is ideal for rarely accessed data . The archive access tier can only be set at the blob level and not on the account. Learn more about access tier" expandable
+        uid=115_74 radio "Hot" checked
+        uid=115_75 radio "Cool"
+        uid=115_76 radio "Cold"
+        uid=115_77 LabelText atomic live="polite" relevant="additions text"
+  uid=9_90 generic live="polite" relevant="additions text"
+    uid=9_91 generic live="polite" relevant="additions"
+    uid=9_92 generic live="polite" relevant="additions"
+    uid=9_93 generic live="polite" relevant="additions"
+    uid=9_94 generic live="polite" relevant="additions"
+    uid=9_95 generic live="polite" relevant="additions"
+    uid=16_48 generic live="polite" relevant="additions"
+    uid=16_49 generic live="polite" relevant="additions"
+    uid=16_50 generic live="polite" relevant="additions"
+    uid=21_20 generic live="polite" relevant="additions"
+    uid=21_21 generic live="polite" relevant="additions"
+    uid=22_175 generic live="polite" relevant="additions"
+    uid=96_18 generic live="polite" relevant="additions"
+    uid=96_19 generic live="polite" relevant="additions"
+    uid=97_124 generic live="polite" relevant="additions"
+    uid=106_18 generic live="polite" relevant="additions"
+    uid=106_19 generic live="polite" relevant="additions"
+    uid=107_177 generic live="polite" relevant="additions"
+    uid=115_78 generic live="polite" relevant="additions"
+      uid=115_79 "Content is loading."
+      uid=115_80 "Content is ready."
