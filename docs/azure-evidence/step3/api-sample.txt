@@ -1,0 +1,13 @@
+﻿# API samples 2026-12-05T16:05:24.1401671+02:00
+
+## /health
+
+{"status":"ok","model_loaded":true,"data":{"status":"empty","is_stale":true,"last_listing_at":null,"hours_since_last":null,"listings_total":0,"listings_24h":0,"listings_7d":0,"channels_24h":0,"stale_after_hours":24.0}}
+
+## /market/summary
+
+{"total_listings":56017,"priced_listings":33177,"price_detection_rate":59.2,"avg_price_egp":801170.0,"median_price_egp":4500.0,"min_price_egp":2.0,"max_price_egp":145000000.0,"channels_count":9,"channels":{"TA3MIASTOREMiNi1":29832,"sa3kgaming1":12335,"T3myaStorye_100":4597,"private_join_eYSCPNiM":3321,"COMMANDOSTORE1":2929,"BOLA_STORE_1":1733,"COMMANDOSTORE4":637,"TikTok_JOo":622,"web_evaluator":11}}
+
+## /mlops/status (first 400 chars)
+
+{"dataset_total_rows":56017,"last_training_rows":56006,"new_rows":11,"last_training_date":"2026-07-23T09:45:00.000000+00:00","last_mae_egp":1450.25,"psi_score":0.6514,"drift_status":"ACTION REQUIRED ≡ƒö┤","history_events_count":4,"recent_history":[{"timestamp":"2026-07-23T09:45:36.691305+00:00","trigger":"check","dataset_rows":56006,"new_rows_since_last":56006,"threshold":5000,"status":"checked","

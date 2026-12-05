@@ -1,0 +1,11 @@
+== UUIDs (a disk restored from a snapshot is a block copy) ==
+/dev/sdb: UUID="114cc87b-861f-45ff-8b10-450bf412c7bc" BLOCK_SIZE="4096" TYPE="ext4"
+/dev/sdc: UUID="114cc87b-861f-45ff-8b10-450bf412c7bc" BLOCK_SIZE="4096" TYPE="ext4"
+
+== mount /restore by stable Azure LUN path, not UUID ==
+TARGET   SOURCE   FSTYPE OPTIONS
+/restore /dev/sdc ext4   rw,relatime
+
+== marker still readable ==
+marker-note before-snapshot-20261205T135716Z
+/dev/disk/azure/scsi1/lun1 /restore ext4 defaults,nofail 0 2

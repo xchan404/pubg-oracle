@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CSE363 Bonus - PUBG Oracle on Azure</title>
+<style>
+  @page { size: A4; margin: 12mm 13mm 10mm 13mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Calibri", Arial, sans-serif;
+    font-size: 8.8pt; line-height: 1.26; color: #1b2430;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 17.5pt; margin: 0 0 1.6mm; color: #0b4f6c; letter-spacing: -.2pt; }
+  h2 { font-size: 11.3pt; margin: 3.4mm 0 1.4mm; color: #0b4f6c;
+       border-bottom: 1.2px solid #b9d3e0; padding-bottom: .8mm; }
+  h3 { font-size: 10pt; margin: 3mm 0 1.2mm; color: #123b52; }
+  p { margin: 0 0 2mm; }
+  ul { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin-bottom: .7mm; }
+  .meta { color: #5b6b78; font-size: 8.7pt; margin-bottom: 4mm; }
+  .meta b { color: #1b2430; }
+  .lead { background: #eef6fa; border-left: 3px solid #0b4f6c; padding: 2mm 2.6mm; margin: 0 0 2.4mm; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 2.4mm; font-size: 7.85pt; }
+  th { background: #0b4f6c; color: #fff; text-align: left; padding: 1.1mm 1.4mm; font-weight: 600; }
+  td { border-bottom: .5px solid #d7e2e8; padding: 1.0mm 1.4mm; vertical-align: top; }
+  tr:nth-child(even) td { background: #f6fafc; }
+  code, .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.1pt;
+                background: #f1f4f6; padding: 0 .8mm; border-radius: 1mm; }
+  .ok { color: #0a7a45; font-weight: 700; }
+  .no { color: #b3261e; font-weight: 700; }
+  .fig { text-align: center; margin-top: 2mm; }
+  .fig img { width: 100%; max-height: 244mm; object-fit: contain; border: .5px solid #cfdae1; }
+  .cap { font-size: 8.2pt; color: #5b6b78; margin-top: 1.6mm; text-align: left; }
+  .two { display: flex; gap: 5mm; }
+  .two > div { flex: 1; }
+  .note { background: #fff7e6; border-left: 3px solid #c98a00; padding: 2.2mm 3mm; font-size: 8.6pt; margin: 2mm 0 3mm; }
+  .small { font-size: 8.2pt; color: #5b6b78; }
+  .kpi { display: flex; gap: 3mm; margin: 0 0 3mm; }
+  .kpi div { flex: 1; background: #f2f8fb; border: .5px solid #cfe0e9; border-radius: 1.5mm; padding: 2mm; }
+  .kpi b { display: block; font-size: 11.5pt; color: #0b4f6c; }
+  .kpi span { font-size: 7.8pt; color: #5b6b78; }
+  .footer { position: fixed; bottom: 4mm; left: 15mm; right: 15mm; font-size: 7.5pt; color: #8494a1;
+            border-top: .5px solid #d7e2e8; padding-top: 1mm; }
+  h2, h3 { page-break-after: avoid; }
+  table, tr, td { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+<div class="footer">CSE363 Bonus - PUBG Oracle on Azure - Mohamed Habib (xchan404) - 5 December 2026</div>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <h1>Deploying PUBG Oracle on Microsoft Azure</h1>
+  <div class="meta">
+    <b>Course:</b> CSE363 &nbsp;|&nbsp; <b>Student:</b> Mohamed Habib (xchan404) &nbsp;|&nbsp;
+    <b>Date:</b> 5 December 2026 &nbsp;|&nbsp; <b>Branch:</b> <span class="mono">azure-bonus</span><br>
+    <b>Live application:</b> <span class="mono">https://pubg-oracle-az.spaincentral.cloudapp.azure.com</span><br>
+    <b>Subscription:</b> Azure for Students, <span class="mono">****818e</span> (tenant <span class="mono">****aaed</span>)
+    &nbsp;|&nbsp; <b>Resource group:</b> <span class="mono">rg-pubg-oracle-azure</span> (Spain Central)
+  </div>
+
+  <div class="lead">
+    The same four-service application that runs on AWS (PostgreSQL, FastAPI, MCP server, Caddy) was deployed
+    on Azure in one resource group. It serves HTTPS with a Let&rsquo;s Encrypt certificate, keeps the database
+    private, stores data on a managed disk, recovers it from a snapshot, backs up to Blob Storage, and uses a
+    managed identity with a single data role at storage-account scope. Every claim below has a command transcript in
+    <span class="mono">docs/azure-evidence/</span>; the diagram is on page 2.
+  </div>
+
+  <div class="kpi">
+    <div><b>200</b><span>HTTPS on / and /health</span></div>
+    <div><b>3</b><span>public ports (22 admin, 80, 443)</span></div>
+    <div><b>4 GiB</b><span>managed data disk, snapshot-restored</span></div>
+    <div><b>36 KB</b><span>pg_dump written to private Blob</span></div>
+  </div>
+
+  <h2>1. What was deployed</h2>
+  <p>
+    Eleven resources in <span class="mono">rg-pubg-oracle-azure</span>, all tagged
+    <span class="mono">project=cse363-bonus</span> and <span class="mono">owner=student</span>:
+    one VNet with a public and a private subnet, two NSGs, one Standard static public IP with a DNS label,
+    one Ubuntu 24.04 VM, one OS disk, one 4 GiB data disk, one snapshot, one restored 4 GiB disk, and one
+    StorageV2 account with a private container.
+    The stack on the VM is <span class="mono">db + api + mcp + caddy</span> started with
+    <span class="mono">docker compose -f docker-compose.yml -f compose.azure.yaml</span>.
+    The <span class="mono">bot</span> and <span class="mono">scheduler</span> profiles stay disabled because no
+    Telegram or LLM credentials were placed on the VM &mdash; they are not needed for the bonus and are not
+    claimed as running.
+  </p>
+  <p>
+    Application data (56,017 parsed listings, the trained models) lives on the managed disk at
+    <span class="mono">/data</span> (179 MB used of 3.9 GiB), not in the container image. PostgreSQL data is at
+    <span class="mono">/data/postgres</span>; uploaded CSVs at <span class="mono">/data/data</span>; model files at
+    <span class="mono">/data/models</span>.
+  </p>
+
+  <h2>2. Subscription constraints found before deploying</h2>
+  <table>
+    <tr><th style="width:26%">Check</th><th>Real result (not assumed)</th></tr>
+    <tr><td>Subscription</td><td>One only: <b>Azure for Students</b>, <span class="mono">****818e</span>, state Enabled, default</td></tr>
+    <tr><td>Region policy</td><td><span class="mono">sys.regionrestriction</span> allows only <span class="mono">denmarkeast</span>, <span class="mono">italynorth</span>, <span class="mono">polandcentral</span>, <span class="mono">switzerlandnorth</span>, <span class="mono">spaincentral</span></td></tr>
+    <tr><td>B-series availability</td><td><span class="mono">az vm list-skus</span> returned <b>no Standard_B SKUs</b> in italynorth, switzerlandnorth or polandcentral under this subscription; they exist in spaincentral and denmarkeast</td></tr>
+    <tr><td>Quota, Spain Central</td><td>Basv2 10 vCPU, Bsv2 10, Bpsv2 10, BS 4, 6 regional vCPU, 50,000 managed disks</td></tr>
+    <tr><td>Providers</td><td>Microsoft.Compute, Microsoft.Network, Microsoft.Storage were NotRegistered; registered successfully</td></tr>
+  </table>
+  <p>
+    <b>Region decision: Spain Central.</b> Milan is closer to Egypt but cannot run a B-series VM here, so the
+    choice was the closest allowed region that can run the cheapest family. This is documented as a real
+    constraint, not presented as a free choice.
+  </p>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <h2>3. Size and cost choices</h2>
+  <table>
+    <tr><th>Resource</th><th>Choice</th><th>Why</th><th>Retail (5 Dec 2026)</th></tr>
+    <tr><td>VM</td><td><span class="mono">Standard_B2als_v2</span>, 2 vCPU / 4 GiB, Ubuntu 24.04 LTS</td><td>Smallest B size with 4 GiB: enough for the 2 GB swap and the Python/ML image build</td><td>$0.0489/h</td></tr>
+    <tr><td>OS disk</td><td>30 GiB StandardSSD_LRS (E4)</td><td>Image, Docker engine and layers</td><td>$2.40/mo</td></tr>
+    <tr><td>Data disk</td><td>4 GiB StandardSSD_LRS (E1)</td><td>PostgreSQL, data, models; LUN 0, mounted by UUID at <span class="mono">/data</span></td><td>$0.30/mo</td></tr>
+    <tr><td>Snapshot</td><td>Standard_LRS, 4 GiB</td><td>Recovery demonstration</td><td>$0.145/GiB-mo = $0.58/mo</td></tr>
+    <tr><td>Restore disk</td><td>4 GiB StandardSSD_LRS (E1)</td><td>Independent copy mounted at <span class="mono">/restore</span></td><td>$0.30/mo</td></tr>
+    <tr><td>Public IP</td><td>Standard, static, DNS label <span class="mono">pubg-oracle-az</span></td><td>Name and certificate survive <span class="mono">deallocate</span></td><td>$0.005/h = $3.65/mo</td></tr>
+    <tr><td>Storage</td><td>StorageV2, Standard_LRS, Hot, private container <span class="mono">backups</span></td><td>pg_dump and test objects</td><td>$0.0184/GiB-mo + ops</td></tr>
+  </table>
+  <p class="small">
+    Prices are the pay-as-you-go retail prices returned by the Azure Retail Prices API on 5 Dec 2026 for
+    <span class="mono">spaincentral</span> (saved in <span class="mono">step1/retail-prices-2026-12-05.json</span>).
+    Running cost is about <b>$0.054/hour</b>; the full monthly picture is on page 6.
+  </p>
+
+  <h2>4. Architecture</h2>
+  <div class="fig">
+    <img src="architecture-azure.png" alt="Azure architecture">
+  </div>
+  <div class="cap">
+    <b>Figure 1.</b> Resources actually created in <span class="mono">rg-pubg-oracle-azure</span>. Blue: network;
+    green: storage and SAS; purple: managed disk and recovery; orange: identity. The VM&rsquo;s NIC is in
+    <span class="mono">snet-public</span>; only Caddy publishes ports. The private subnet is defined and
+    firewalled but intentionally empty (no second VM, to keep the cost down).
+  </div>
+  <p style="margin-top:3mm">
+    The request path is: browser &rarr; 443 &rarr; Caddy (TLS) &rarr; <span class="mono">api:8000</span> on the
+    Compose network &rarr; <span class="mono">db:5432</span>, also on the Compose network only. The MCP server
+    talks to the API, never to the database. Caddy obtains and renews the certificate for the
+    <span class="mono">*.spaincentral.cloudapp.azure.com</span> name; <span class="mono">cloudapp.azure.com</span>
+    is on the Public Suffix List, so this is a normal certificate, not a self-signed one.
+  </p>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+  <h2>5. Network and security</h2>
+  <table>
+    <tr><th style="width:22%">Object</th><th>Value / rule</th></tr>
+    <tr><td>VNet</td><td><span class="mono">vnet-pubg</span> 10.20.0.0/16</td></tr>
+    <tr><td>Public subnet</td><td><span class="mono">snet-public</span> 10.20.1.0/24 &mdash; VM NIC at 10.20.1.4, public IP attached</td></tr>
+    <tr><td>Private subnet</td><td><span class="mono">snet-private</span> 10.20.2.0/24 &mdash; no public IP, no NAT, reserved</td></tr>
+    <tr><td><span class="mono">nsg-public</span></td><td>100 allow TCP 80 from Internet; 110 allow TCP 443 from Internet; 120 allow TCP 22 from <span class="mono">196.155.70.181/32</span>; 4000 deny all inbound (explicit)</td></tr>
+    <tr><td><span class="mono">nsg-private</span></td><td>100 allow TCP 5432 from 10.20.1.0/24; 200 deny all from Internet; default deny</td></tr>
+    <tr><td>Database</td><td>No <span class="mono">ports:</span> in Compose, no NSG rule from Internet; 5432 is reachable only inside the Compose network</td></tr>
+    <tr><td>SSH</td><td>Key-only (<span class="mono">ed25519</span>), no password, source restricted to the administrator&rsquo;s current public IP /32</td></tr>
+    <tr><td>Tags</td><td>RG, VNet, both NSGs, VM, disks, snapshot, IP and storage account tagged. Azure subnets are child resources and reject tags at the API level; this was attempted and recorded, not hidden.</td></tr>
+  </table>
+
+  <h2>6. External verification (from the public internet)</h2>
+  <table>
+    <tr><th style="width:34%">Check</th><th style="width:26%">Command</th><th>Result</th></tr>
+    <tr><td>Landing page</td><td><span class="mono">curl -o /dev/null -w %{http_code}</span></td><td><span class="ok">200</span></td></tr>
+    <tr><td>Health endpoint</td><td><span class="mono">/health</span></td><td><span class="ok">200</span> <span class="mono">{"status":"ok","model_loaded":true}</span></td></tr>
+    <tr><td>Dashboard / admin / market / MLOps</td><td><span class="mono">/dashboard</span>, <span class="mono">/admin</span>, <span class="mono">/market/summary</span>, <span class="mono">/mlops/status</span></td><td><span class="ok">200</span> each</td></tr>
+    <tr><td>HTTP to HTTPS</td><td><span class="mono">http://&lt;host&gt;/</span></td><td><span class="ok">308</span> to <span class="mono">https://&lt;host&gt;/</span></td></tr>
+    <tr><td>TLS certificate</td><td><span class="mono">openssl s_client | x509</span></td><td>Issuer Let&rsquo;s Encrypt (CN=YE1), subject CN = the VM FQDN, valid 5 Dec 2026 &ndash; 5 Mar 2027</td></tr>
+    <tr><td>Port 22</td><td><span class="mono">Test-NetConnection</span></td><td><span class="ok">open</span> from the admin IP only (NSG /32)</td></tr>
+    <tr><td>Ports 80 and 443</td><td><span class="mono">Test-NetConnection</span></td><td><span class="ok">open</span></td></tr>
+    <tr><td>Port 5432</td><td><span class="mono">Test-NetConnection</span></td><td><span class="no">closed</span></td></tr>
+    <tr><td>Ports 8000 and 8001</td><td><span class="mono">Test-NetConnection</span></td><td><span class="no">closed</span></td></tr>
+  </table>
+  <p class="small">
+    Transcript: <span class="mono">step3/https-checks.txt</span>. The application returns real market data:
+    <span class="mono">/market/summary</span> reports 56,017 listings, 33,177 priced (59.2%), 9 channels
+    (<span class="mono">step3/api-sample.txt</span>).
+  </p>
+
+  <h2>7. Application screenshot</h2>
+  <div class="fig">
+    <img src="screenshots/landing.png" alt="Live landing page" style="height:76mm;width:auto">
+  </div>
+  <div class="cap"><b>Figure 2.</b> The live site over HTTPS on 5 Dec 2026. The page states the data is stale:
+    no scraper runs on Azure, so this is the honest state, not a demo dataset presented as live.</div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page">
+  <h2>8. Managed disk, snapshot and recovery</h2>
+  <p>
+    The data disk is a separate Azure managed disk, not a folder on the OS disk:
+    <span class="mono">disk-pubg-data</span>, 4 GiB StandardSSD_LRS, LUN 0, ext4, mounted by UUID with
+    <span class="mono">nofail</span> at <span class="mono">/data</span>. PostgreSQL, the CSVs and the models
+    were written there (179 MB). The test deliberately wrote one marker row and one marker file, took a
+    snapshot, destroyed both on the live disk, created a new disk from the snapshot, attached it as LUN 1,
+    mounted it at <span class="mono">/restore</span>, and read both markers back.
+  </p>
+  <table>
+    <tr><th style="width:24%">Step</th><th>What happened (transcript)</th><th style="width:22%">Result</th></tr>
+    <tr><td>Marker before snapshot</td><td>Table <span class="mono">azure_disk_marker</span> row 1, note <span class="mono">before snapshot 20261205T135716Z</span>; file <span class="mono">/data/backups/marker.txt</span></td><td>sha256 <span class="mono">bdb19517&hellip;e9fb6</span></td></tr>
+    <tr><td>Consistent snapshot</td><td>DB container stopped (clean shutdown in its log), then <span class="mono">az snapshot create</span> on the disk</td><td><span class="mono">snap-pubg-data-20261205T135716Z</span>, 4 GiB, Succeeded</td></tr>
+    <tr><td>Simulated loss</td><td><span class="mono">DROP TABLE azure_disk_marker</span>; <span class="mono">rm /data/backups/marker.txt</span></td><td>table absent, file missing</td></tr>
+    <tr><td>Restore</td><td><span class="mono">az disk create --source &lt;snapshot&gt;</span>, attach LUN 1, mount <span class="mono">/restore</span></td><td><span class="mono">disk-pubg-restore</span>, Succeeded</td></tr>
+    <tr><td>Verify file</td><td><span class="mono">sha256sum /restore/backups/marker.txt</span></td><td><span class="ok">matches bdb19517&hellip;e9fb6</span></td></tr>
+    <tr><td>Verify database</td><td>Temporary PostgreSQL container on <span class="mono">/restore/postgres</span>, no network, then <span class="mono">SELECT * FROM azure_disk_marker</span></td><td><span class="ok">row 1 with the pre-snapshot note</span></td></tr>
+  </table>
+  <div class="note">
+    <b>Honest detail:</b> the restored database was opened by a second, network-less PostgreSQL container
+    (<span class="mono">--network none</span>) so the live database was never touched by the check. The
+    restored disk stays attached as evidence; it costs $0.30/month. The snapshot is a full snapshot, not an
+    incremental one, because the 4 GiB disk is small and the demo is clearer that way. Because the restored
+    disk is a block copy it carries the <b>same ext4 UUID</b> as the source, so it is mounted by its stable
+    Azure LUN path (<span class="mono">/dev/disk/azure/scsi1/lun1</span>), not by UUID; the fstab entry uses
+    <span class="mono">nofail</span>.
+  </div>
+  <p class="small">Transcripts: <span class="mono">step4/snapshot-restore.txt</span>,
+    <span class="mono">step4/post-loss-state.txt</span>.</p>
+
+  <h2>9. Blob Storage and SAS</h2>
+  <p>
+    The storage account is StorageV2, Standard_LRS, Hot, HTTPS-only, minimum TLS 1.2, with public blob access
+    <b>disabled</b>. The container <span class="mono">backups</span> is private. A test object was uploaded,
+    downloaded and compared byte for byte; a read-only SAS was then tested for scope and expiry.
+  </p>
+  <table>
+    <tr><th style="width:42%">Test</th><th>Result</th></tr>
+    <tr><td>Upload then download <span class="mono">test-object.txt</span></td><td><span class="ok">identical</span>, SHA-256 <span class="mono">d8b581d1&hellip;1265</span> on both sides</td></tr>
+    <tr><td>GET with read-only SAS (1 h)</td><td><span class="ok">200</span></td></tr>
+    <tr><td>GET without SAS (private container)</td><td><span class="no">409</span> &mdash; public access is disabled on the account</td></tr>
+    <tr><td>PUT with a read-only SAS</td><td><span class="no">403</span> &mdash; write is not in the SAS permissions</td></tr>
+    <tr><td>GET before a 2-minute SAS expires</td><td><span class="ok">200</span></td></tr>
+    <tr><td>GET after it expires (waited 130 s)</td><td><span class="no">403</span></td></tr>
+  </table>
+  <p class="small">
+    The SAS token is never printed: only its first four characters and <span class="mono">****</span>.
+    Transcript: <span class="mono">step5/sas.txt</span>; upload log: <span class="mono">step5/blob-upload.txt</span>.
+  </p>
+</div>
+
+<!-- PAGE 5 -->
+<div class="page">
+  <h2>10. RBAC and the managed identity</h2>
+  <p>
+    The VM has a system-assigned managed identity (principal <span class="mono">8532749d&hellip;d7bc</span>).
+    It is granted exactly one role, <b>Storage Blob Data Contributor</b>, at the storage-account scope.
+    Container-level scope returned <span class="mono">MissingSubscription</span> from the ARM API, so the
+    account scope was used and this is recorded rather than hidden. No storage key and no connection string
+    is stored on the VM; the backup script logs in with <span class="mono">az login --identity</span>.
+  </p>
+  <table>
+    <tr><th style="width:34%">Action as the VM identity</th><th>Result</th><th style="width:26%">Why</th></tr>
+    <tr><td>Upload <span class="mono">rbac-proof.txt</span> with <span class="mono">--auth-mode login</span></td><td><span class="ok">allowed</span>, 36 bytes, blob visible</td><td>Storage Blob Data Contributor</td></tr>
+    <tr><td><span class="mono">az storage account keys list</span></td><td><span class="no">AuthorizationFailed</span> (listKeys)</td><td>Role has no key permission</td></tr>
+    <tr><td><span class="mono">az group show</span></td><td><span class="no">AuthorizationFailed</span> (resourceGroups/read)</td><td>No Reader on the resource group</td></tr>
+    <tr><td><span class="mono">pg_dump</span> and upload</td><td><span class="ok">36 KB custom-format dump</span> at <span class="mono">backups/postgres/pubg_oracle_20261205T140151Z.dump</span></td><td>Real backup through the identity</td></tr>
+  </table>
+  <p class="small">
+    Transcripts: <span class="mono">step6/rbac-proof.txt</span>, <span class="mono">step6/pg-backup.txt</span>,
+    <span class="mono">step6/install-az.txt</span>.
+  </p>
+
+  <h2>11. AWS vs Azure: what actually differs</h2>
+  <table>
+    <tr><th style="width:20%">Concern</th><th>AWS (current)</th><th>Azure (this bonus)</th></tr>
+    <tr><td>Compute</td><td>EC2 <span class="mono">t3.micro</span>, 1 GiB, us-east-1</td><td>VM <span class="mono">B2als_v2</span>, 4 GiB, Spain Central</td></tr>
+    <tr><td>Public address</td><td>Auto IP, changes on stop/start; DuckDNS used</td><td>Standard static IP + DNS label, stable across deallocate</td></tr>
+    <tr><td>Firewall</td><td>Security group, one /32 for 22</td><td>NSG on each subnet, one /32 for 22, explicit deny 4000</td></tr>
+    <tr><td>Data volume</td><td>EBS gp3 10 GiB at <span class="mono">/mnt/pubg-data</span></td><td>Managed disk 4 GiB at <span class="mono">/data</span></td></tr>
+    <tr><td>Snapshot / restore</td><td>EBS snapshot &rarr; new volume</td><td>Disk snapshot &rarr; new managed disk, LUN 1, <span class="mono">/restore</span></td></tr>
+    <tr><td>Object storage</td><td>S3, versioning, Block Public Access, presigned URL</td><td>Blob StorageV2, private container, SAS</td></tr>
+    <tr><td>Identity</td><td>IAM credentials on the instance</td><td>Managed identity + one data role, no keys on disk</td></tr>
+    <tr><td>TLS name</td><td>Caddy + DuckDNS</td><td>Caddy + <span class="mono">cloudapp.azure.com</span> label</td></tr>
+  </table>
+  <p>
+    Two differences are worth a sentence. First, <b>region availability</b>: the student policy allowed five
+    regions but only Spain Central and Denmark East offered B-series, which forced the region. Second,
+    <b>data-plane RBAC is separate</b>: subscription Owner could not upload a blob; the managed identity with
+    one explicit role could. That is a stricter and more realistic model than reusing account credentials, and
+    the deny tests above show it is genuinely scoped. The full table, including the shared behaviour, is in
+    <span class="mono">COMPARISON.md</span>.
+  </p>
+</div>
+
+<!-- PAGE 6 -->
+<div class="page">
+  <h2>12. Cost</h2>
+  <table>
+    <tr><th>Meter</th><th>Calculation</th><th>Running (730 h)</th><th>Deallocated</th></tr>
+    <tr><td>VM B2als_v2</td><td>730 h &times; $0.0489</td><td>$35.70</td><td>$0.00</td></tr>
+    <tr><td>OS disk E4 (30 GiB)</td><td>monthly</td><td>$2.40</td><td>$2.40</td></tr>
+    <tr><td>Data disk E1 (4 GiB)</td><td>monthly</td><td>$0.30</td><td>$0.30</td></tr>
+    <tr><td>Restore disk E1 (4 GiB)</td><td>monthly</td><td>$0.30</td><td>$0.30</td></tr>
+    <tr><td>Snapshot (4 GiB)</td><td>4 &times; $0.145</td><td>$0.58</td><td>$0.58</td></tr>
+    <tr><td>Static public IP</td><td>730 h &times; $0.005</td><td>$3.65</td><td>$3.65</td></tr>
+    <tr><td>Blob storage + operations</td><td>~0.2 GB + a few ops</td><td>~$0.01</td><td>~$0.01</td></tr>
+    <tr><td><b>Total</b></td><td></td><td><b>~$42.94</b></td><td><b>~$7.24</b></td></tr>
+  </table>
+  <p>
+    The $100 student credit therefore covers about 2.3 months if the VM runs continuously, or about 13.7 months
+    with the VM deallocated between sessions. The VM is deallocated when not in use, which is why the static IP
+    and the three disks are the only fixed cost. No Bastion, NAT Gateway, load balancer or second VM was created.
+    Details and the exact start/stop commands: <span class="mono">COST.md</span>.
+  </p>
+
+  <h2>13. Evidence index</h2>
+  <table>
+    <tr><th style="width:38%">File</th><th>Content</th></tr>
+    <tr><td><span class="mono">PLAN.md</span></td><td>Constraints, region and size decisions, order of work</td></tr>
+    <tr><td><span class="mono">step1/retail-prices-2026-12-05.json</span></td><td>Raw retail prices used in section 3</td></tr>
+    <tr><td><span class="mono">step2/network.txt</span></td><td>RG, VNet, subnets, NSG creation</td></tr>
+    <tr><td><span class="mono">step3/vm-create.txt</span>, <span class="mono">deploy.txt</span>, <span class="mono">https-checks.txt</span>, <span class="mono">api-sample.txt</span></td><td>VM, Docker build, live HTTPS, ports, API responses</td></tr>
+    <tr><td><span class="mono">step4/disk-create.txt</span>, <span class="mono">snapshot-restore.txt</span>, <span class="mono">post-loss-state.txt</span></td><td>Disk, snapshot, restore, marker comparison</td></tr>
+    <tr><td><span class="mono">step5/storage-create.txt</span>, <span class="mono">blob-upload.txt</span>, <span class="mono">sas.txt</span></td><td>Storage account, byte-identical object, SAS tests</td></tr>
+    <tr><td><span class="mono">step6/rbac.txt</span>, <span class="mono">rbac-proof.txt</span>, <span class="mono">pg-backup.txt</span></td><td>Identity, allowed and denied actions, real pg_dump</td></tr>
+    <tr><td><span class="mono">inventory.txt</span></td><td>All resources, sizes, rules, role assignment</td></tr>
+    <tr><td><span class="mono">architecture-azure.png</span></td><td>Figure 1</td></tr>
+    <tr><td><span class="mono">screenshots/landing.png</span></td><td>Figure 2, live HTTPS page</td></tr>
+  </table>
+
+  <h2>14. What is finished and what is not</h2>
+  <table>
+    <tr><th style="width:52%">Item</th><th>State</th></tr>
+    <tr><td>Azure resources, network, VM, disks, snapshot, restore</td><td><span class="ok">Done and verified</span></td></tr>
+    <tr><td>Live HTTPS, private database, closed ports</td><td><span class="ok">Done and verified</span></td></tr>
+    <tr><td>Blob, SAS, managed identity, least privilege, pg_dump</td><td><span class="ok">Done and verified</span></td></tr>
+    <tr><td>Report, diagram, comparison, cost, video script</td><td><span class="ok">Done</span></td></tr>
+    <tr><td>5&ndash;8 minute video and Azure Portal screenshots</td><td><span class="no">Manual, by the student</span></td></tr>
+    <tr><td>Resource group deletion</td><td>Script prepared; <b>not run</b> before marking</td></tr>
+  </table>
+  <p class="small">
+    The portal screenshots to capture are listed in <span class="mono">SCREENSHOTS.md</span>; the video plan is
+    in <span class="mono">VIDEO-SCRIPT.md</span>. Nothing in this report is claimed from a screenshot that has
+    not been taken: the command transcripts and the two figures above are the evidence supplied here.
+  </p>
+</div>
+</body>
+</html>

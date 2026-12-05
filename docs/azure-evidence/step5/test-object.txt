@@ -1,0 +1,3 @@
+azure-bonus blob test
+created-utc: 2026-12-05T13:50:00Z
+marker: azure-bonus-marker-storage-20261205

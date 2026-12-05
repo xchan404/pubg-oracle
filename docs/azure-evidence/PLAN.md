@@ -3,14 +3,14 @@
 **Project:** pubg-oracle (CSE363)  
 **Branch:** azure-bonus  
 **Date:** 2026-12-05  
-**Subscription:** Azure for Students, `a64c5b16-…-818e` (tenant `…aaed`), state Enabled  
+**Subscription:** Azure for Students, `****818e` (tenant `****aaed`), state Enabled  
 **Resource group:** `rg-pubg-oracle-azure` (Spain Central) — everything in this group
 
 ## Constraints found (not assumed)
 
 | Check | Real result |
 |---|---|
-| Subscription | Only one: **Azure for Students**, `a64c5b16-…-818e`, Enabled |
+| Subscription | Only one: **Azure for Students**, `****818e`, Enabled |
 | Region policy | `sys.regionrestriction` (Allowed resource deployment regions) allows only `denmarkeast`, `italynorth`, `polandcentral`, `switzerlandnorth`, `spaincentral` |
 | B-series availability | `az vm list-skus` has **no Standard_B SKUs** in `italynorth`, `switzerlandnorth`, `polandcentral`; it has them in `spaincentral` and `denmarkeast` |
 | Quota (Spain Central) | Standard BS 4 vCPU, Basv2 10, Bsv2 10, Bpsv2 10, 6 regional vCPU |

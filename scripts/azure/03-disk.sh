@@ -8,6 +8,9 @@
 #   LOC=... bash scripts/azure/03-disk.sh restore <snap>  # new disk from snapshot, mount /restore
 set -euo pipefail
 
+# Git Bash on Windows rewrites /subscriptions/... arguments into C:/... paths.
+export MSYS_NO_PATHCONV=1
+
 RG="${RG:-rg-pubg-oracle-azure}"
 LOC="${LOC:?set LOC}"
 VM="${VM:-vm-pubg-oracle}"
@@ -81,7 +84,19 @@ REMOTE
     ssh_run "lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT"
     REST_DEV=$(ssh_run "lsblk -dpno NAME,SIZE,MOUNTPOINT | awk '\$2 == \"4G\" && \$3 == \"\" {print \$1; exit}'")
     echo "restored device: $REST_DEV"
-    ssh_run "sudo mkdir -p /restore && sudo mount '$REST_DEV' /restore && ls -la /restore && sudo ls -la /restore/postgres | head -20"
+    # A disk restored from a snapshot is a block copy and keeps the source ext4
+    # UUID, so mount it by the stable Azure LUN path instead of by UUID.
+    ssh_run "sudo bash -s" <<'REMOTE'
+set -euo pipefail
+sudo mkdir -p /restore
+if ! grep -q 'scsi1/lun1' /etc/fstab; then
+  echo '/dev/disk/azure/scsi1/lun1 /restore ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab
+fi
+sudo mount -a
+findmnt /restore
+ls -la /restore
+sudo ls -la /restore/postgres | head -20
+REMOTE
     ;;
 
   *)

@@ -1,0 +1,108 @@
+# resource inventory 2026-12-05T14:02:16Z
+
+== resource group ==
+{
+  "location": "spaincentral",
+  "name": "rg-pubg-oracle-azure",
+  "state": "Succeeded",
+  "tags": {
+    "owner": "student",
+    "project": "cse363-bonus"
+  }
+}
+
+== all resources in the group ==
+Name                             Location      Sku
+-------------------------------  ------------  ---------------
+osdisk-vm-pubg-oracle            spaincentral  StandardSSD_LRS
+disk-pubg-data                   spaincentral  StandardSSD_LRS
+disk-pubg-restore                spaincentral  StandardSSD_LRS
+snap-pubg-data-20261205T135716Z  spaincentral  Standard_LRS
+vm-pubg-oracle                   spaincentral
+vm-pubg-oracleVMNic              spaincentral
+nsg-public                       spaincentral
+nsg-private                      spaincentral
+pip-pubg-oracle                  spaincentral  Standard
+vnet-pubg                        spaincentral
+stpubgoraclebonus7c4e            spaincentral  Standard_LRS
+
+== VM ==
+{
+  "identity": "SystemAssigned",
+  "image": "ubuntu-24_04-lts",
+  "location": "spaincentral",
+  "name": "vm-pubg-oracle",
+  "os": "Linux",
+  "principalId": "8532749d-be68-4086-8a6f-7833ef59d7bc",
+  "size": "Standard_B2als_v2"
+}
+
+== data disks and snapshot ==
+Name                   Sku              State     ManagedBy
+---------------------  ---------------  --------  --------------------------------------------------------------------------------------------------------------------------------------------------
+disk-pubg-data         StandardSSD_LRS  Attached  /subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Compute/virtualMachines/vm-pubg-oracle
+disk-pubg-restore      StandardSSD_LRS  Attached  /subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Compute/virtualMachines/vm-pubg-oracle
+osdisk-vm-pubg-oracle  StandardSSD_LRS  Attached  /subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Compute/virtualMachines/vm-pubg-oracle
+Name                             Sku           Source                                                                                                                                    State      Time
+-------------------------------  ------------  ----------------------------------------------------------------------------------------------------------------------------------------  ---------  ---------------------------------
+snap-pubg-data-20261205T135716Z  Standard_LRS  /subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Compute/disks/disk-pubg-data  Succeeded  2026-12-05T13:57:34.8799105+00:00
+
+== VNet and subnets ==
+{
+  "name": "vnet-pubg",
+  "space": [
+    "10.20.0.0/16"
+  ],
+  "subnets": [
+    {
+      "name": "snet-public",
+      "nsg": "/subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Network/networkSecurityGroups/nsg-public",
+      "prefix": "10.20.1.0/24"
+    },
+    {
+      "name": "snet-private",
+      "nsg": "/subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Network/networkSecurityGroups/nsg-private",
+      "prefix": "10.20.2.0/24"
+    }
+  ]
+}
+
+== NSG rules (public) ==
+Priority    Name                Direction    Access    Protocol    Src                DstPort
+----------  ------------------  -----------  --------  ----------  -----------------  ---------
+100         allow-http          Inbound      Allow     Tcp         Internet           80
+110         allow-https         Inbound      Allow     Tcp         Internet           443
+120         allow-ssh-admin-ip  Inbound      Allow     Tcp         196.155.70.181/32  22
+4000        deny-all-inbound    Inbound      Deny      *           *                  *
+
+== NSG rules (private) ==
+Priority    Name                               Direction    Access    Protocol    Src           DstPort
+----------  ---------------------------------  -----------  --------  ----------  ------------  ---------
+100         allow-postgres-from-public-subnet  Inbound      Allow     Tcp         10.20.1.0/24  5432
+200         deny-internet-inbound              Inbound      Deny      *           Internet      *
+
+== public IP ==
+{
+  "address": "158.158.53.29",
+  "allocation": "Static",
+  "fqdn": "pubg-oracle-az.spaincentral.cloudapp.azure.com",
+  "name": "pip-pubg-oracle",
+  "sku": "Standard"
+}
+
+== storage account ==
+{
+  "https": true,
+  "kind": "StorageV2",
+  "location": "spaincentral",
+  "minTls": "TLS1_2",
+  "name": "stpubgoraclebonus7c4e",
+  "publicBlob": false,
+  "sku": "Standard_LRS",
+  "tier": "Hot"
+}
+
+== role assignment on the storage account ==
+Principal                             Role                           Scope
+------------------------------------  -----------------------------  ---------------------------------------------------------------------------------------------------------------------------------------------------------
+8532749d-be68-4086-8a6f-7833ef59d7bc  Storage Blob Data Contributor  /subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e

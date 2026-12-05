@@ -1,0 +1,11 @@
+== identities / roles before ==
+Role    Scope
+------  ---------------------------------------------------
+Owner   /subscriptions/****818e
+== assign system-assigned identity to vm-pubg-oracle ==
+principalId: 8532749d-be68-4086-8a6f-7833ef59d7bc
+scope: /subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e/blobServices/default/containers/backups
+== assign Storage Blob Data Contributor at container scope ==
+ERROR: (MissingSubscription) The request did not have a subscription or a valid tenant level resource provider.
+Code: MissingSubscription
+Message: The request did not have a subscription or a valid tenant level resource provider.

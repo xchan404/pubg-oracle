@@ -1,0 +1,30 @@
+﻿# External checks 2026-12-05T15:53:54.0833563+02:00
+host: pubg-oracle-az.spaincentral.cloudapp.azure.com
+
+## HTTP status codes
+/ -> 200
+/health -> 200
+/dashboard -> 200
+/admin -> 200
+/market/summary -> 200
+/mlops/status -> 200
+
+## redirect http->https
+http root -> 308 location=https://pubg-oracle-az.spaincentral.cloudapp.azure.com/
+
+
+## TLS certificate (openssl)
+issuer=C=US, O=Let's Encrypt, CN=YE1
+subject=CN=pubg-oracle-az.spaincentral.cloudapp.azure.com
+notBefore=Dec  5 12:51:16 2026 GMT
+notAfter=Mar  5 12:51:15 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:pubg-oracle-az.spaincentral.cloudapp.azure.com
+
+## Port exposure from the public internet (local machine)
+port 22 -> TcpTestSucceeded=True
+port 80 -> TcpTestSucceeded=True
+port 443 -> TcpTestSucceeded=True
+port 5432 -> TcpTestSucceeded=False
+port 8000 -> TcpTestSucceeded=False
+port 8001 -> TcpTestSucceeded=False

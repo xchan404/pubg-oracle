@@ -1,0 +1,12 @@
+storage account: stpubgoraclebonus7c4e
+AccessTier    AllowBlobPublicAccess    AllowCrossTenantDelegationSas    AllowCrossTenantReplication    CreationTime                      EnableHttpsTrafficOnly    Kind       Location      MinimumTlsVersion    Name                   PrimaryLocation    ProvisioningState    ResourceGroup         StatusOfPrimary
+------------  -----------------------  -------------------------------  -----------------------------  --------------------------------  ------------------------  ---------  ------------  -------------------  ---------------------  -----------------  -------------------  --------------------  -----------------
+Hot           False                    False                            False                          2026-12-05T13:45:21.935298+00:00  True                      StorageV2  spaincentral  TLS1_2               stpubgoraclebonus7c4e  spaincentral       Succeeded            rg-pubg-oracle-azure  available
+== create private container ==
+Created
+---------
+True
+Name
+-------
+backups
+STG=stpubgoraclebonus7c4e

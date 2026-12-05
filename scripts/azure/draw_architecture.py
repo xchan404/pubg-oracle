@@ -123,13 +123,14 @@ box(68, 55, 30, 19.5, "Storage Account  stpubgoraclebonus****", [
 box(68, 40, 30, 12, "Managed identity + RBAC", [
     "VM system-assigned identity",
     "role: Storage Blob Data Contributor",
-    "scope: only container backups",
+    "scope: storage account",
+    "container scope rejected by API",
     "az login --identity on the VM",
     "outside scope -> AuthorizationFailed",
 ], fc=C_IAM, ec="#e37400", ts=9, ls=7.6)
 box(68, 25, 30, 12, "SAS client (external)", [
     "GET with SAS -> 200",
-    "GET without SAS -> 403",
+    "GET without SAS -> 409",
     "PUT with read-only SAS -> 403",
     "expired SAS -> 403",
 ], fc="#ffffff", ec="#188038", ts=9, ls=7.8)
@@ -165,7 +166,7 @@ arrow(36.2, 15, 38.8, 15, "", color="#9334e6", fs=7)
 arrow(50, 78, 50, 69.0, "", color="#188038")
 arrow(50, 63.4, 50, 62.2, "", color="#188038")
 arrow(60, 57, 68, 57, "", color="#188038", fs=7.2)
-ax.text(64, 55.8, "blob", ha="center", fontsize=7.2, color="#188038", zorder=3)
+ax.text(64, 58.0, "blob", ha="center", fontsize=7.2, color="#188038", zorder=3)
 
 ax.text(3, 3.4, "Blue: network. Green: storage/SAS. Purple: managed disk/recovery. Orange: identity. "
                 "Only caddy publishes ports; 5432/8000/8001 are never published.",
