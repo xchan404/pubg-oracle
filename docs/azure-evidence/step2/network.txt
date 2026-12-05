@@ -1,0 +1,43 @@
+Admin source IP: 196.155.70.181 (196.155.70.181/32)
+== resource group ==
+Location      Name
+------------  --------------------
+spaincentral  rg-pubg-oracle-azure
+== VNet + subnets ==
+
+AddressPrefix    Name          PrivateEndpointNetworkPolicies    PrivateLinkServiceNetworkPolicies    ProvisioningState    ResourceGroup
+---------------  ------------  --------------------------------  -----------------------------------  -------------------  --------------------
+10.20.2.0/24     snet-private  Disabled                          Enabled                              Succeeded            rg-pubg-oracle-azure
+== nsg-public: 80/443 Internet, 22 from 196.155.70.181/32 only ==
+
+Access    Description                        DestinationAddressPrefix    DestinationPortRange    Direction    Name        Priority    Protocol    ProvisioningState    ResourceGroup         SourceAddressPrefix    SourcePortRange
+--------  ---------------------------------  --------------------------  ----------------------  -----------  ----------  ----------  ----------  -------------------  --------------------  ---------------------  -----------------
+Allow     HTTP: ACME challenge and redirect  *                           80                      Inbound      allow-http  100         Tcp         Succeeded            rg-pubg-oracle-azure  Internet               *
+Access    Description    DestinationAddressPrefix    DestinationPortRange    Direction    Name         Priority    Protocol    ProvisioningState    ResourceGroup         SourceAddressPrefix    SourcePortRange
+--------  -------------  --------------------------  ----------------------  -----------  -----------  ----------  ----------  -------------------  --------------------  ---------------------  -----------------
+Allow     HTTPS: Caddy   *                           443                     Inbound      allow-https  110         Tcp         Succeeded            rg-pubg-oracle-azure  Internet               *
+Access    Description                         DestinationAddressPrefix    DestinationPortRange    Direction    Name                Priority    Protocol    ProvisioningState    ResourceGroup         SourceAddressPrefix    SourcePortRange
+--------  ----------------------------------  --------------------------  ----------------------  -----------  ------------------  ----------  ----------  -------------------  --------------------  ---------------------  -----------------
+Allow     SSH only from the current admin IP  *                           22                      Inbound      allow-ssh-admin-ip  120         Tcp         Succeeded            rg-pubg-oracle-azure  196.155.70.181/32      *
+Access    Description                                                            DestinationAddressPrefix    DestinationPortRange    Direction    Name              Priority    Protocol    ProvisioningState    ResourceGroup         SourceAddressPrefix    SourcePortRange
+--------  ---------------------------------------------------------------------  --------------------------  ----------------------  -----------  ----------------  ----------  ----------  -------------------  --------------------  ---------------------  -----------------
+Deny      Explicit deny after the three allows (default rule 65500 also denies)  *                           *                       Inbound      deny-all-inbound  4000        *           Succeeded            rg-pubg-oracle-azure  *                      *
+== nsg-private: DB port from snet-public only, no Internet ==
+
+Access    Description                       DestinationAddressPrefix    DestinationPortRange    Direction    Name                               Priority    Protocol    ProvisioningState    ResourceGroup         SourceAddressPrefix    SourcePortRange
+--------  --------------------------------  --------------------------  ----------------------  -----------  ---------------------------------  ----------  ----------  -------------------  --------------------  ---------------------  -----------------
+Allow     PostgreSQL only from snet-public  *                           5432                    Inbound      allow-postgres-from-public-subnet  100         Tcp         Succeeded            rg-pubg-oracle-azure  10.20.1.0/24           *
+Access    Description                                  DestinationAddressPrefix    DestinationPortRange    Direction    Name                   Priority    Protocol    ProvisioningState    ResourceGroup         SourceAddressPrefix    SourcePortRange
+--------  -------------------------------------------  --------------------------  ----------------------  -----------  ---------------------  ----------  ----------  -------------------  --------------------  ---------------------  -----------------
+Deny      No Internet inbound into the private subnet  *                           *                       Inbound      deny-internet-inbound  200         *           Succeeded            rg-pubg-oracle-azure  Internet               *
+== attach NSGs to subnets ==
+AddressPrefix    DefaultOutboundAccess    Name         PrivateEndpointNetworkPolicies    PrivateLinkServiceNetworkPolicies    ProvisioningState    ResourceGroup
+---------------  -----------------------  -----------  --------------------------------  -----------------------------------  -------------------  --------------------
+10.20.1.0/24     False                    snet-public  Disabled                          Enabled                              Succeeded            rg-pubg-oracle-azure
+AddressPrefix    Name          PrivateEndpointNetworkPolicies    PrivateLinkServiceNetworkPolicies    ProvisioningState    ResourceGroup
+---------------  ------------  --------------------------------  -----------------------------------  -------------------  --------------------
+10.20.2.0/24     snet-private  Disabled                          Enabled                              Succeeded            rg-pubg-oracle-azure
+== tag subnets (subnet create has no --tags flag) ==
+ERROR: (MissingSubscription) The request did not have a subscription or a valid tenant level resource provider.
+Code: MissingSubscription
+Message: The request did not have a subscription or a valid tenant level resource provider.

@@ -1,0 +1,37 @@
+# Azure override for the Azure bonus (CSE363).
+# Run on the VM with:
+#   docker compose -f docker-compose.yml -f compose.azure.yaml up -d --build
+#
+# Differences from compose.aws.yaml:
+#   - Azure Managed Disk mounted at /data (AWS: EBS at /mnt/pubg-data).
+#   - No S3: application exports/backups go to Azure Blob Storage through
+#     scripts/azure_pg_backup.sh (Azure: Storage Account + container).
+#   - bot and scheduler are disabled by default (profiles) because Telegram/LLM
+#     credentials stay empty on Azure. Enable with --profile telegram / --profile ops.
+#   - Caddy keeps 80/443 only; db (5432), api (8000) and mcp (8001) stay private.
+#
+# /data/postgres must be owned by 999:999 with mode 700 (postgres user in the
+# official image) -- scripts/azure/03-disk.sh prepares it.
+
+services:
+  db:
+    volumes:
+      - /data/postgres:/var/lib/postgresql/data
+
+  api:
+    volumes:
+      - /data/models:/app/models
+      - /data/data:/app/data
+
+  bot:
+    profiles: ["telegram"]
+    volumes:
+      - /data/models:/app/models
+      - /data/data:/app/data
+      - /data/sessions:/app/sessions
+
+  scheduler:
+    profiles: ["ops"]
+    volumes:
+      - /data/models:/app/models
+      - /data/data:/app/data

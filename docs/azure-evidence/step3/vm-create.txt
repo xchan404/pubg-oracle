@@ -1,0 +1,36 @@
+Generating public/private ed25519 key pair.
+Your identification has been saved in /c/Users/n/.ssh/pubg-oracle-azure
+Your public key has been saved in /c/Users/n/.ssh/pubg-oracle-azure.pub
+The key fingerprint is:
+SHA256:1cmrry3v8maqyh+x1SWYCeIitOtQxPBj0jt+Q++OYhY pubg-oracle-azure-bonus
+The key's randomart image is:
++--[ED25519 256]--+
+|.oo   . .        |
+| =.. . . . * .   |
+|. O . .   = = .  |
+| + = .   . . +   |
+|. + .   S . o    |
+| +Eo .   + .     |
+|  o.o . o .      |
+|  +. =   .ooo    |
+| o ...=oo.o@*    |
++----[SHA256]-----+
+== creating VM vm-pubg-oracle (Standard_B2als_v2, Ubuntu2404) ==
+WARNING: Consider upgrading security for your workloads using Azure Trusted Launch VMs. To know more about Trusted Launch, please visit https://aka.ms/TrustedLaunch.
+{
+  "fqdns": "pubg-oracle-az.spaincentral.cloudapp.azure.com",
+  "id": "/subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Compute/virtualMachines/vm-pubg-oracle",
+  "location": "spaincentral",
+  "macAddress": "7C-ED-8D-16-61-83",
+  "powerState": "VM running",
+  "privateIpAddress": "10.20.1.4",
+  "publicIpAddress": "158.158.53.29",
+  "resourceGroup": "rg-pubg-oracle-azure"
+}
+== addresses ==
+VirtualMachine    PublicIPAddresses    PrivateIPAddresses
+----------------  -------------------  --------------------
+vm-pubg-oracle    158.158.53.29        10.20.1.4
+public IP : 158.158.53.29
+FQDN      : pubg-oracle-az.spaincentral.cloudapp.azure.com
+SSH       : ssh -i /c/Users/n/.ssh/pubg-oracle-azure azureuser@pubg-oracle-az.spaincentral.cloudapp.azure.com

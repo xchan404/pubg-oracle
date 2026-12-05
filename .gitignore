@@ -32,3 +32,12 @@ desktop.ini
 
 # local git bundles (transport files, not source)
 *.bundle
+
+# ── Azure bonus secrets (never commit) ─────────────────────────────────────
+# SAS tokens, storage keys, generated .env files and SSH material.
+docs/azure-evidence/**/secrets/
+docs/azure-evidence/**/*.sas
+azure.env
+.env.azure
+scripts/azure/*.local
+*.key
