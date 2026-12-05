@@ -1,4 +1,4 @@
-# Azure Bonus — Audit against the announcement
+﻿# Azure Bonus â€” Audit against the announcement
 
 Date: 5 December 2026. Branch `azure-bonus`, base commit `b9cc56e`, working tree only
 adds files listed below. Report: `docs/azure-evidence/report.pdf` (**6 A4 pages**;
@@ -7,40 +7,40 @@ Subscription `****818e`, tenant `****aaed`; no secrets in the repo (scan below).
 The owner's software-engineering book references do **not** govern this ops report;
 the authority used is the CSE363 bonus announcement itself.
 
-## TA requirements (5 marks) — one row each
+## TA requirements (5 marks) â€” one row each
 
 | # | Requirement | Report coverage (section / page) | Evidence file | Status |
 |---|---|---|---|---|
-| 1 | **Compute & deployment**: Azure Linux VM; justify VM size, OS, region; functional app in Docker; reachable from a browser | §1 p1, §3 p2 (size/OS/region justification + found constraints), §4 p2, §6 p3, §7 p3 | `step3/vm-create.txt`, `step3/deploy.txt`, `step3/https-checks.txt`, `step3/api-sample.txt`, `screenshots/landing.png`, `docker-compose.yml`, `compose.azure.yaml`, `Dockerfile`, `scripts/azure/01..03*.sh`, `deploy-app.sh` | **OK** |
-| 2 | **Networking & security**: VNet public + private subnets; NSG appropriate inbound; only necessary traffic, restricted admin; VNet/NSG vs AWS VPC/Security Groups | §5 p3 (rules + reasons; subnets; admin /32; deny 4000), §11 p5, `COMPARISON.md` §2 / six-axis §2 | `step2/network.txt`, `inventory.txt`, `scripts/azure/01-network.sh` | **OK** |
-| 3 | **Storage & persistence**: managed disk attached + used; snapshot + data recovery; Storage Account + Blob container; upload & retrieve; secure temporary access with SAS | §8 p4 (disk/snapshot/restore + marker + SHA-256), §9 p4 (private Blob + SAS table), §1 p1 | `step4/disk-create.txt`, `step4/snapshot-restore.txt`, `step4/post-loss-state.txt`, `step4/restore-fstab.txt`, `step5/storage-create.txt`, `step5/blob-upload.txt`, `step5/sas.txt`, `scripts/azure/03-disk.sh`, `08-snapshot-demo.sh`, `04-storage.sh`, `07-sas-demo.sh` | **OK** |
-| 4 | **Identity & CLI**: RBAC; least-privilege role; ≥3 `az` ops across ≥2 services; purpose of each command | §10 p5 (identity + one role + allowed/denied + pg_dump), `docs/AZURE-CLI-COMMANDS.md` (every command + purpose; nothing invented), `scripts/azure/` | `step6/rbac.txt`, `step6/rbac-proof.txt`, `step6/pg-backup.txt`, `step6/install-az.txt`, `scripts/azure/05-rbac.sh`, `09-rbac-proof.sh`, `scripts/azure_pg_backup.sh` | **OK** |
-| 5 | **Comparison AWS vs Azure, 6 axes**, with our technical observations | §11 p5 **six-axis** + `COMPARISON.md` full table + six-axis + shared + practical notes | `docs/aws-evidence/README.md`, `docs/azure-evidence/COMPARISON.md`, `COST.md`, `inventory.txt`, `step1..step6` | **OK** (was **WEAK**; restructured to six named axes with real observations; also fixed stale `$7.25`→`$7.24`, `7.2`→`7.24`, image alias) |
-| 6a | **Technical report 4–6 pages** | 6 A4 pages, print-ready HTML + PDF | `report.pdf`, `report.html` | **OK** |
-| 6b | **Architecture diagram** of resources + relationships | §4 p2 Figure 1; generated; all 11 resources + arrows + legend | `architecture-azure.png`, `scripts/azure/draw_architecture.py` | **OK** (see C-caveat: not re-viewable here) |
-| 6c | **Screenshots** | §7 p3 app screenshot + `SCREENSHOTS.md` 12-screen checklist + real `screenshots/` | `screenshots/landing.png`, `screenshots/dashboard.png`, `step3/https-checks.txt`, `SCREENSHOTS.md` | **OK for in-report app shots; portal shots = GAP (see C2)** |
+| 1 | **Compute & deployment**: Azure Linux VM; justify VM size, OS, region; functional app in Docker; reachable from a browser | Â§1 p1, Â§3 p2 (size/OS/region justification + found constraints), Â§4 p2, Â§6 p3, Â§7 p3 | `step3/vm-create.txt`, `step3/deploy.txt`, `step3/https-checks.txt`, `step3/api-sample.txt`, `screenshots/landing.png`, `docker-compose.yml`, `compose.azure.yaml`, `Dockerfile`, `scripts/azure/01..03*.sh`, `deploy-app.sh` | **OK** |
+| 2 | **Networking & security**: VNet public + private subnets; NSG appropriate inbound; only necessary traffic, restricted admin; VNet/NSG vs AWS VPC/Security Groups | Â§5 p3 (rules + reasons; subnets; admin /32; deny 4000), Â§11 p5, `COMPARISON.md` Â§2 / six-axis Â§2 | `step2/network.txt`, `inventory.txt`, `scripts/azure/01-network.sh` | **OK** |
+| 3 | **Storage & persistence**: managed disk attached + used; snapshot + data recovery; Storage Account + Blob container; upload & retrieve; secure temporary access with SAS | Â§8 p4 (disk/snapshot/restore + marker + SHA-256), Â§9 p4 (private Blob + SAS table), Â§1 p1 | `step4/disk-create.txt`, `step4/snapshot-restore.txt`, `step4/post-loss-state.txt`, `step4/restore-fstab.txt`, `step5/storage-create.txt`, `step5/blob-upload.txt`, `step5/sas.txt`, `scripts/azure/03-disk.sh`, `08-snapshot-demo.sh`, `04-storage.sh`, `07-sas-demo.sh` | **OK** |
+| 4 | **Identity & CLI**: RBAC; least-privilege role; â‰¥3 `az` ops across â‰¥2 services; purpose of each command | Â§10 p5 (identity + one role + allowed/denied + pg_dump), `docs/AZURE-CLI-COMMANDS.md` (every command + purpose; nothing invented), `scripts/azure/` | `step6/rbac.txt`, `step6/rbac-proof.txt`, `step6/pg-backup.txt`, `step6/install-az.txt`, `scripts/azure/05-rbac.sh`, `09-rbac-proof.sh`, `scripts/azure_pg_backup.sh` | **OK** |
+| 5 | **Comparison AWS vs Azure, 6 axes**, with our technical observations | Â§11 p5 **six-axis** + `COMPARISON.md` full table + six-axis + shared + practical notes | `docs/aws-evidence/README.md`, `docs/azure-evidence/COMPARISON.md`, `COST.md`, `inventory.txt`, `step1..step6` | **OK** (was **WEAK**; restructured to six named axes with real observations; also fixed stale `$7.25`â†’`$7.24`, `7.2`â†’`7.24`, image alias) |
+| 6a | **Technical report 4â€“6 pages** | 6 A4 pages, print-ready HTML + PDF | `report.pdf`, `report.html` | **OK** |
+| 6b | **Architecture diagram** of resources + relationships | Â§4 p2 Figure 1; generated; all 11 resources + arrows + legend | `architecture-azure.png`, `scripts/azure/draw_architecture.py` | **OK** (see C-caveat: not re-viewable here) |
+| 6c | **Screenshots** | Â§7 p3 app screenshot + `SCREENSHOTS.md` 12-screen checklist + real `screenshots/` | `screenshots/landing.png`, `screenshots/dashboard.png`, `step3/https-checks.txt`, `SCREENSHOTS.md` | **OK for in-report app shots; portal shots = GAP (see C2)** |
 | 6d | **Source code + Docker config + Azure CLI commands** | repo `azure-bonus`; `scripts/azure/`; `docs/AZURE-CLI-COMMANDS.md` | `main.py`, `Dockerfile`, `docker-compose.yml`, `compose.azure.yaml`, `compose.aws.yaml`, `Caddyfile`, `scripts/azure/*.sh` | **OK** |
-| 6e | **Demo video 5–8 min** of deployed app + services | `VIDEO-SCRIPT.md` (rewritten, real commands, 8 scenes, timing, [LIVE], pre-recording, last scene deallocate, if-it-fails note) | `docs/azure-evidence/VIDEO-SCRIPT.md` | **script OK; video itself = GAP (user-only, not recordable here)** |
-| cost | avoid unnecessary charges; clean up after demonstration | §3 p2 + §12 p6, `COST.md`, running vs deallocated, `az vm deallocate`, `cleanup-azure.sh` **prepared, NOT run** | `COST.md`, `step1/retail-prices-2026-12-05.json`, `step3/deallocate.txt`, `scripts/azure/cleanup-azure.sh` | **OK** |
+| 6e | **Demo video 5â€“8 min** of deployed app + services | `VIDEO-SCRIPT.md` (rewritten, real commands, 8 scenes, timing, [LIVE], pre-recording, last scene deallocate, if-it-fails note) | `docs/azure-evidence/VIDEO-SCRIPT.md` | **script OK; video itself = GAP (user-only, not recordable here)** |
+| cost | avoid unnecessary charges; clean up after demonstration | Â§3 p2 + Â§12 p6, `COST.md`, running vs deallocated, `az vm deallocate`, `cleanup-azure.sh` **prepared, NOT run** | `COST.md`, `step1/retail-prices-2026-12-05.json`, `step3/deallocate.txt`, `scripts/azure/cleanup-azure.sh` | **OK** |
 
 ## Task A checklist (mechanical)
 
 | A | Check | Result |
 |---|---|---|
-| A1 | Page count 4–6 | **6** (rendered with Edge, counted `pypdf`; no edit pushed it over) |
-| A2 | VM size + OS + region each have a stated justification | §3 p2 + §2 p1 + `PLAN.md`; Spain Central fallback finding documented (no B-series in 3 of 5 regions; provider registration; quota) |
+| A1 | Page count 4â€“6 | **6** (rendered with Edge, counted `pypdf`; no edit pushed it over) |
+| A2 | VM size + OS + region each have a stated justification | Â§3 p2 + Â§2 p1 + `PLAN.md`; Spain Central fallback finding documented (no B-series in 3 of 5 regions; provider registration; quota) |
 | A3 | Docker compose in repo + containers healthy + app reached from browser | `docker-compose.yml` + `compose.azure.yaml` + `Dockerfile`; `step3/deploy.txt` shows `Healthy` db/api/mcp + `Up` caddy; `step3/https-checks.txt` 200s; `screenshots/landing.png` |
-| A4 | VNet BOTH subnets + what runs in each; NSG rules listed with reason; admin SSH restricted or honest | §5 p3 + `COMPARISON.md`; `snet-public`=VM; `snet-private`=empty intentionally; SSH key-only `/32` + deny; `inventory.txt` |
-| A5 | VNet/NSG ↔ VPC/SG mapping explicit incl. real differences (stateful, subnet-or-NIC vs ENI, priorities, deny) | §11 p5 axis 2 + `COMPARISON.md` §2 + six-axis §2; examples from our run |
-| A6 | Managed disk attached + data written; snapshot; restore disk attached; marker + SHA-256 matched; Blob private; byte-identical; SAS allow/deny/expiry | §8 §9 p4 + `step4/*` + `step5/*`; sha `bdb19517…e9fb6`; 409/403/200/403; byte-identical |
-| A7 | RBAC role + scope + why least privilege; container-scope failure recorded + account fallback; allowed + denied call | §10 p5 + `step6/rbac.txt` + `step6/rbac-proof.txt`; `MissingSubscription`; `AuthorizationFailed` on listKeys + `az group show`; allowed upload + pg_dump |
-| A8 | Every `az` command listed with one-line purpose; ≥3 ops across ≥2 services; `docs/AZURE-CLI-COMMANDS.md` if missing; masked | **created `docs/AZURE-CLI-COMMANDS.md`**; ≥3 across `vm/network/storage/role/group/disk/snapshot/provider/policy/account/ad`; flags match `az <cmd> --help` + scripts; IDs masked |
-| A9 | Six axes as separate parts, each with our own observation; not definitions-only; ≤6 pages | §11 p5 + `COMPARISON.md` six-axis; axes named exactly; real numbers/errors/prices from `step1..step6` + `COST.md`; **6 pages** |
-| A10 | Cost running vs deallocated + cleanup plan | §12 p6 + `COST.md` + `COMPARISON.md`; ~$42.94 / ~$7.24; `az vm deallocate` vs `az vm stop`; `az group delete` script **not run** |
-| A11 | Diagram shows all resources + relationships; labels correct | source-verified: VNet, `snet-public`/`snet-private`, `nsg-public`/`nsg-private`, `vm-pubg-oracle`, `pip-pubg-oracle`, OS disk, `disk-pubg-data`, snapshot, `disk-pubg-restore`, storage account + `backups`, identity + role, Caddy→api→db, SAS; corrected 409 + account-scope labels. **Caveat: cannot re-render-view here.** |
-| Fixes | Fix GAP/WEAK from existing evidence; no new fabricated evidence | six-axis rewrite; `docs/AZURE-CLI-COMMANDS.md`; VIDEO-SCRIPT rewrite; `07-sas-demo.sh` 403→**409**; cost `7.25`/`7.2`→**7.24**; image alias; `az vm stop`≠`deallocate`. **No new evidence files created.** |
+| A4 | VNet BOTH subnets + what runs in each; NSG rules listed with reason; admin SSH restricted or honest | Â§5 p3 + `COMPARISON.md`; `snet-public`=VM; `snet-private`=empty intentionally; SSH key-only `/32` + deny; `inventory.txt` |
+| A5 | VNet/NSG â†” VPC/SG mapping explicit incl. real differences (stateful, subnet-or-NIC vs ENI, priorities, deny) | Â§11 p5 axis 2 + `COMPARISON.md` Â§2 + six-axis Â§2; examples from our run |
+| A6 | Managed disk attached + data written; snapshot; restore disk attached; marker + SHA-256 matched; Blob private; byte-identical; SAS allow/deny/expiry | Â§8 Â§9 p4 + `step4/*` + `step5/*`; sha `bdb19517â€¦e9fb6`; 409/403/200/403; byte-identical |
+| A7 | RBAC role + scope + why least privilege; container-scope failure recorded + account fallback; allowed + denied call | Â§10 p5 + `step6/rbac.txt` + `step6/rbac-proof.txt`; `MissingSubscription`; `AuthorizationFailed` on listKeys + `az group show`; allowed upload + pg_dump |
+| A8 | Every `az` command listed with one-line purpose; â‰¥3 ops across â‰¥2 services; `docs/AZURE-CLI-COMMANDS.md` if missing; masked | **created `docs/AZURE-CLI-COMMANDS.md`**; â‰¥3 across `vm/network/storage/role/group/disk/snapshot/provider/policy/account/ad`; flags match `az <cmd> --help` + scripts; IDs masked |
+| A9 | Six axes as separate parts, each with our own observation; not definitions-only; â‰¤6 pages | Â§11 p5 + `COMPARISON.md` six-axis; axes named exactly; real numbers/errors/prices from `step1..step6` + `COST.md`; **6 pages** |
+| A10 | Cost running vs deallocated + cleanup plan | Â§12 p6 + `COST.md` + `COMPARISON.md`; ~$42.94 / ~$7.24; `az vm deallocate` vs `az vm stop`; `az group delete` script **not run** |
+| A11 | Diagram shows all resources + relationships; labels correct | source-verified: VNet, `snet-public`/`snet-private`, `nsg-public`/`nsg-private`, `vm-pubg-oracle`, `pip-pubg-oracle`, OS disk, `disk-pubg-data`, snapshot, `disk-pubg-restore`, storage account + `backups`, identity + role, Caddyâ†’apiâ†’db, SAS; corrected 409 + account-scope labels. **Caveat: cannot re-render-view here.** |
+| Fixes | Fix GAP/WEAK from existing evidence; no new fabricated evidence | six-axis rewrite; `docs/AZURE-CLI-COMMANDS.md`; VIDEO-SCRIPT rewrite; `07-sas-demo.sh` 403â†’**409**; cost `7.25`/`7.2`â†’**7.24**; image alias; `az vm stop`â‰ `deallocate`. **No new evidence files created.** |
 
-## Task B — deliverables package
+## Task B â€” deliverables package
 
 `git ls-files` on `azure-bonus`. **Present:** source code (`main.py`, etc.), `Dockerfile`,
 `docker-compose.yml` + `compose.azure.yaml` + `compose.aws.yaml`, `Caddyfile`,
@@ -52,13 +52,13 @@ must produce):** the recorded **video**, **12 portal screenshots** (`screenshots
 and **Canvas submission**. **Not missing from repo:** Azure CLI list, Docker config,
 source, evidence, report, diagram, comparison, cost.
 **Secret re-scan:** no `subscription/tenant` GUIDs unmasked, no `AccountKey`, no full
-SAS `sig`, no `BEGIN … PRIVATE KEY`, no `.env` contents. `.env` on VM mode 600; no keys
+SAS `sig`, no `BEGIN â€¦ PRIVATE KEY`, no `.env` contents. `.env` on VM mode 600; no keys
 committed. The two untracked `docs/evidence/mcp-*.txt` (AWS 401 proofs) are **untouched**
-and **not** added. **SUBMISSION BUNDLE** in Task D below.
+and **not** added. (A third untracked `docs/evidence/capture-preflight.txt`, AWS-side MCP/`/healthz` preflight, appeared untracked; it is **not** mine, **not** added, **not** deleted.) **SUBMISSION BUNDLE** in Task D below.
 
-## Task C — VIDEO-SCRIPT
+## Task C â€” VIDEO-SCRIPT
 
-Rewritten (`docs/azure-evidence/VIDEO-SCRIPT.md`, ~7 min within 5–8). Every command
+Rewritten (`docs/azure-evidence/VIDEO-SCRIPT.md`, ~7 min within 5â€“8). Every command
 backed by `scripts/azure/`, evidence, or standard `az`/shell actually run; **no invented
 flags**; names real; **[LIVE]** marks VM-required; pre-recording (`az login`,`az vm
 start`, re-read IP, `/health` 200 **before** recording, note IP may change / static
@@ -67,12 +67,12 @@ kept); **last filmed scene = `az vm deallocate` + status + $42.94/$7.24**; "if s
 fails while recording" note; nothing deleted; `cleanup` not run. `SCREENSHOTS.md`
 updated consistently (12 screens, ordered names, capture/verify rules, INDEX).
 
-## Task C2 — portal screenshots (you take them)
+## Task C2 â€” portal screenshots (you take them)
 
 **Not completed by the agent.** Conditions per instructions: only after Mohamed has run
 `az login` and said the VM is started. **This environment cannot read/view images**
-(system notice), so step 4 "VERIFY each image … reject blank/wrong/loading" cannot be
-satisfied; **no live Azure Portal session is guaranteed** (step 6 → stop and tell
+(system notice), so step 4 "VERIFY each image â€¦ reject blank/wrong/loading" cannot be
+satisfied; **no live Azure Portal session is guaranteed** (step 6 â†’ stop and tell
 Mohamed); **no screenshots were produced and none are faked**; `screenshots/portal/`
 not created. `SCREENSHOTS.md` lists the 12 blades + proof + ordered names + masking.
 **Needs Mohamed:** sign in to `portal.azure.com`, VM running, then (agent can drive
