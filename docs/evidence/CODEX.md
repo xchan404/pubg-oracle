@@ -1,6 +1,14 @@
 # Codex CLI MCP Connection Setup & Evidence
 
-**Status:** **DONE** (2026-12-05) — `codex exec -m gpt-5.6-luna` called `list_my_alert_rules`, `list_recent_deals` and `evaluate_listing` on the live server; all three `(completed)`, `fair_value_egp 5380`. Transcript: [codex-run.txt](codex-run.txt) (lines 48–53, 74); screenshots: [../../screenshots/codex-01-mcp-list.png](../../screenshots/codex-01-mcp-list.png), [codex-02-tool-call.png](../../screenshots/codex-02-tool-call.png); video beat 8 of `artifacts/video/mcp-demo.mp4`.
+**Status:** **DONE** (2026-12-05). Two Codex runs against the live server are recorded:
+
+| Evidence | Tool calls Codex made (as shown) |
+|---|---|
+| [codex-run.txt](codex-run.txt) — `codex exec -m gpt-5.6-luna` (OpenAI Codex v0.163.0-alpha.11) | `pubgoracle/list_my_alert_rules`, `pubgoracle/list_recent_deals`, `pubgoracle/evaluate_listing` — all three `(completed)` (lines 48–53); `evaluate_listing` returned `fair_value_egp 5380.0`, range `34 - 10726 EGP` (line 74) |
+| Video **beat 8, `330.88–410.24 s`** of `artifacts/video/mcp-demo.mp4` (CAPTURE-REPORT.md), still `artifacts/verify/frame-10-beat8-codex.png`, raw `artifacts/raw/beat8-codex.webm` | `codex/list_mcp_resource_templates` (Codex's own), `pubgoracle/list_my_alert_rules` `(completed)` → `user_id="claude"`, `count=0`; `pubgoracle/evaluate_listing` `(failed)` once (Codex used the wrong input field, its own message says it re-ran with `text`), then `(completed)` → fair value `5380 EGP`, `OVERPRICED` |
+| [screenshots/codex-01-mcp-list.png](../../screenshots/codex-01-mcp-list.png), [codex-02-tool-call.png](../../screenshots/codex-02-tool-call.png) | `[mcp_servers.pubgoracle]` with `bearer_token_env_var`, `codex mcp get pubgoracle`; a `codex exec` run calling `list_my_alert_rules` and `evaluate_listing` |
+
+Both transcripts also show Codex's own `403 Forbidden` reconnects to `wss://chatgpt.com/backend-api/codex/responses` before it fell back to HTTPS; these are Codex-to-OpenAI errors, not errors from the PUBG Oracle server. Whether `/mcp` in the interactive Codex TUI listed the tools: **not captured** (the evidence uses `codex mcp get` and `codex exec`).
 **Goal:** Register the live PUBG Oracle MCP server in Codex CLI using an environment-variable Bearer token and verify tool calls.
 **Endpoint:** `https://pubgoracle.duckdns.org/mcp`
 
