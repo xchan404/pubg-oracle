@@ -61,5 +61,5 @@ Tick-box list in recording order. Each scene is tied to a real feature in the re
 - [x] **File name:** `artifacts/video/mcp-demo.mp4` (source: [evidence/CAPTURE-REPORT.md](evidence/CAPTURE-REPORT.md))
 - [x] **Length:** 420.27 s (7.00 min), 15,184,116 bytes, 1920×1080 (CAPTURE-REPORT.md; `ffprobe` on 2026-12-10: `duration=420.266666`, `size=15184116`)
 - [ ] **Review:** watch playback, confirm no secrets visible, all required elements shown
-- [ ] **Upload link:** https://drive.google.com/file/d/1XtL49kuxm7Ct8RCYtLXh0e3Us3BEWGc3/view — **not publicly accessible yet**: an anonymous request on 2026-12-10 got `HTTP 401` and the download endpoint redirected to the Google sign-in page. Set Drive sharing to *Anyone with the link* (Viewer), then tick this box.
+- [x] **Upload link:** https://drive.google.com/file/d/1XtL49kuxm7Ct8RCYtLXh0e3Us3BEWGc3/view — opens without signing in (anonymous request on 10 December 2026 returned the page titled `mcp-demo.mp4 - Google Drive`).
 - [ ] Add the link to README.md under the Testing section
