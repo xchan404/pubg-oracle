@@ -11,12 +11,11 @@ Status on 2026-12-10. Items done by the team are listed with their evidence; the
 - [x] DuckDNS `pubgoracle.duckdns.org` updated to the current instance IP on 2026-12-10 (`44.202.62.226`; `nslookup` on 2026-12-10 returned it)
 - [x] Three decision records — [decisions/](decisions/README.md)
 - [x] Team table with lead areas and student IDs — [CONTRIBUTIONS.md](CONTRIBUTIONS.md), README → *Team and contributions*
-- [x] Demo video recorded — `artifacts/video/mcp-demo.mp4` (420.27 s)
+- [x] Demo video recorded and shared publicly — `artifacts/video/mcp-demo.mp4` (420.27 s), link in [DEMO-CHECKLIST.md](DEMO-CHECKLIST.md)
 - [x] PostgreSQL migration merged (PR #1, squash merge, no AI trailers on `main`)
 
 ## Open (needs a person)
 
-- [ ] **Make the demo video link public:** the Drive file (link in [DEMO-CHECKLIST.md](DEMO-CHECKLIST.md)) asks anonymous visitors to sign in (`HTTP 401`, 2026-12-10). Set sharing to *Anyone with the link* (Viewer).
 - [ ] **Teammates' own commits:** all commits are under Mohamed Soliman's identities ([CONTRIBUTIONS.md](CONTRIBUTIONS.md)). Each member should commit their own work under their own `git config user.name` / `user.email` before submission.
 - [ ] **Telegram bot (optional):** real `API_ID`, `API_HASH`, `BOT_TOKEN`, `MY_CHAT_ID` in the instance's `.env`, then `docker compose -f docker-compose.yml -f compose.aws.yaml up -d bot`. Without them the bot container restarts (T2).
 - [ ] **Before a live demo:** start the Learner Lab, update DuckDNS to the new public IP (it changes after every stop/start), update the SSH `/32` rule if your own IP changed, then follow [DEMO-CHECKLIST.md](DEMO-CHECKLIST.md).
