@@ -33,14 +33,14 @@ rbac-proof.txt  36      2026-12-05T14:01:35+00:00
 
 == denied: storage account keys (needs Microsoft.Storage/storageAccounts/listKeys/action) ==
 denied as expected:
-  ERROR: (AuthorizationFailed) The client '0311ed65-2f47-4bd3-8386-c1e0220e4767' with object id '8532749d-be68-4086-8a6f-7833ef59d7bc' does not have authorization to perform action 'Microsoft.Storage/storageAccounts/listKeys/action' over scope '/subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e' or the scope is invalid. If access was recently granted, please refresh your credentials.
+  ERROR: (AuthorizationFailed) The client '0311****-****-****-****-********4767' with object id '8532****-****-****-****-********d7bc' does not have authorization to perform action 'Microsoft.Storage/storageAccounts/listKeys/action' over scope '/subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e' or the scope is invalid. If access was recently granted, please refresh your credentials.
   Code: AuthorizationFailed
-  Message: The client '0311ed65-2f47-4bd3-8386-c1e0220e4767' with object id '8532749d-be68-4086-8a6f-7833ef59d7bc' does not have authorization to perform action 'Microsoft.Storage/storageAccounts/listKeys/action' over scope '/subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e' or the scope is invalid. If access was recently granted, please refresh your credentials.
+  Message: The client '0311****-****-****-****-********4767' with object id '8532****-****-****-****-********d7bc' does not have authorization to perform action 'Microsoft.Storage/storageAccounts/listKeys/action' over scope '/subscriptions/****818e/resourceGroups/rg-pubg-oracle-azure/providers/Microsoft.Storage/storageAccounts/stpubgoraclebonus7c4e' or the scope is invalid. If access was recently granted, please refresh your credentials.
 
 == denied: reading the resource group over ARM (no Reader on the RG) ==
 denied as expected:
-  ERROR: (AuthorizationFailed) The client '0311ed65-2f47-4bd3-8386-c1e0220e4767' with object id '8532749d-be68-4086-8a6f-7833ef59d7bc' does not have authorization to perform action 'Microsoft.Resources/subscriptions/resourcegroups/read' over scope '/subscriptions/****818e/resourcegroups/rg-pubg-oracle-azure' or the scope is invalid. If access was recently granted, please refresh your credentials.
+  ERROR: (AuthorizationFailed) The client '0311****-****-****-****-********4767' with object id '8532****-****-****-****-********d7bc' does not have authorization to perform action 'Microsoft.Resources/subscriptions/resourcegroups/read' over scope '/subscriptions/****818e/resourcegroups/rg-pubg-oracle-azure' or the scope is invalid. If access was recently granted, please refresh your credentials.
   Code: AuthorizationFailed
-  Message: The client '0311ed65-2f47-4bd3-8386-c1e0220e4767' with object id '8532749d-be68-4086-8a6f-7833ef59d7bc' does not have authorization to perform action 'Microsoft.Resources/subscriptions/resourcegroups/read' over scope '/subscriptions/****818e/resourcegroups/rg-pubg-oracle-azure' or the scope is invalid. If access was recently granted, please refresh your credentials.
+  Message: The client '0311****-****-****-****-********4767' with object id '8532****-****-****-****-********d7bc' does not have authorization to perform action 'Microsoft.Resources/subscriptions/resourcegroups/read' over scope '/subscriptions/****818e/resourcegroups/rg-pubg-oracle-azure' or the scope is invalid. If access was recently granted, please refresh your credentials.
 
 rbac proof complete

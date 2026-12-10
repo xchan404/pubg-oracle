@@ -9,6 +9,7 @@ For more information about RBAC roles in storage, visit https://learn.microsoft.
 In addition, setting the corresponding environment variables can avoid inputting credentials in your command. Please use --help to get more information about environment variable usage.
 GET with SAS      : 200   (expect 200)
 GET without SAS   : 409   (expect 403, private container)
+NOTE (annotation added 2026-12-10, not command output): 409 PublicAccessNotPermitted is the expected answer for a GET without SAS when public (anonymous) access is disabled on the storage account; the object is not readable, so this is not a failure.
 PUT with r-only SAS: 403   (expect 403)
 SAS (masked)      : se=2****
 
