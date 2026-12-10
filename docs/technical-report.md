@@ -86,6 +86,8 @@ Container storage vs Docker volumes vs EBS: a container's writable layer disappe
 | T7 AWS CLI across EC2, EBS, S3 + script | PASS | 2026-12-10 |
 | T8 Stop api → diagnose → recover | PASS | 2026-12-10 |
 
+**Demo video and the live site:** the bonus demo video (`artifacts/video/mcp-demo.mp4`) was recorded on 2026-12-05, before `POST /evaluate` required authentication; beat 1 (`10.00–67.76 s`) shows an anonymous browser evaluation. Since the 2026-12-10 deploy, anonymous calls return **401** (verified live, [gap1-market-500.md](evidence/gap1-market-500.md)); evaluation needs a Telegram sign-in, the service token or the admin token. The video was not re-recorded.
+
 ## 8. Engineering decisions (summary)
 
 | # | Question | Choice | Key evidence |

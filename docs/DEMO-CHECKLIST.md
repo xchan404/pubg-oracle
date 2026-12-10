@@ -4,6 +4,8 @@ Tick-box list in recording order. Each scene is tied to a real feature in the re
 
 ---
 
+> **Video vs live site (2026-12-10):** the demo video `artifacts/video/mcp-demo.mp4` was recorded on 2026-12-05, before `POST /evaluate` required authentication. Beat 1 (`10.00–67.76 s`) shows an anonymous browser evaluation (fair value 6,500 EGP, still `artifacts/verify/frame-02-beat1-app.png`). Since the 2026-12-10 deploy, anonymous calls to `/evaluate` return **401**; it now needs a Telegram sign-in, the service token (mcp, bot) or the admin token ([docs/evidence/gap1-market-500.md](evidence/gap1-market-500.md)). The video was not re-recorded.
+
 ## Pre-Flight (Off Camera)
 
 - [ ] **Update DuckDNS first (after every lab start):** get the current IP (`aws ec2 describe-instances --instance-ids i-0a52583fd325b9e87 --query 'Reservations[0].Instances[0].PublicIpAddress' --output text`) and point `pubgoracle.duckdns.org` (no hyphen) at it; check with `nslookup pubgoracle.duckdns.org`. Last done 2026-12-04 14:26 UTC → `32.202.17.167`, HTTPS verified.
