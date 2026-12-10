@@ -80,6 +80,10 @@ def _fill_missing_items(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+class DatasetUnavailable(FileNotFoundError):
+    """The parsed listings CSV is not present (e.g. a fresh deployment)."""
+
+
 def load_market_dataframe(force_refresh: bool = False) -> pd.DataFrame:
     """
     Returns listings with parsed features + posted_at timestamps.
@@ -97,7 +101,7 @@ def load_market_dataframe(force_refresh: bool = False) -> pd.DataFrame:
             return _CACHE
 
     if not CSV_PATH.exists():
-        raise FileNotFoundError(f"Parsed dataset not found: {CSV_PATH}")
+        raise DatasetUnavailable(f"Parsed dataset not found: {CSV_PATH}")
 
     df = pd.read_csv(CSV_PATH, low_memory=False)
 

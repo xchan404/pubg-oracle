@@ -19,7 +19,7 @@ from typing import Optional  # noqa: F401 - used in route signatures below
 import uvicorn
 from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -233,7 +233,7 @@ async def evaluate_account(request: AccountRequest):
 
 # ─── Market Trends & Analytics Endpoints ─────────────────────
 from intelligence.item_index import build_item_index, get_item_card
-from intelligence.market_data import load_market_dataframe
+from intelligence.market_data import DatasetUnavailable, load_market_dataframe
 from intelligence.repost_engine import get_listing_timeline, get_repost_summary
 from intelligence.trends import MarketTrendsEngine
 from intelligence.trust import compute_channel_trust
@@ -253,6 +253,15 @@ def _get_intel(name: str, builder):
     if name not in _intel_cache:
         _intel_cache[name] = builder(load_market_dataframe())
     return _intel_cache[name]
+
+@app.exception_handler(DatasetUnavailable)
+async def _dataset_unavailable(_request, exc: DatasetUnavailable):
+    """Market analytics need the parsed listings CSV; say so instead of a 500."""
+    return JSONResponse(status_code=503, content={
+        "detail": "Market dataset is not loaded on this deployment.",
+        "dataset_available": False,
+    })
+
 
 @app.get("/market/summary")
 def get_market_summary():
@@ -332,10 +341,12 @@ def get_single_item_index(item_id: str):
 @app.get("/market/channels/trust")
 def get_channel_trust_ranking():
     """Trust scores per channel: scam signals, spam ratio, repost flooding."""
-    def builder(df):
-        result = compute_channel_trust(df)
-        return result
-    return _get_intel("trust", builder)
+    try:
+        result = _get_intel("trust", compute_channel_trust)
+    except DatasetUnavailable:
+        return {"channels": [], "dataset_available": False,
+                "method": "no parsed dataset loaded on this deployment"}
+    return {**result, "dataset_available": True}
 
 
 # ─── MLOps Endpoints ────────────────────────

@@ -58,24 +58,49 @@ class MarketTrendsEngine:
         self._df = None
 
     @property
+    def dataset_available(self) -> bool:
+        return self._df is not None or os.path.exists(self.csv_path)
+
+    @property
     def df(self) -> pd.DataFrame:
         if self._df is None:
+            if not os.path.exists(self.csv_path):
+                # Not cached: the CSV may be uploaded later without a restart.
+                from intelligence.market_data import DatasetUnavailable
+                raise DatasetUnavailable(f"Parsed dataset not found: {self.csv_path}")
             self._df = pd.read_csv(self.csv_path, low_memory=False)
         return self._df
 
     def get_market_summary(self) -> dict[str, Any]:
-        """Returns a high-level market overview."""
+        """Returns a high-level market overview (zeros when no dataset is loaded)."""
+        if not self.dataset_available:
+            return {
+                "dataset_available": False,
+                "total_listings": 0,
+                "priced_listings": 0,
+                "price_detection_rate": None,
+                "avg_price_egp": None,
+                "median_price_egp": None,
+                "min_price_egp": None,
+                "max_price_egp": None,
+                "channels_count": 0,
+                "channels": {},
+            }
         data = self.df
         priced = data[data['price_egp'].notna() & (data['price_egp'] > 0)]
 
+        def _r(v):
+            return None if pd.isna(v) else round(float(v), 0)
+
         return {
+            "dataset_available": True,
             "total_listings": len(data),
             "priced_listings": len(priced),
-            "price_detection_rate": round(len(priced) / len(data) * 100, 1),
-            "avg_price_egp": round(priced['price_egp'].mean(), 0),
-            "median_price_egp": round(priced['price_egp'].median(), 0),
-            "min_price_egp": round(priced['price_egp'].min(), 0),
-            "max_price_egp": round(priced['price_egp'].max(), 0),
+            "price_detection_rate": round(len(priced) / len(data) * 100, 1) if len(data) else None,
+            "avg_price_egp": _r(priced['price_egp'].mean()),
+            "median_price_egp": _r(priced['price_egp'].median()),
+            "min_price_egp": _r(priced['price_egp'].min()),
+            "max_price_egp": _r(priced['price_egp'].max()),
             "channels_count": data['channel_username'].nunique(),
             "channels": data['channel_username'].value_counts().head(10).to_dict(),
         }
