@@ -1,6 +1,6 @@
 # Codex CLI MCP Connection Setup & Evidence
 
-**Status:** **NOT DONE** *(requires Mohamed's Codex login/session against live HTTPS)*
+**Status:** **DONE** (2026-12-05) — `codex exec -m gpt-5.6-luna` called `list_my_alert_rules`, `list_recent_deals` and `evaluate_listing` on the live server; all three `(completed)`, `fair_value_egp 5380`. Transcript: [codex-run.txt](codex-run.txt) (lines 48–53, 74); screenshots: [../../screenshots/codex-01-mcp-list.png](../../screenshots/codex-01-mcp-list.png), [codex-02-tool-call.png](../../screenshots/codex-02-tool-call.png); video beat 8 of `artifacts/video/mcp-demo.mp4`.
 **Goal:** Register the live PUBG Oracle MCP server in Codex CLI using an environment-variable Bearer token and verify tool calls.
 **Endpoint:** `https://pubgoracle.duckdns.org/mcp`
 

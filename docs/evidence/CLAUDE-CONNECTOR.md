@@ -5,6 +5,10 @@
 **Alternative Path:** **Claude Web Custom Connector** (`claude.ai`)  
 **Endpoint:** `https://pubgoracle.duckdns.org/mcp`
 
+## Claude app connector check (2026-12-10 12:41 UTC)
+
+From a Claude app session with the PUBG Oracle connector enabled (same server, `https://pubgoracle.duckdns.org/mcp`), two tools were called live after the final-gap deploy: `evaluate_listing(text="level 77 glacier m416 max mummy mclaren", asking_price=18500)` → `fair_value_egp 8000`, `OVERPRICED`, range `2654 - 13346 EGP`; `get_market_summary()` → `dataset_available: false`, `total_listings 0`. Recorded in [gap1-market-500.md](gap1-market-500.md#live-verification-on-ec2-after-the-deploy-2026-12-10-1240-1241-utc-final-gaps-ad7df10). No screenshot of the claude.ai connector settings page exists yet.
+
 ## Which Token Role to Use
 
 - Use a **`read` token** (`role: "read"`) for normal Claude exploration and listing evaluation: it grants access to the 5 read-only tools (`evaluate_listing`, `get_market_summary`, `get_item_price`, `list_recent_deals`, `list_my_alert_rules`) while blocking `set_alert_rule` and `delete_alert_rule` on the server.

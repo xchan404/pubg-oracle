@@ -1,5 +1,0 @@
-marker file on live /data after loss : missing
-marker table on live db after loss   : f (f = table absent)
-marker file on restored /restore     : present
-sha256 restored marker               : bdb19517530d0bcda2f9c7a758fa6e4f788df03fb3003d93147394f2270e9fb6
-restored marker contents             : marker-note before-snapshot-20261205T135716Z

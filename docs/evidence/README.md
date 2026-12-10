@@ -8,9 +8,9 @@
 | [MCP-AUTH.md](MCP-AUTH.md) | Live HTTPS MCP auth, RBAC, port isolation, Caddy 403 checks (`a`–`g`) | **DONE** (2026-11-30) — [aws-evidence/](../aws-evidence/) |
 | [T6b.md](T6b.md) | External connect to DB port 5432 → timeout | **DONE** (2026-12-04) — timed out, see [postgres/06](../aws-evidence/postgres/06-isolation-outside.md) |
 | [T6c.md](T6c.md) | SSH from unauthorized IP (mobile hotspot) → timeout | **DONE** (2026-12-04) — timed out |
-| [AGENT-RUN.md](AGENT-RUN.md) | In-app AI agent run with real LLM key | NOT DONE (`LLM_API_KEY` not yet set on EC2) |
-| [CLAUDE-CONNECTOR.md](CLAUDE-CONNECTOR.md) | Claude custom connector setup and tool calls | NOT DONE |
-| [CODEX.md](CODEX.md) | Codex CLI MCP connection and tool calls | NOT DONE |
+| [AGENT-RUN.md](AGENT-RUN.md) | In-app AI agent run with real LLM key | **DONE** (2026-12-10 live transcript; 2026-12-05 video) — 7 tools discovered, `evaluate_listing` → `set_alert_rule` |
+| [CLAUDE-CONNECTOR.md](CLAUDE-CONNECTOR.md) | Claude custom connector setup and tool calls | **DONE** (Claude Code CLI 2026-12-05/10; Claude app connector call 2026-12-10) |
+| [CODEX.md](CODEX.md) | Codex CLI MCP connection and tool calls | **DONE** (2026-12-05) — 3 tools `(completed)`, [codex-run.txt](codex-run.txt) |
 
 ## Related
 
