@@ -400,14 +400,16 @@ Run `python -m pytest -q` — **242 passed, 11 skipped** (2026-12-04, Python 3.1
 
 ## Team and contributions
 
-| Name | Student ID | Role | Main areas | Commits/PRs (link) |
-|---|---|---|---|---|
-| Mohamed Soliman | 23101462 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
-| Ahmed Ebrahem | 23102354 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
-| Mahmoud Emad | 23101474 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
-| Kareem Mahmoud | 22101408 | TODO(Mohamed): fill role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
-| TODO(Mohamed): name | TODO(Mohamed): ID | TODO(Mohamed): role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
-| TODO(Mohamed): name | TODO(Mohamed): ID | TODO(Mohamed): role | TODO(Mohamed): fill areas | TODO(Mohamed): commits/PRs link |
+| Name | Student ID | Lead area | Area artefacts (see [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)) |
+|---|---|---|---|
+| Mohamed Soliman | 23101462 | Docker & deployment | Dockerfile, Compose files, Caddy, PostgreSQL migration (PR #1) |
+| Ahmed Ebrahem | 23102354 | AWS compute & networking | VPC/subnets/SG/EC2 evidence, T6 |
+| Mahmoud Emad | 23101474 | Solution architect & researcher | architecture diagram, decision records |
+| Kareem Mahmoud | 23101440 | Identity & storage | EBS/S3 evidence, backups, IAM matrix, T4/T5 |
+| Youssef Ahmed Saad | 23101507 | Automation & cost | `scripts/aws/`, T7, cost table |
+| Ahmed Fadlallah | 22101408 | Testing & documentation | tests, evidence index, README, technical report |
+
+All commits in git history are under Mohamed Soliman's identities; the other members' individual work is not recorded in git (details and the note in [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)).
 
 ## Contribution log & AI assistance
 
