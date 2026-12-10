@@ -19,3 +19,9 @@ htmlcov
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# Not needed inside the image (docs, recordings, archives): smaller build context
+docs/
+artifacts/
+archive/
+*.bundle
