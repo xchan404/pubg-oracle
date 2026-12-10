@@ -1,6 +1,12 @@
 # Codex CLI MCP Connection Setup & Evidence
 
-**Status:** **DONE** (2026-12-05). Two Codex runs against the live server are recorded:
+**Result: PASS** — Codex CLI used the live PUBG Oracle MCP server on 2026-12-05: `codex-run.txt` lines 48–53 show `list_my_alert_rules`, `list_recent_deals` and `evaluate_listing` all `(completed)` (line 74: `fair_value_egp 5380.0`); video beat 8 at `330.88–410.24 s` of `mcp-demo.mp4` shows `list_my_alert_rules` and `evaluate_listing` `(completed)`.
+
+**Goal:** register the live server in Codex CLI with an environment-variable Bearer token and call its tools. **Endpoint:** `https://pubgoracle.duckdns.org/mcp`.
+
+## Evidence
+
+Two Codex runs against the live server are recorded:
 
 | Evidence | Tool calls Codex made (as shown) |
 |---|---|
@@ -9,8 +15,6 @@
 | [screenshots/codex-01-mcp-list.png](../../screenshots/codex-01-mcp-list.png), [codex-02-tool-call.png](../../screenshots/codex-02-tool-call.png) | `[mcp_servers.pubgoracle]` with `bearer_token_env_var`, `codex mcp get pubgoracle`; a `codex exec` run calling `list_my_alert_rules` and `evaluate_listing` |
 
 Both transcripts also show Codex's own `403 Forbidden` reconnects to `wss://chatgpt.com/backend-api/codex/responses` before it fell back to HTTPS; these are Codex-to-OpenAI errors, not errors from the PUBG Oracle server. Whether `/mcp` in the interactive Codex TUI listed the tools: **not captured** (the evidence uses `codex mcp get` and `codex exec`).
-**Goal:** Register the live PUBG Oracle MCP server in Codex CLI using an environment-variable Bearer token and verify tool calls.
-**Endpoint:** `https://pubgoracle.duckdns.org/mcp`
 
 ## Command (Verified Against Installed `codex mcp add --help`)
 
@@ -46,29 +50,3 @@ Use a **`read`** token for read-only analysis (`evaluate_listing`, `get_market_s
 2. Ask Codex:
    > "Use pubgoracle to get the market summary and list my alert rules."
 3. Screenshot `config.toml` (only `bearer_token_env_var = "MCP_TOKEN"` visible), `/mcp` output, and the chat tool invocation.
-
-## Actual Result
-
-### Config set up?
-
-TODO(Mohamed): yes/no
-
-### Tools discovered via /mcp?
-
-TODO(Mohamed): paste the /mcp output
-
-### Chat with tool calls
-
-TODO(Mohamed): paste or screenshot the chat showing tool invocations and results
-
-## Date / Time
-
-TODO(Mohamed): fill date and time
-
-## Screenshots
-
-TODO(Mohamed): list screenshot filenames (e.g. `codex-mcp-list.png`, `codex-tools-call.png`)
-
-## Pass / Fail
-
-TODO(Mohamed): PASS or FAIL
