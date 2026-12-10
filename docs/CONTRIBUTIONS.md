@@ -7,12 +7,14 @@ Updated 2026-12-10 from `git shortlog -sne --all` and `git log`. Lead areas and 
 ```text
 $ git log --all --format='%an' | sort | uniq -c
      50 Mohamed Habib
-     15 Mohamed Soliman
-      3 Xchan
+     33 Mohamed Soliman
+      5 Xchan
       6 oracle-dev
+$ git log --all --oneline | wc -l
+94
 ```
 
-**Honest note.** All 74 commits in the repository were made under Mohamed Soliman's own identities (`Mohamed Habib`, `Mohamed Soliman`, the GitHub account `Xchan` for squash merges, and the early generic `oracle-dev`). No commit is authored by another team member, and the repository contains no file that records who did which task. The table below therefore lists, for each member, their **lead area** (as assigned by the team) and the **commits and evidence files that belong to that area**. It does **not** claim that the member authored those commits: git shows one author. The members' own contributions outside git (reviews, testing sessions, AWS console work, report writing) are **not verifiable from the repository** and must be added by the members themselves, with their own commits, before submission.
+**Honest note.** All 94 commits in the repository (all branches, counted on 2026-12-10) were made under Mohamed Soliman's own identities (`Mohamed Habib`, `Mohamed Soliman`, the GitHub account `Xchan` for squash merges, and the early generic `oracle-dev`). No commit is authored by another team member, and the repository contains no file that records who did which task. The table below therefore lists, for each member, their **lead area** (as assigned by the team) and the **commits and evidence files that belong to that area**. It does **not** claim that the member authored those commits: git shows one author. The members' own contributions outside git (reviews, testing sessions, AWS console work, report writing) are **not verifiable from the repository** and must be added by the members themselves, with their own commits, before submission.
 
 ## Team, lead areas and the repository artefacts of each area
 
@@ -25,7 +27,9 @@ $ git log --all --format='%an' | sort | uniq -c
 | Youssef Ahmed Saad | 23101507 | Automation & cost | AWS CLI scripts `scripts/aws/*.sh` (`679e71a`, `cd6da51`, `e35b9b4`, `f80ce6d`); T7 `docs/aws-evidence/tests/T7.md`; cost table in `docs/technical-report.md` | none (not verifiable) |
 | Ahmed Fadlallah | 22101408 | Testing & documentation | test suite `tests/` (e.g. `a08f822` market regression tests, `7eb58b2`); evidence `docs/aws-evidence/tests/`, `docs/evidence/test-matrix.md`; README, `docs/DEPLOYMENT.md`, `docs/technical-report.md` | none (not verifiable) |
 
-**ID check:** an earlier README version listed Kareem Mahmoud with `22101408`; the team list of 2026-12-10 gives Kareem `23101440` and Ahmed Fadlallah `22101408`. This file uses the 2026-12-10 list; confirm before submission.
+**Student IDs:** confirmed by the team on 2026-12-10.
+
+**Commit SHAs** in the table are commits on the feature branches (`postgres-migration`, `final-gaps`, `azure-bonus`), which are kept on GitHub; `main` received them as squash merges: PR #1 `4d3bae2`, PR #2 `bdbfa5c`, PR #3 `1949915`, PR #4 `0b7b481`, PR #5 `e10ef4d`.
 
 ## AI assistance
 
