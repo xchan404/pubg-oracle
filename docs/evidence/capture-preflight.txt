@@ -1,0 +1,99 @@
+﻿# Capture Preflight — Live Server Verification
+Date: 2026-12-05 16:49:19 +02:00
+Server: https://pubgoracle.duckdns.org
+
+## DNS A Record
+
+Name                                           Type   TTL   Section    IPAddress                                
+----                                           ----   ---   -------    ---------                                
+pubgoracle.duckdns.org                         A      60    Answer     3.85.110.43                              
+
+
+
+
+## 1. GET /healthz
+HTTP/1.1 200 OK
+Alt-Svc: h3=":443"; ma=2592000
+Content-Length: 15
+Content-Type: application/json
+Date: Sat, 05 Dec 2026 14:49:20 GMT
+Server: uvicorn
+Vary: Origin
+Via: 1.1 Caddy
+
+{"status":"ok"}
+
+
+## 2. POST /mcp (no token -> 401)
+HTTP/1.1 401 Unauthorized
+Alt-Svc: h3=":443"; ma=2592000
+Content-Length: 63
+Content-Type: application/json
+Date: Sat, 05 Dec 2026 14:49:21 GMT
+Server: uvicorn
+Via: 1.1 Caddy
+Www-Authenticate: Bearer
+
+{"error":"unauthorized","detail":"Valid Bearer token required"}
+
+
+## 3. POST /mcp (wrong token -> 401)
+HTTP/1.1 401 Unauthorized
+Alt-Svc: h3=":443"; ma=2592000
+Content-Length: 63
+Content-Type: application/json
+Date: Sat, 05 Dec 2026 14:49:21 GMT
+Server: uvicorn
+Via: 1.1 Caddy
+Www-Authenticate: Bearer
+
+{"error":"unauthorized","detail":"Valid Bearer token required"}
+
+
+## 4. POST /mcp initialize (claude read token redacted)
+HTTP/1.1 200 OK
+Alt-Svc: h3=":443"; ma=2592000
+Cache-Control: no-cache, no-transform
+Content-Type: text/event-stream
+Date: Sat, 05 Dec 2026 14:49:22 GMT
+Server: uvicorn
+Via: 1.1 Caddy
+X-Accel-Buffering: no
+Transfer-Encoding: chunked
+
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"tools":{"listChanged":false}},"instructions":"PUBG Oracle MCP server for evaluating PUBG Mobile account listings, querying market prices and recent deals, and managing per-user deal alert rules.","protocolVersion":"2024-11-05","serverInfo":{"name":"pubg-oracle","version":""}}}
+
+
+
+## 5. POST /mcp tools/list (claude read token redacted)
+HTTP/1.1 200 OK
+Alt-Svc: h3=":443"; ma=2592000
+Cache-Control: no-cache, no-transform
+Content-Type: text/event-stream
+Date: Sat, 05 Dec 2026 14:49:22 GMT
+Server: uvicorn
+Via: 1.1 Caddy
+X-Accel-Buffering: no
+Transfer-Encoding: chunked
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"tools":[{"annotations":{"destructiveHint":false,"openWorldHint":false,"readOnlyHint":true},"description":"Evaluate a PUBG Mobile account listing text (Arabic or English) and return the estimated fair value in EGP, expected price range, deal verdict, detected items, and account security/transferability report.","inputSchema":{"properties":{"text":{"description":"Raw PUBG account listing description text (1 to 5000 chars).","maxLength":5000,"minLength":1,"title":"Text","type":"string"},"asking_price":{"anyOf":[{"maximum":10000000.0,"minimum":0,"type":"number"},{"type":"null"}],"default":null,"description":"Optional seller asking price in EGP (0 to 10,000,000).","title":"Asking Price"}},"required":["text"],"type":"object","title":"evaluate_listingArguments"},"name":"evaluate_listing","outputSchema":{"type":"object","additionalProperties":true,"title":"evaluate_listingDictOutput"}},{"annotations":{"destructiveHint":false,"openWorldHint":false,"readOnlyHint":true},"description":"Get high-level PUBG account market overview: total indexed listings, average/median prices in EGP, and channel breakdown.","inputSchema":{"properties":{},"type":"object","title":"get_market_summaryArguments"},"name":"get_market_summary","outputSchema":{"type":"object","additionalProperties":true,"title":"get_market_summaryDictOutput"}},{"annotations":{"destructiveHint":false,"openWorldHint":false,"readOnlyHint":true},"description":"Look up the hedonic market price index card (EGP uplift vs comparable listings) for a canonical item ID such as 'glacier_m416', 'mummy_outfit', or 'joker_fox_m416'.","inputSchema":{"properties":{"item_id":{"description":"Canonical item identifier (alphanumeric, underscores, or hyphens).","maxLength":80,"minLength":1,"pattern":"^[a-zA-Z0-9_\\-]+$","title":"Item Id","type":"string"}},"required":["item_id"],"type":"object","title":"get_item_priceArguments"},"name":"get_item_price","outputSchema":{"type":"object","additionalProperties":true,"title":"get_item_priceDictOutput"}},{"annotations":{"destructiveHint":false,"openWorldHint":false,"readOnlyHint":true},"description":"List the most recent live deals pushed to the PUBG Oracle deals hub (1 to 50).","inputSchema":{"properties":{"limit":{"default":10,"description":"Maximum number of recent deals to return (1-50).","maximum":50,"minimum":1,"title":"Limit","type":"integer"}},"type":"object","title":"list_recent_dealsArguments"},"name":"list_recent_deals","outputSchema":{"type":"object","additionalProperties":true,"title":"list_recent_dealsDictOutput"}},{"annotations":{"destructiveHint":false,"openWorldHint":false,"readOnlyHint":true},"description":"List deal alert rules owned by the authenticated caller (scoped automatically by token).","inputSchema":{"properties":{},"type":"object","title":"list_my_alert_rulesArguments"},"name":"list_my_alert_rules","outputSchema":{"type":"object","additionalProperties":true,"title":"list_my_alert_rulesDictOutput"}},{"annotations":{"destructiveHint":false,"idempotentHint":true,"openWorldHint":false,"readOnlyHint":false},"description":"Create or update a personal PUBG deal alert rule (requires write token). Scoped automatically to the authenticated user. Use to alert on similar items below max_price_egp or above min_profit_egp.","inputSchema":{"properties":{"name":{"description":"Short rule name (1-80 chars).","maxLength":80,"minLength":1,"title":"Name","type":"string"},"max_price_egp":{"description":"Maximum asking/fair price in EGP to alert on.","exclusiveMinimum":0,"maximum":10000000.0,"title":"Max Price Egp","type":"number"},"item_keyword":{"default":"","description":"Optional skin/item keyword filter (e.g. 'glacier', 'mummy', 'mclaren').","maxLength":120,"title":"Item Keyword","type":"string"},"min_profit_egp":{"default":0.0,"description":"Minimum expected flip profit in EGP.","maximum":5000000.0,"minimum":0,"title":"Min Profit Egp","type":"number"},"enabled":{"default":true,"description":"Whether the alert rule is active.","title":"Enabled","type":"boolean"},"rule_id":{"anyOf":[{"minimum":1,"type":"integer"},{"type":"null"}],"default":null,"description":"Optional existing rule ID owned by you to update.","title":"Rule Id"}},"required":["name","max_price_egp"],"type":"object","title":"set_alert_ruleArguments"},"name":"set_alert_rule","outputSchema":{"type":"object","additionalProperties":true,"title":"set_alert_ruleDictOutput"}},{"annotations":{"destructiveHint":true,"idempotentHint":true,"openWorldHint":false,"readOnlyHint":false},"description":"Delete one of your own personal deal alert rules by rule_id (requires write token).","inputSchema":{"properties":{"rule_id":{"description":"ID of the alert rule owned by the authenticated user.","minimum":1,"title":"Rule Id","type":"integer"}},"required":["rule_id"],"type":"object","title":"delete_alert_ruleArguments"},"name":"delete_alert_rule","outputSchema":{"type":"object","additionalProperties":true,"title":"delete_alert_ruleDictOutput"}}]}}
+
+
+
+## 6. POST /mcp set_alert_rule with read token -> isError: true
+HTTP/1.1 200 OK
+Alt-Svc: h3=":443"; ma=2592000
+Cache-Control: no-cache, no-transform
+Content-Type: text/event-stream
+Date: Sat, 05 Dec 2026 14:49:23 GMT
+Server: uvicorn
+Via: 1.1 Caddy
+X-Accel-Buffering: no
+Transfer-Encoding: chunked
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Error executing tool set_alert_rule: Forbidden: user 'claude' has role 'read'; 'write' role required","type":"text"}],"isError":true}}
+
+

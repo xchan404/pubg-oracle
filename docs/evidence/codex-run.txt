@@ -1,0 +1,214 @@
+﻿codex.exe : Reading additional input from stdin...
+At line:4 char:13
++ $out = "" | & $codex exec --skip-git-repo-check -m gpt-5.6-luna "Use  ...
++             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Reading additional input from stdin...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OpenAI Codex v0.163.0-alpha.11
+--------
+workdir: C:\Users\n\Desktop\PUBG Accounts
+model: gpt-5.6-luna
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a246bd-1dde-7f70-bdd4-3fe73e054c65
+--------
+user
+Use the pubgoracle MCP tools (list_my_alert_rules, list_recent_deals, evaluate_listing) to check my alert rules, list 
+the 3 most recent deals, and evaluate 'level 75 glacier m416 max mummy asking 9500 EGP'. Report the exact tool outputs.
+2026-12-05T15:05:29.802824Z ERROR codex_api::endpoint::responses_websocket: failed to connect to websocket: HTTP 
+error: 403 Forbidden, url: wss://chatgpt.com/backend-api/codex/responses
+2026-12-05T15:05:29.897362Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when 
+AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", 
+resource_metadata=\"https://mcp.notion.com/.well-known/oauth-protected-resource/mcp\", scope=\"default\"" })
+2026-12-05T15:05:31.136709Z ERROR codex_api::endpoint::responses_websocket: failed to connect to websocket: HTTP 
+error: 403 Forbidden, url: wss://chatgpt.com/backend-api/codex/responses
+2026-12-05T15:05:31.356630Z ERROR codex_api::endpoint::responses_websocket: failed to connect to websocket: HTTP 
+error: 403 Forbidden, url: wss://chatgpt.com/backend-api/codex/responses
+ERROR: Reconnecting... 2/5
+2026-12-05T15:05:31.796833Z ERROR codex_api::endpoint::responses_websocket: failed to connect to websocket: HTTP 
+error: 403 Forbidden, url: wss://chatgpt.com/backend-api/codex/responses
+ERROR: Reconnecting... 3/5
+2026-12-05T15:05:32.692345Z ERROR codex_api::endpoint::responses_websocket: failed to connect to websocket: HTTP 
+error: 403 Forbidden, url: wss://chatgpt.com/backend-api/codex/responses
+ERROR: Reconnecting... 4/5
+2026-12-05T15:05:34.339823Z ERROR codex_api::endpoint::responses_websocket: failed to connect to websocket: HTTP 
+error: 403 Forbidden, url: wss://chatgpt.com/backend-api/codex/responses
+ERROR: Reconnecting... 5/5
+2026-12-05T15:05:37.504298Z ERROR codex_api::endpoint::responses_websocket: failed to connect to websocket: HTTP 
+error: 403 Forbidden, url: wss://chatgpt.com/backend-api/codex/responses
+warning: Falling back from WebSockets to HTTPS transport. unexpected status 403 Forbidden: Unknown error, url: 
+wss://chatgpt.com/backend-api/codex/responses
+codex
+I’m checking the available pubgoracle tools now, then I’ll run the three requested calls and reproduce their outputs 
+exactly.
+mcp: pubgoracle/list_my_alert_rules started
+mcp: pubgoracle/list_recent_deals started
+mcp: pubgoracle/evaluate_listing started
+mcp: pubgoracle/list_recent_deals (completed)
+mcp: pubgoracle/list_my_alert_rules (completed)
+mcp: pubgoracle/evaluate_listing (completed)
+codex
+`list_my_alert_rules`:
+```json
+{
+  "user_id": "claude",
+  "count": 0,
+  "rules": []
+}
+```
+
+`list_recent_deals`:
+```json
+{
+  "deals": []
+}
+```
+
+`evaluate_listing`:
+```json
+{
+  "fair_value_egp": 5380.0,
+  "price_range": "34 - 10726 EGP",
+  "asking_price": 9500.0,
+  "segment": "Capped: Max M4 + Anchors (Dynamic)",
+  "confidence": {
+    "score": "95%",
+    "label": "🟢 ثقة عالية (الموديل متأكد جداً من السعر)"
+  },
+  "detected_items": [
+    "glacier_m416"
+  ],
+  "highlighted_anchors": [
+    {
+      "name": "🔥 M416 Glacier (امفور تلجي) MAX",
+      "tier": "S+",
+      "icon": "🔥"
+    }
+  ],
+  "inventory": {
+    "account_level": 75,
+    "collection_level": null,
+    "mythics_count": null,
+    "guns_count": null,
+    "xsuits_count": null,
+    "cars_total": null,
+    "cars_mythic": null,
+    "conqueror_frames": null,
+    "prestige_score": 95,
+    "combo_multiplier": 1.0
+  },
+  "security": {
+    "trust_score": 50,
+    "risk_level": "MODERATE",
+    "verdict_arabic": "مخاطرة متوسطة - يوصى بالتأكد عبر وسيط معتمد 🟡",
+    "verified_links": [
+      "ربط قياسي عام"
+    ],
+    "warnings": [
+      "لم يتم ذكر تسليم عبر وسيط معتمد"
+    ],
+    "assurances": [],
+    "precautions": [
+      "قم بتغيير إيميل وكلمة سر الربط الداخلي فور الاستلام",
+      "تأكد من ربط رقم هاتفك وتفعيل التحقق بخطوتين (2FA)",
+      "لا تقم بتحويل الأموال إلا بعد تأكيد الاستلام من خلال وسيط معتمد"
+    ],
+    "signals": [
+      "ربط قياسي عام"
+    ]
+  },
+  "deal_verdict": "OVERPRICED",
+  "deal_explanation": "سعر مبالغ فيه! التقييم (5,380 ج.م) أقل من المطلوب (9,500 ج.م)",
+  "models_breakdown": {
+    "xgboost_estimate": 22609,
+    "lightgbm_estimate": 5423,
+    "catboost_estimate": 5314,
+    "note": "✅ القيمة النهائية مباشرة من الموديل"
+  }
+}
+```
+tokens used
+21,386
+`list_my_alert_rules`:
+```json
+{
+  "user_id": "claude",
+  "count": 0,
+  "rules": []
+}
+```
+
+`list_recent_deals`:
+```json
+{
+  "deals": []
+}
+```
+
+`evaluate_listing`:
+```json
+{
+  "fair_value_egp": 5380.0,
+  "price_range": "34 - 10726 EGP",
+  "asking_price": 9500.0,
+  "segment": "Capped: Max M4 + Anchors (Dynamic)",
+  "confidence": {
+    "score": "95%",
+    "label": "🟢 ثقة عالية (الموديل متأكد جداً من السعر)"
+  },
+  "detected_items": [
+    "glacier_m416"
+  ],
+  "highlighted_anchors": [
+    {
+      "name": "🔥 M416 Glacier (امفور تلجي) MAX",
+      "tier": "S+",
+      "icon": "🔥"
+    }
+  ],
+  "inventory": {
+    "account_level": 75,
+    "collection_level": null,
+    "mythics_count": null,
+    "guns_count": null,
+    "xsuits_count": null,
+    "cars_total": null,
+    "cars_mythic": null,
+    "conqueror_frames": null,
+    "prestige_score": 95,
+    "combo_multiplier": 1.0
+  },
+  "security": {
+    "trust_score": 50,
+    "risk_level": "MODERATE",
+    "verdict_arabic": "مخاطرة متوسطة - يوصى بالتأكد عبر وسيط معتمد 🟡",
+    "verified_links": [
+      "ربط قياسي عام"
+    ],
+    "warnings": [
+      "لم يتم ذكر تسليم عبر وسيط معتمد"
+    ],
+    "assurances": [],
+    "precautions": [
+      "قم بتغيير إيميل وكلمة سر الربط الداخلي فور الاستلام",
+      "تأكد من ربط رقم هاتفك وتفعيل التحقق بخطوتين (2FA)",
+      "لا تقم بتحويل الأموال إلا بعد تأكيد الاستلام من خلال وسيط معتمد"
+    ],
+    "signals": [
+      "ربط قياسي عام"
+    ]
+  },
+  "deal_verdict": "OVERPRICED",
+  "deal_explanation": "سعر مبالغ فيه! التقييم (5,380 ج.م) أقل من المطلوب (9,500 ج.م)",
+  "models_breakdown": {
+    "xgboost_estimate": 22609,
+    "lightgbm_estimate": 5423,
+    "catboost_estimate": 5314,
+    "note": "✅ القيمة النهائية مباشرة من الموديل"
+  }
+}
+```

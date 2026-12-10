@@ -301,7 +301,19 @@ Or inside Docker Compose (using `.env`):
 docker compose -f docker-compose.yml -f compose.aws.yaml --profile agent run --rm -e MCP_URL=https://pubgoracle.duckdns.org/mcp agent --demo
 ```
 
-### Connecting Claude (Custom Connector)
+### Connecting Claude (Claude Code CLI & Custom Connector)
+
+**Primary demo method — Claude Code CLI:**
+
+Store your read token outside the repository (e.g. `~/.pubgoracle/claude-read-token.txt`), add the server at `user` scope so no secret is written inside the repo, and verify connection:
+
+```powershell
+$tok = (Get-Content -Raw "$HOME\.pubgoracle\claude-read-token.txt").Trim()
+claude mcp add -s user --transport http pubgoracle https://pubgoracle.duckdns.org/mcp --header "Authorization: Bearer $tok"
+claude mcp list   # -> pubgoracle: https://pubgoracle.duckdns.org/mcp (HTTP) - ✓ Connected
+```
+
+**Alternative method — `claude.ai` Custom Connector (Web UI):**
 
 1. Open Claude → **Customize → Connectors → "+ Add" → "Add custom connector"**.
 2. Paste URL: `https://pubgoracle.duckdns.org/mcp` → click **Continue**.

@@ -1,0 +1,35 @@
+﻿[Script Info]
+Title: PUBG Oracle CSE363 Demo Captions
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Segoe UI,40,&H00FFFFFF,&H000000FF,&H000B0F17,&HD40B0F17,-1,0,0,0,100,100,0,0,3,12,0,2,70,70,26,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.30,0:00:05.00,Default,,0,0,0,,‫أهلاً بيكم في عرض مشروع ⁦PUBG Oracle⁩ لمادة ⁦CSE363⁩.‬
+Dialogue: 0,0:00:05.00,0:00:09.70,Default,,0,0,0,,‫بنستعرض ⁦MCP server⁩ عبر ⁦HTTPS⁩ مع ⁦AI Agent⁩ و ⁦Codex CLI⁩.‬
+Dialogue: 0,0:00:10.30,0:00:24.00,Default,,0,0,0,,‫أول خطوة: بنفتح الموقع الحقيقي على ⁦https://pubgoracle.duckdns.org⁩ ونختبر التقييم أونلاين.‬
+Dialogue: 0,0:00:24.00,0:00:38.00,Default,,0,0,0,,‫التطبيق بيرد فوراً بالسعر العادل وتقرير الأمان من حاوية الـ ⁦API⁩ خلف ⁦Caddy⁩.‬
+Dialogue: 0,0:00:38.00,0:00:53.00,Default,,0,0,0,,‫في الرسم المعماري: كل طلبات الـ ⁦MCP⁩ بتعدّي من ⁦Caddy HTTPS⁩ لبورت ⁦443⁩.‬
+Dialogue: 0,0:00:53.00,0:01:07.46,Default,,0,0,0,,‫حاوية الـ ⁦mcp⁩ داخل ⁦Docker⁩ ملهاش اتصال مباشر بـ ⁦PostgreSQL⁩ وبترجع عبر الـ ⁦API⁩.‬
+Dialogue: 0,0:01:08.06,0:01:26.76,Default,,0,0,0,,‫تاني خطوة: بنبعت طلب ⁦tools/list⁩ عبر ⁦Streamable HTTP⁩ بـ ⁦read token⁩.‬
+Dialogue: 0,0:01:26.76,0:01:47.46,Default,,0,0,0,,‫السيرفر بيرد بـ 7 أدوات بالـ ⁦input schemas⁩ وتحديد ⁦readOnlyHint⁩ لكل أداة.‬
+Dialogue: 0,0:01:48.06,0:02:03.76,Default,,0,0,0,,‫تالت خطوة (الأمان #1): بنبعت طلب ⁦initialize⁩ من غير ⁦Bearer token⁩.‬
+Dialogue: 0,0:02:03.76,0:02:19.46,Default,,0,0,0,,‫السيرفر بيرفض الطلب فوراً بحالة ⁦HTTP 401 Unauthorized⁩.‬
+Dialogue: 0,0:02:20.06,0:02:37.76,Default,,0,0,0,,‫رابع خطوة (الأمان #2): أي ⁦token⁩ غلط برضه بيترفض بـ ⁦HTTP 401⁩.‬
+Dialogue: 0,0:02:37.76,0:02:55.46,Default,,0,0,0,,‫وكمان نظام ⁦RBAC⁩ بيمنع ⁦read token⁩ من استدعاء ⁦set_alert_rule⁩ بـ ⁦Forbidden⁩.‬
+Dialogue: 0,0:02:56.06,0:03:13.76,Default,,0,0,0,,‫خامس خطوة: تشغيل الـ ⁦AI Agent⁩ جوه التطبيق باستخدام ⁦Groq⁩.‬
+Dialogue: 0,0:03:13.76,0:03:29.76,Default,,0,0,0,,‫الـ ⁦Agent⁩ بيكتشف الـ 7 أدوات ديناميكياً من الـ ⁦MCP endpoint⁩ بدون تعريف ثابت.‬
+Dialogue: 0,0:03:29.76,0:03:45.46,Default,,0,0,0,,‫بينفذ ⁦tool call loop⁩ لفحص التنبيهات والصفقات وتقييم الحساب ويلخص النتيجة.‬
+Dialogue: 0,0:03:46.06,0:04:03.76,Default,,0,0,0,,‫سادس خطوة: تشغيل ⁦python -m agent --demo⁩ لتنفيذ تعديل حقيقي.‬
+Dialogue: 0,0:04:03.76,0:04:19.76,Default,,0,0,0,,‫الأداة ⁦evaluate_listing⁩ بتحسب السعر العادل، بعدها ⁦set_alert_rule⁩ بتسجل التنبيه.‬
+Dialogue: 0,0:04:19.76,0:04:35.46,Default,,0,0,0,,‫النتيجة: تم تحديث قاعدة التنبيه ⁦Glacier Watch⁩ داخل ⁦PostgreSQL⁩.‬
+Dialogue: 0,0:04:36.06,0:04:53.76,Default,,0,0,0,,‫سابعاً ⁦Codex CLI⁩: ملف ⁦config.toml⁩ بيقرأ التوكن من ⁦MCP_TOKEN⁩ بدون حفظ أي سر.‬
+Dialogue: 0,0:04:53.76,0:05:23.76,Default,,0,0,0,,‫دلوقتي ⁦Codex⁩ بيتصل بنفس الـ ⁦MCP server⁩ على ⁦pubgoracle.duckdns.org/mcp⁩.‬
+Dialogue: 0,0:05:23.76,0:05:54.82,Default,,0,0,0,,‫⁦Codex⁩ نفذ ⁦list_my_alert_rules⁩ و ⁦evaluate_listing⁩ وعرض تقييم الحساب بنجاح.‬
+Dialogue: 0,0:05:55.42,0:06:04.82,Default,,0,0,0,,‫شكراً للمشاهدة — الكود على ⁦GitHub⁩ والسيرفر شغال لايف على ⁦pubgoracle.duckdns.org⁩.‬
