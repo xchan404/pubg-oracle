@@ -37,14 +37,14 @@
 
 | Test | Goal | Result | Evidence |
 |---|---|---|---|
-| T1 | Reachability — evaluate account returns estimate | PASS (2026-11-26, SQLite design, not re-run) | tests/T1.md |
+| T1 | Reachability — dashboard + evaluate over HTTPS | PASS — re-run 2026-12-10 | tests/T1.md |
 | T2 | Container cooperation — db + api healthy, api ↔ db over Compose network, MCP → api → db write | PASS (bot BLOCKED on creds) — re-run 2026-12-04 | tests/T2.md |
 | T3 | Persistence — PostgreSQL record survives recreate of db and api and an EC2 stop/start | PASS — re-run 2026-12-04 | tests/T3.md |
-| T4 | Storage protection — S3 versioning + presigned URL + public denied | PASS (2026-11-26, not re-run; S3 unchanged) | tests/T4.md |
+| T4 | Storage protection — S3 versioning, prior version read, presigned URL, public denied | PASS — re-run 2026-12-10 | tests/T4.md |
 | T5 | Recovery — EBS snapshot of running PostgreSQL restored + pg_dump/S3 restore | PASS — re-run 2026-12-04 | tests/T5.md |
 | T6 | Security — allowed api → db:5432 and 443; blocked 5432, 8000, 8001 (timeouts); IAM deny/allow | PASS — re-run 2026-12-04, incl. T6c from a phone hotspot | tests/T6.md, tests/T6c.md |
-| T7 | Automation — three AWS scripts | PASS (2026-11-26, not re-run; `scripts/backup_pg.sh` added and run 2026-12-04) | tests/T7.md |
-| T8 | Operational failure — stop/start api, system recovers | PASS (2026-11-26, SQLite design, not re-run; a real memory incident and its recovery on 2026-12-04 is in postgres/README.md) | tests/T8.md |
+| T7 | Automation — CLI across EC2, EBS, S3 + reusable script with error handling | PASS — re-run 2026-12-10 | tests/T7.md |
+| T8 | Operational failure — stop api, diagnose (502, Caddy log, inspect), recover | PASS — re-run 2026-12-10 | tests/T8.md |
 
 ## Bonus Part 2 — Live HTTPS, SG & MCP Verification (2026-11-30)
 

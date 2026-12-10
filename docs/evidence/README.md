@@ -1,5 +1,7 @@
 # Evidence Index — Bonus Part 2 (MCP, Agent, Connectors)
 
+**Core tests T1–T8 (one table, 2026-12-10):** [test-matrix.md](test-matrix.md). R6 measured comparison: [r6-improvements.md](r6-improvements.md). `/market` 500 fix: [gap1-market-500.md](gap1-market-500.md).
+
 | Evidence File | Description | Status |
 |---------------|-------------|--------|
 | [DEPLOYMENT.md](DEPLOYMENT.md) | EC2 + SG + EBS + Caddy HTTPS deployment (`pubgoracle.duckdns.org`, `3.88.249.194`) | **DONE** (2026-11-30) — [security-group.txt](../aws-evidence/security-group.txt), [deploy.txt](../aws-evidence/deploy.txt) |
