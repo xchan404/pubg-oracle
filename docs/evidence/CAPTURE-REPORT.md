@@ -1,9 +1,9 @@
 # Capture Report — PUBG Oracle MCP Bonus Evidence
 
-**Date:** 2026-12-05 (EET / UTC+2)  
-**Branch / Commit:** `azure-bonus` / `7eb3798`  
-**Live Server:** `https://pubgoracle.duckdns.org` (`3.85.110.43`, EC2 `i-0a52583fd325b9e87`)  
-**Status:** **PARTIAL** (Preflight, Codex CLI, Live App, In-App Agent, Auth/RBAC rejections, 6-minute Demo Video without Beat 7, and Claude Code `claude mcp list` ✓ Connected capture are complete; Claude Code prompt execution & Beat 7 video insertion remain NOT DONE due to Anthropic account quota limit: `You've hit your limit · resets Dec 7, 11am (Africa/Cairo)`)
+**Date:** 2026-12-05 (initial capture) & 2026-12-10 (Beat 7 completion after Claude quota reset)  
+**Branch / Commit:** Local MCP evidence update on branch `azure-bonus` (HEAD `196aab1`)  
+**Live Server:** `https://pubgoracle.duckdns.org` (re-verified live on `44.202.62.226`, EC2 `i-0a52583fd325b9e87`)  
+**Status:** **COMPLETE** (All 8 beats recorded live against `https://pubgoracle.duckdns.org`, all 5 Claude/Codex screenshots verified at `1920x1080`, and final `mcp-demo.mp4` rebuilt cleanly at `420.27s` / `7.00 min` with burned-in RTL Egyptian Arabic captions)
 
 ---
 
@@ -29,12 +29,12 @@
 | [screenshots/codex-01-mcp-list.png](../../screenshots/codex-01-mcp-list.png) | **DONE** | `1920x1080` PNG (`52 KB`+) showing `[mcp_servers.pubgoracle]` (`bearer_token_env_var = "MCP_TOKEN"`) and `codex mcp get pubgoracle`. |
 | [screenshots/codex-02-tool-call.png](../../screenshots/codex-02-tool-call.png) | **DONE** | `1920x1080` PNG showing live `codex exec` calling `list_my_alert_rules` & `evaluate_listing` (`5380 EGP`, `OVERPRICED`). |
 | [screenshots/claude-01-mcp-list.png](../../screenshots/claude-01-mcp-list.png) | **DONE** | `1920x1080` PNG (`52,054` bytes) showing `claude mcp list` → `pubgoracle: https://pubgoracle.duckdns.org/mcp (HTTP) - ✓ Connected` (`Claude Code 2.1.83`). |
-| `screenshots/claude-02-tool-call.png` | **NOT DONE** | Auth succeeded, but Anthropic API returned usage quota limit: `You've hit your limit · resets Dec 7, 11am (Africa/Cairo)` (both default & `--model haiku`). |
-| `screenshots/claude-03-answer.png` | **NOT DONE** | Same `You've hit your limit · resets Dec 7, 11am (Africa/Cairo)` quota block. |
-| `artifacts/raw/beat7-claude.webm` | **NOT DONE** | Not recorded due to Claude account usage limit (`resets Dec 7, 11am (Africa/Cairo)`). |
-| `artifacts/video/mcp-demo.mp4` | **PARTIAL** | `1920x1080`, `h264`, `30 fps`, `aac`, **`365.14s` (`6.09 min`)**, `13,985,202` bytes, burned-in RTL Egyptian Arabic captions — complete for Intro, Beats 1–6, Beat 8, and Outro; **NOT rebuilt with Beat 7** because Beat 7 could not run cleanly without mocking. |
-| `artifacts/video/captions.ass` | **DONE** | UTF-8-BOM ASS subtitle track with Unicode RTL embedding (`\u202b...\u202c`) + LTR isolation (`\u2066...\u2069`) for technical terms. |
-| `artifacts/verify/frame-*.png` | **DONE** | 10 visual check frames extracted across `mcp-demo.mp4` and visually verified. |
+| [screenshots/claude-02-tool-call.png](../../screenshots/claude-02-tool-call.png) | **DONE** | `1920x1080` PNG showing live Claude Code CLI (`claude-sonnet-4-6`) invoking `pubgoracle/list_my_alert_rules`, `pubgoracle/list_recent_deals`, and `pubgoracle/evaluate_listing` over HTTPS (`completed`). |
+| [screenshots/claude-03-answer.png](../../screenshots/claude-03-answer.png) | **DONE** | `1920x1080` PNG showing Claude Code CLI final 4-bullet summary (`OVERPRICED`, `5,380 EGP` vs `9,500 EGP` ask, trust `50/100`, `result: success in 8.9s`). |
+| `artifacts/raw/beat7-claude.webm` | **DONE** | `1920x1080`, `55.12s`, `5,641,314` bytes, live unbuffered Claude Code MCP run over ConPTY + `xterm.js`. |
+| `artifacts/video/mcp-demo.mp4` | **DONE** | `1920x1080`, `h264`, `30 fps`, `aac`, **`420.27s` (`7.00 min`)**, `15,184,116` bytes, burned-in RTL Egyptian Arabic captions — complete across Intro, all **8 beats**, and Outro. |
+| `artifacts/video/captions.ass` | **DONE** | UTF-8-BOM ASS subtitle track with Unicode RTL embedding (`\u202b...\u202c`) + LTR isolation (`\u2066...\u2069`) for technical terms across Intro, Beats 1–8, and Outro. |
+| `artifacts/verify/frame-*.png` | **DONE** | 11 visual check frames extracted across `mcp-demo.mp4` (`frame-01-intro.png` through `frame-11-outro.png`) and visually verified. |
 | [screenshots/INDEX.md](../../screenshots/INDEX.md) | **DONE** | Updated screenshot & verification frame inventory. |
 
 ---
@@ -48,16 +48,15 @@
 - [x] **Beat 4 (`139.76–175.76s`):** Wrong token rejected with `401 Unauthorized`, plus read-only token denied `set_alert_rule` (`isError: true`, `Forbidden`).
 - [x] **Beat 5 (`175.76–225.76s`):** `python -m agent` (Groq `openai/gpt-oss-20b`) discovering 7 MCP tools dynamically and completing read loop (`list_my_alert_rules`, `list_recent_deals`, `evaluate_listing`).
 - [x] **Beat 6 (`225.76–275.76s`):** `python -m agent --demo` running `evaluate_listing` + `set_alert_rule` (`Glacier Watch`, Rule ID 3 in PostgreSQL).
-- [ ] **Beat 7 (`Claude Code CLI`):** **NOT DONE** — `claude mcp add -s user --transport http pubgoracle https://pubgoracle.duckdns.org/mcp` and `claude mcp list` (`✓ Connected`) succeeded, and OAuth login succeeded, but prompt execution hit `You've hit your limit · resets Dec 7, 11am (Africa/Cairo)`. No placeholder inserted into `mcp-demo.mp4`.
-- [x] **Beat 8 (`275.76–354.96s`):** OpenAI Codex CLI (`codex mcp get pubgoracle` + `codex exec -m gpt-5.6-luna`) invoking `pubgoracle` tools over HTTPS.
-- [x] **Outro (`354.96–365.14s`):** Closing card (`github.com/xchan404/pubg-oracle`, commit `7eb3798`).
+- [x] **Beat 7 (`275.76–330.88s`, `Claude Code CLI`):** **DONE** — Live `claude -p --allowedTools "mcp__pubgoracle__*"` (`claude-sonnet-4-6`) invoking `list_my_alert_rules`, `list_recent_deals`, and `evaluate_listing` over `https://pubgoracle.duckdns.org/mcp` (`5,380 EGP` vs `9,500 EGP`, `OVERPRICED`, `8.9s`).
+- [x] **Beat 8 (`330.88–410.24s`):** OpenAI Codex CLI (`codex mcp get pubgoracle` + `codex exec -m gpt-5.6-luna`) invoking `pubgoracle` tools over HTTPS.
+- [x] **Outro (`410.24–420.24s`):** Closing card (`github.com/xchan404/pubg-oracle`, `pubgoracle.duckdns.org`, In-App Agent + Claude Code + Codex CLI).
 
 ---
 
 ## 4. Needs Mohamed
 
-1. **Wait for Claude quota reset (`Dec 7, 11am Africa/Cairo`) or provide an `ANTHROPIC_API_KEY` for Beat 7:**
-   - Claude Code is now signed in and `pubgoracle` is `✓ Connected` in `~/.claude.json`, so once quota resets (or an `ANTHROPIC_API_KEY` is exported / `/extra-usage` is enabled), running one prompt finishes `claude-02-tool-call.png`, `claude-03-answer.png`, Beat 7, and rebuilding `mcp-demo.mp4`.
+None — all MCP bonus captures (all 5 client screenshots and all 8 video beats) are complete and verified. *(Note: EC2 `i-0a52583fd325b9e87` and `https://pubgoracle.duckdns.org` remain running in the current AWS session.)*
 
 ---
 

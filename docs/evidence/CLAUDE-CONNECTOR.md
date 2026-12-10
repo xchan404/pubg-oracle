@@ -1,6 +1,6 @@
 # Claude Client Setup & Evidence (Claude Code CLI + Custom Connector)
 
-**Status:** **PARTIAL** *(Claude Code CLI signed in & `claude mcp list` `✓ Connected` verified on live HTTPS server; prompt execution blocked by account usage limit: `You've hit your limit · resets Dec 7, 11am (Africa/Cairo)`)*  
+**Status:** **DONE** *(Claude Code CLI signed in, `claude mcp list` `✓ Connected` verified, and Beat 7 tool calls + final answer captured on live HTTPS server at `https://pubgoracle.duckdns.org/mcp`)*  
 **Primary Demo Client:** **Claude Code CLI** (`2.1.83`)  
 **Alternative Path:** **Claude Web Custom Connector** (`claude.ai`)  
 **Endpoint:** `https://pubgoracle.duckdns.org/mcp`
@@ -34,11 +34,11 @@
    claude "Using the pubgoracle MCP tools, evaluate 'level 75 glacier m416 max mummy asking 9500 EGP', list recent deals, check my alert rules, and look up glacier_m416 price."
    ```
 
-### Actual Claude Code Result (2026-12-05)
+### Actual Claude Code Result (2026-12-05 & 2026-12-10)
 
 - **Registration & `claude mcp list`:** **DONE** — `pubgoracle: https://pubgoracle.duckdns.org/mcp (HTTP) - ✓ Connected`, captured in [`screenshots/claude-01-mcp-list.png`](../../screenshots/claude-01-mcp-list.png) (`1920x1080`).
 - **MCP Tool Discovery (`init`):** Claude Code `stream-json` `init` enumerated all 7 tools (`mcp__pubgoracle__evaluate_listing`, `mcp__pubgoracle__get_market_summary`, `mcp__pubgoracle__get_item_price`, `mcp__pubgoracle__list_recent_deals`, `mcp__pubgoracle__list_my_alert_rules`, `mcp__pubgoracle__set_alert_rule`, `mcp__pubgoracle__delete_alert_rule`).
-- **Prompt Execution (`claude-02-tool-call.png`, `claude-03-answer.png`):** **NOT DONE** — Authentication succeeded, but Anthropic returned the account usage quota error `You've hit your limit · resets Dec 7, 11am (Africa/Cairo)` on both default and `--model haiku` runs. Needs quota reset or an `ANTHROPIC_API_KEY`.
+- **Live MCP Tool Calls & Final Answer (`claude-02-tool-call.png`, `claude-03-answer.png`):** **DONE** (after quota reset, **2026-12-10**) — Executed `claude -p --allowedTools "mcp__pubgoracle__*" --tools "" --no-session-persistence --output-format stream-json --verbose` (`claude-sonnet-4-6`) against `https://pubgoracle.duckdns.org/mcp`. Claude invoked `pubgoracle/list_my_alert_rules`, `pubgoracle/list_recent_deals`, and `pubgoracle/evaluate_listing` (`5,380 EGP` fair value vs `9,500 EGP` ask, `OVERPRICED`, trust `50/100`), captured mid-execution in [`screenshots/claude-02-tool-call.png`](../../screenshots/claude-02-tool-call.png) (`1920x1080`), on completion in [`screenshots/claude-03-answer.png`](../../screenshots/claude-03-answer.png) (`1920x1080`), and in Beat 7 of `artifacts/video/mcp-demo.mp4` (`result: success in 8.9s`).
 
 ---
 

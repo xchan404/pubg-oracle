@@ -12,7 +12,7 @@ Style: Default,Segoe UI,40,&H00FFFFFF,&H000000FF,&H000B0F17,&HD40B0F17,-1,0,0,0,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 0,0:00:00.30,0:00:05.00,Default,,0,0,0,,‫أهلاً بيكم في عرض مشروع ⁦PUBG Oracle⁩ لمادة ⁦CSE363⁩.‬
-Dialogue: 0,0:00:05.00,0:00:09.70,Default,,0,0,0,,‫بنستعرض ⁦MCP server⁩ عبر ⁦HTTPS⁩ مع ⁦AI Agent⁩ و ⁦Codex CLI⁩.‬
+Dialogue: 0,0:00:05.00,0:00:09.70,Default,,0,0,0,,‫بنستعرض ⁦MCP server⁩ عبر ⁦HTTPS⁩ مع ⁦AI Agent⁩ و ⁦Claude Code⁩ و ⁦Codex CLI⁩.‬
 Dialogue: 0,0:00:10.30,0:00:24.00,Default,,0,0,0,,‫أول خطوة: بنفتح الموقع الحقيقي على ⁦https://pubgoracle.duckdns.org⁩ ونختبر التقييم أونلاين.‬
 Dialogue: 0,0:00:24.00,0:00:38.00,Default,,0,0,0,,‫التطبيق بيرد فوراً بالسعر العادل وتقرير الأمان من حاوية الـ ⁦API⁩ خلف ⁦Caddy⁩.‬
 Dialogue: 0,0:00:38.00,0:00:53.00,Default,,0,0,0,,‫في الرسم المعماري: كل طلبات الـ ⁦MCP⁩ بتعدّي من ⁦Caddy HTTPS⁩ لبورت ⁦443⁩.‬
@@ -29,7 +29,10 @@ Dialogue: 0,0:03:29.76,0:03:45.46,Default,,0,0,0,,‫بينفذ ⁦tool call loo
 Dialogue: 0,0:03:46.06,0:04:03.76,Default,,0,0,0,,‫سادس خطوة: تشغيل ⁦python -m agent --demo⁩ لتنفيذ تعديل حقيقي.‬
 Dialogue: 0,0:04:03.76,0:04:19.76,Default,,0,0,0,,‫الأداة ⁦evaluate_listing⁩ بتحسب السعر العادل، بعدها ⁦set_alert_rule⁩ بتسجل التنبيه.‬
 Dialogue: 0,0:04:19.76,0:04:35.46,Default,,0,0,0,,‫النتيجة: تم تحديث قاعدة التنبيه ⁦Glacier Watch⁩ داخل ⁦PostgreSQL⁩.‬
-Dialogue: 0,0:04:36.06,0:04:53.76,Default,,0,0,0,,‫سابعاً ⁦Codex CLI⁩: ملف ⁦config.toml⁩ بيقرأ التوكن من ⁦MCP_TOKEN⁩ بدون حفظ أي سر.‬
-Dialogue: 0,0:04:53.76,0:05:23.76,Default,,0,0,0,,‫دلوقتي ⁦Codex⁩ بيتصل بنفس الـ ⁦MCP server⁩ على ⁦pubgoracle.duckdns.org/mcp⁩.‬
-Dialogue: 0,0:05:23.76,0:05:54.82,Default,,0,0,0,,‫⁦Codex⁩ نفذ ⁦list_my_alert_rules⁩ و ⁦evaluate_listing⁩ وعرض تقييم الحساب بنجاح.‬
-Dialogue: 0,0:05:55.42,0:06:04.82,Default,,0,0,0,,‫شكراً للمشاهدة — الكود على ⁦GitHub⁩ والسيرفر شغال لايف على ⁦pubgoracle.duckdns.org⁩.‬
+Dialogue: 0,0:04:36.06,0:04:53.76,Default,,0,0,0,,‫سابعاً ⁦Claude Code CLI⁩: متصل بـ ⁦pubgoracle MCP server⁩ عبر ⁦HTTPS⁩ بـ 7 أدوات.‬
+Dialogue: 0,0:04:53.76,0:05:13.76,Default,,0,0,0,,‫⁦Claude⁩ بينفذ ⁦list_my_alert_rules⁩ و ⁦list_recent_deals⁩ و ⁦evaluate_listing⁩ فعلياً.‬
+Dialogue: 0,0:05:13.76,0:05:30.58,Default,,0,0,0,,‫النتيجة: السعر العادل ⁦5,380 EGP⁩ مقابل ⁦9,500 EGP⁩ وتوصية الأمان بوضوح.‬
+Dialogue: 0,0:05:31.18,0:05:48.88,Default,,0,0,0,,‫ثامناً ⁦Codex CLI⁩: ملف ⁦config.toml⁩ بيقرأ التوكن من ⁦MCP_TOKEN⁩ بدون حفظ أي سر.‬
+Dialogue: 0,0:05:48.88,0:06:18.88,Default,,0,0,0,,‫دلوقتي ⁦Codex⁩ بيتصل بنفس الـ ⁦MCP server⁩ على ⁦pubgoracle.duckdns.org/mcp⁩.‬
+Dialogue: 0,0:06:18.88,0:06:49.94,Default,,0,0,0,,‫⁦Codex⁩ نفذ ⁦list_my_alert_rules⁩ و ⁦evaluate_listing⁩ وعرض تقييم الحساب بنجاح.‬
+Dialogue: 0,0:06:50.54,0:06:59.94,Default,,0,0,0,,‫شكراً للمشاهدة — الكود على ⁦GitHub⁩ والسيرفر شغال لايف على ⁦pubgoracle.duckdns.org⁩.‬
