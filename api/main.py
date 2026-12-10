@@ -17,9 +17,9 @@ if hasattr(sys.stdout, 'buffer') and 'pytest' not in sys.modules:
 from typing import Optional  # noqa: F401 - used in route signatures below
 
 import uvicorn
-from fastapi import FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -145,8 +145,41 @@ def extract_anchor_highlights(features: dict) -> list:
     return anchors
 
 
+def require_evaluate_caller(
+    x_internal_token: str | None = Header(default=None, alias="X-Internal-Token"),
+    x_admin_token: str | None = Header(default=None, alias="X-Admin-Token"),
+    x_telegram_init_data: str | None = Header(default=None, alias="X-Telegram-Init-Data"),
+    x_dev_telegram_id: str | None = Header(default=None, alias="X-Dev-Telegram-Id"),
+) -> str:
+    """
+    /evaluate is no longer anonymous. Accepted callers:
+      - services on the Compose network (mcp, bot): X-Internal-Token == INTERNAL_TOKEN
+      - the admin panel / operator: X-Admin-Token == ADMIN_DASHBOARD_TOKEN
+      - a signed-in dashboard user: valid Telegram WebApp initData (same check as /api/me)
+    """
+    import hmac
+
+    from api.dashboards import _dev_login_enabled, admin_token, verify_telegram_init_data
+
+    internal = os.getenv("INTERNAL_TOKEN", "").strip()
+    if internal and x_internal_token and hmac.compare_digest(x_internal_token, internal):
+        return "internal"
+    if x_admin_token and hmac.compare_digest(x_admin_token, admin_token()):
+        return "admin"
+    if x_telegram_init_data:
+        tg_user = verify_telegram_init_data(x_telegram_init_data, os.getenv("BOT_TOKEN", "").strip())
+        if tg_user and "id" in tg_user:
+            return "telegram"
+    if _dev_login_enabled() and x_dev_telegram_id:
+        return "dev"
+    raise HTTPException(
+        status_code=401,
+        detail="Sign in to evaluate: open the dashboard from the Telegram bot.",
+    )
+
+
 @app.post("/evaluate")
-async def evaluate_account(request: AccountRequest):
+async def evaluate_account(request: AccountRequest, _caller: str = Depends(require_evaluate_caller)):
     if not pricer:
         raise HTTPException(status_code=503, detail="Pricing model is not available.")
 
@@ -233,7 +266,7 @@ async def evaluate_account(request: AccountRequest):
 
 # ─── Market Trends & Analytics Endpoints ─────────────────────
 from intelligence.item_index import build_item_index, get_item_card
-from intelligence.market_data import load_market_dataframe
+from intelligence.market_data import DatasetUnavailable, load_market_dataframe
 from intelligence.repost_engine import get_listing_timeline, get_repost_summary
 from intelligence.trends import MarketTrendsEngine
 from intelligence.trust import compute_channel_trust
@@ -253,6 +286,15 @@ def _get_intel(name: str, builder):
     if name not in _intel_cache:
         _intel_cache[name] = builder(load_market_dataframe())
     return _intel_cache[name]
+
+@app.exception_handler(DatasetUnavailable)
+async def _dataset_unavailable(_request, exc: DatasetUnavailable):
+    """Market analytics need the parsed listings CSV; say so instead of a 500."""
+    return JSONResponse(status_code=503, content={
+        "detail": "Market dataset is not loaded on this deployment.",
+        "dataset_available": False,
+    })
+
 
 @app.get("/market/summary")
 def get_market_summary():
@@ -332,10 +374,12 @@ def get_single_item_index(item_id: str):
 @app.get("/market/channels/trust")
 def get_channel_trust_ranking():
     """Trust scores per channel: scam signals, spam ratio, repost flooding."""
-    def builder(df):
-        result = compute_channel_trust(df)
-        return result
-    return _get_intel("trust", builder)
+    try:
+        result = _get_intel("trust", compute_channel_trust)
+    except DatasetUnavailable:
+        return {"channels": [], "dataset_available": False,
+                "method": "no parsed dataset loaded on this deployment"}
+    return {**result, "dataset_available": True}
 
 
 # ─── MLOps Endpoints ────────────────────────
@@ -391,8 +435,15 @@ def health_data():
 # ─── Media (S3 presigned URLs) ───────────────────────────────
 @app.get("/media/{key:path}")
 def media_presigned_url(key: str, expiry: int = 300):
-    """Return a short-lived presigned GET URL for an S3 object."""
+    """
+    Return a short-lived presigned GET URL for a public media object.
+    Only keys under media/ are signed: backups/, exports/ and models/ in the
+    same bucket must never be handed out to anonymous callers.
+    """
     from services.s3_store import configured, generate_presigned_url
+
+    if not key.startswith("media/") or ".." in key:
+        raise HTTPException(status_code=403, detail="Only media/ objects can be shared.")
 
     if not configured():
         raise HTTPException(status_code=503, detail="S3 is not configured.")

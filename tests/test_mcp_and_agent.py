@@ -126,6 +126,8 @@ def isolated_backend_app(monkeypatch):
 @pytest.fixture()
 def live_mcp_url(isolated_backend_app, monkeypatch):
     """Starts the real MCP Streamable HTTP server on an ephemeral localhost port."""
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
     monkeypatch.setenv("MCP_TOKENS_JSON", json.dumps(_token_entries()))
     monkeypatch.setenv("INTERNAL_TOKEN", "internal-test-secret")
 
