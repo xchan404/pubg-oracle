@@ -7,6 +7,7 @@ Outputs:
   - docs/azure-evidence/architecture-azure.png
 """
 from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
 SVG_OUT = Path("docs/azure-evidence/architecture-azure.svg")

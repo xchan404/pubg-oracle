@@ -27,6 +27,11 @@ jobs:
 
       - name: Type check (mypy — core modules)
         run: mypy ml/rules_engine.py ml/predict.py schemas/ database/
+      - name: Download model artefacts (not tracked in git)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download models-2026-12-10 --repo "$GITHUB_REPOSITORY" --pattern '*.pkl' --dir models
+
       - name: Tests
         run: pytest tests/ -v
 

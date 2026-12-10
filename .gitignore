@@ -41,3 +41,8 @@ azure.env
 .env.azure
 scripts/azure/*.local
 *.key
+
+# Untracked on 2026-12-10 (final cleanup): old scripts and binary model artefacts.
+# Models are published as a GitHub release asset and in S3 (models/); see scripts/aws/seed_models.sh.
+archive/
+*.pkl

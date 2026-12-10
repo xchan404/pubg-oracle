@@ -335,11 +335,16 @@ async function handleEvaluation() {
     progress?.classList.remove('hidden');
 
     try {
+        // /evaluate needs a signed-in user: the Telegram WebApp initData proves who is calling.
+        const headers = { 'Content-Type': 'application/json' };
+        const tgInit = window.Telegram?.WebApp?.initData || '';
+        if (tgInit) headers['X-Telegram-Init-Data'] = tgInit;
         const response = await fetch('/evaluate', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers,
             body: JSON.stringify({ text, asking_price: askingPrice }),
         });
+        if (response.status === 401) throw new Error('سجّل الدخول أولاً: افتح لوحة التقييم من داخل بوت تليجرام.');
         if (!response.ok) throw new Error(`تعذر إكمال التقييم (الكود ${response.status})`);
         renderEvaluationResults(await response.json());
     } catch (error) {
