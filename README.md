@@ -4,6 +4,8 @@ PUBG Oracle evaluates PUBG Mobile account listings scraped from Telegram channel
 
 **Proposal:** CSE363 — Cloud Computing project, final architecture (Milestone B multi-container core + AWS EC2/EBS/S3 + Caddy HTTPS reverse proxy + authenticated Streamable HTTP MCP server + in-app AI agent).
 
+**Separate submissions:** the Azure bonus is in [xchan404/pubg-oracle-azure](https://github.com/xchan404/pubg-oracle-azure); this repository is the CSE363 project plus the AI Agent & MCP bonus.
+
 **Technical report:** [docs/technical-report.md](docs/technical-report.md) ([PDF](docs/technical-report.pdf)) · **Test matrix T1–T8:** [docs/evidence/test-matrix.md](docs/evidence/test-matrix.md) · **IAM matrix:** [docs/iam-permission-matrix.md](docs/iam-permission-matrix.md) · **Decisions:** [docs/decisions/](docs/decisions/README.md)
 
 ## Architecture
