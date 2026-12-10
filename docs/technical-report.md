@@ -65,13 +65,13 @@ Container storage vs Docker volumes vs EBS: a container's writable layer disappe
 - **Admin access:** SSH only from two /32 addresses; from another network it times out (T6c).
 - **Public entry:** Caddy terminates TLS (Let's Encrypt) and returns 403 for `/internal*`, `/user*`, `/rules*`, `/mlops/retrain` ([caddy-403.txt](aws-evidence/caddy-403.txt)).
 - **MCP:** every request needs a Bearer token checked against SHA-256 hashes; no token → 401; a read token cannot call write tools ([postgres/07](aws-evidence/postgres/07-mcp-write-to-postgres.md)).
-- **Closed in the final-gap work** (branch `final-gaps`, commit `03fb589`): `POST /evaluate` now requires a signed-in user or a service/admin token (anonymous → 401), and `GET /media/{key}` only signs keys under `media/`. Before that fix, `/media` returned a working presigned URL for a database backup to anyone (*measured* live 2026-12-10). Both are deployed and verified live on 2026-12-10 12:40 UTC (anonymous `/evaluate` → 401; `/media/backups/...` → 403; [gap1-market-500.md](evidence/gap1-market-500.md)).
+- **Closed in the final-gap work** (merged to `main` in PR #4, `0b7b481`): `POST /evaluate` now requires a signed-in user or a service/admin token (anonymous → 401), and `GET /media/{key}` only signs keys under `media/`. Before that fix, `/media` returned a working presigned URL for a database backup to anyone (*measured* live 2026-12-10). Both are deployed and verified live on 2026-12-10 12:40 UTC (anonymous `/evaluate` → 401; `/media/backups/...` → 403; [gap1-market-500.md](evidence/gap1-market-500.md)).
 - **IAM:** instance role only; `iam:CreateUser` denied ([iam-permission-matrix.md](iam-permission-matrix.md)).
 - **Secrets:** `.env` is git-ignored and mode 600 on the instance; the Postgres password was generated on the host and has 0 hits in git files and history (scan of 2026-12-04, [postgres/README](aws-evidence/postgres/README.md)).
 
 ## 7. Testing
 
-**Automated:** `python -m pytest -q` → **256 passed, 11 skipped** (2026-12-10, this branch); the 11 skipped are the PostgreSQL integration suite, which passed 11/11 against PostgreSQL 16.16 on 2026-12-04 ([postgres/13](aws-evidence/postgres/13-test-runs.md)). CI runs ruff, mypy and pytest on every pull request.
+**Automated:** `python -m pytest -q` → **256 passed, 11 skipped** (2026-12-10, `main`, locally and in CI); the 11 skipped are the PostgreSQL integration suite, which passed 11/11 against PostgreSQL 16.16 on 2026-12-04 ([postgres/13](aws-evidence/postgres/13-test-runs.md)). CI runs ruff, mypy and pytest on every pull request.
 
 **Cloud tests** — full table with steps, expected and actual results: [test-matrix.md](evidence/test-matrix.md).
 
