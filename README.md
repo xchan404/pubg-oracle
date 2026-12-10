@@ -212,7 +212,7 @@ Full rollback to the previous compose files and code: `git checkout 451efbe` (la
 | Choice and justification | (2). It matches the brief's reference design, gives row-level locking and a real network boundary between three writers, and allows consistent online backups with `pg_dump`, without new AWS cost. |
 | Limitations | Single container, no replication or failover; memory is tight on a t3.micro (swap needed); a bigger workload or an availability requirement would justify RDS (if the lab allows) or a second instance in the private subnet. |
 
-Only this decision record is in the repository; the brief (§6) asks for three. The other two (for example EBS vs S3, or public vs private placement) are **open** and belong in the technical report.
+This is decision 1 of 3. Decision 2 (database placement: Compose network vs a second EC2 in the private subnet) and decision 3 (base image: slim vs Alpine vs distroless) are in [docs/decisions/](docs/decisions/README.md).
 
 ## Remote MCP Server & AI Agent
 
