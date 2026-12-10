@@ -20,7 +20,7 @@ Before = `Dockerfile` at commit `a08f822` (single stage). After = this branch's 
 Notes, in the interest of honesty:
 - The run-1 "after" image and the run-2 "after2" image had a bug: `/app` belonged to root, so the container exited at start with `PermissionError: [Errno 13] Permission denied: '/app/logs'`. Their **size** numbers are still valid (the fix changes only directory ownership; run 3 has the same size to within 7,563 bytes), but their memory could not be measured. Run 3 (`after3`) is the fixed Dockerfile and is the one deployed.
 - Run 1 "after" overlapped with a pytest run and an S3 upload on the same laptop; run 2 "before2" overlapped with a GitHub release upload. Run 3 ran alone.
-- Image size is reported as Docker Desktop shows it; on the EC2 host the same single-stage image showed as 1.99 GB (different storage driver), so compare sizes only within one machine.
+- Image size is reported as Docker Desktop shows it; on the EC2 host (different storage driver) the single-stage image showed as **1.99 GB** and the deployed multi-stage image (`ad7df10`) as **1.71 GB** (`docker images`, 2026-12-10) — the same direction (−0.28 GB). Compare sizes only within one machine.
 
 ## Exact commands and raw output
 

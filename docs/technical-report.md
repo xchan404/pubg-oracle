@@ -12,7 +12,7 @@ Every statement below points to a file or a command output in the repository. Wh
 
 **Workflows (MVP):**
 
-1. *Evaluate a listing* — paste the listing text, get a fair price, a range, a verdict and a security report (`POST /evaluate`, dashboard at `/`). Verified live over HTTPS in T1 ([T1.md](aws-evidence/tests/T1.md)).
+1. *Evaluate a listing* — paste the listing text, get a fair price, a range, a verdict and a security report (`POST /evaluate`, dashboard at `/`). Verified live over HTTPS in T1; since 2026-12-10 it needs a signed-in user or a service token (MCP `evaluate_listing`) ([T1.md](aws-evidence/tests/T1.md)).
 2. *Create and manage personal alert rules* — create, list and delete rules through the authenticated MCP server (`set_alert_rule`, `list_my_alert_rules`, `delete_alert_rule`); rules persist in PostgreSQL. Verified live: a write token created row `id 1` and deleted it ([postgres/07](aws-evidence/postgres/07-mcp-write-to-postgres.md)).
 
 **Persistent data:** PostgreSQL tables (users, alert rules, scraped listings, checkpoints, payments; schema in `database/models.py`). **Object storage:** S3 for `pg_dump` backups, model artefacts and exports, with versioning (T4).
@@ -65,7 +65,7 @@ Container storage vs Docker volumes vs EBS: a container's writable layer disappe
 - **Admin access:** SSH only from two /32 addresses; from another network it times out (T6c).
 - **Public entry:** Caddy terminates TLS (Let's Encrypt) and returns 403 for `/internal*`, `/user*`, `/rules*`, `/mlops/retrain` ([caddy-403.txt](aws-evidence/caddy-403.txt)).
 - **MCP:** every request needs a Bearer token checked against SHA-256 hashes; no token → 401; a read token cannot call write tools ([postgres/07](aws-evidence/postgres/07-mcp-write-to-postgres.md)).
-- **Closed in the final-gap work** (branch `final-gaps`, commit `03fb589`): `POST /evaluate` now requires a signed-in user or a service/admin token (anonymous → 401), and `GET /media/{key}` only signs keys under `media/`. Before that fix, `/media` returned a working presigned URL for a database backup to anyone (*measured* live 2026-12-10). Both are verified on the built image; **live deployment is a gap** (see §8).
+- **Closed in the final-gap work** (branch `final-gaps`, commit `03fb589`): `POST /evaluate` now requires a signed-in user or a service/admin token (anonymous → 401), and `GET /media/{key}` only signs keys under `media/`. Before that fix, `/media` returned a working presigned URL for a database backup to anyone (*measured* live 2026-12-10). Both are deployed and verified live on 2026-12-10 12:40 UTC (anonymous `/evaluate` → 401; `/media/backups/...` → 403; [gap1-market-500.md](evidence/gap1-market-500.md)).
 - **IAM:** instance role only; `iam:CreateUser` denied ([iam-permission-matrix.md](iam-permission-matrix.md)).
 - **Secrets:** `.env` is git-ignored and mode 600 on the instance; the Postgres password was generated on the host and has 0 hits in git files and history (scan of 2026-12-04, [postgres/README](aws-evidence/postgres/README.md)).
 
@@ -96,7 +96,8 @@ Container storage vs Docker volumes vs EBS: a container's writable layer disappe
 
 ## 9. Limitations and technical risks
 
-- **Final-gap code not yet live:** the `/market` 500 fix, the `/evaluate` closure and the `/media` restriction are verified by tests and on the built image, but EC2 still runs `main` @ `1949915` until the image is rebuilt on the instance (about 10 minutes of downtime). Until then, `/media` can still sign backup keys on the live site.
+- **Root disk is tight:** the 8 GiB root volume holds the OS, the 1.5 GiB swap file and the images; the 2026-12-10 deploy first failed with `No space left on device` (fixed by removing a stale image). A larger root volume would remove this risk.
+- **Not tested:** a signed-in dashboard user inside Telegram calling `/evaluate` (needs a real Telegram session); the service and MCP paths are tested live.
 - **Market analytics need a dataset:** without `data/parsed/csv/all_parsed_accounts.csv` the `/market/*` endpoints return empty results (summary, trust) or 503 (others) — correct behaviour, but no analytics in production.
 - **Single instance, single AZ, no replication;** the t3.micro needs swap; the public IP changes after every lab stop/start and DuckDNS must be updated by hand.
 - **Backups are manual** (`scripts/backup_pg.sh`, no schedule); EBS snapshots of the running DB are only crash-consistent.

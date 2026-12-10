@@ -87,4 +87,32 @@ POST /evaluate X-Internal-Token: <correct> -> 200 {'fair_value_egp': 8000.0, 'de
 POST /evaluate X-Admin-Token: <correct> -> 200
 ```
 
-**Live verification on EC2: NOT DONE yet** — deploying the new image needs a rebuild on the instance (stops the app containers for about 10 minutes); it was not run without the owner's go-ahead.
+**Live verification on EC2: DONE** (below). Deploy: rebuild on the instance on 2026-12-10, app down about 12:31–12:40 UTC; the first build attempt failed with `No space left on device` until a stale `pubg-oracle-agent` image (1.99 GB) was removed.
+
+## Live verification on EC2 after the deploy (2026-12-10 12:40–12:41 UTC, `final-gaps` @ `ad7df10`)
+
+```text
+### Thu Dec 10 12:40:11 UTC 2026 live checks after deploying final-gaps (ad7df10) to EC2
+### deployed commit
+ad7df10 fix(cleanup): actually untrack archive/ and models/*.pkl; CI download overwrites
+GET /healthz -> HTTP 200 {"status":"ok"}
+GET / (dashboard) -> HTTP 200
+GET /market/summary -> HTTP 200 {"dataset_available":false,"total_listings":0,"priced_listings":0,"price_detection_rate":null,"avg_price_egp":null,"median_price_egp":null,"min_price_egp":null,"max_price_egp":null,"channels_count":0,"channels":{}}
+GET /market/channels/trust -> HTTP 200 {"channels":[],"dataset_available":false,"method":"no parsed dataset loaded on this deployment"}
+GET /market/prices -> HTTP 503 {"detail":"Market dataset is not loaded on this deployment.","dataset_available":false}
+GET /market/items -> HTTP 503 {"detail":"Market dataset is not loaded on this deployment.","dataset_available":false}
+GET /market/reposts -> HTTP 503 {"detail":"Market dataset is not loaded on this deployment.","dataset_available":false}
+GET /market/item-index -> HTTP 503 {"detail":"Market dataset is not loaded on this deployment.","dataset_available":false}
+POST /evaluate (anonymous) -> HTTP 401 {"detail":"Sign in to evaluate: open the dashboard from the Telegram bot."}
+POST /evaluate (forged Telegram initData) -> HTTP 401 {"detail":"Sign in to evaluate: open the dashboard from the Telegram bot."}
+GET /media/backups/sqlite/pubg_accounts_pre_pg_20261204T122814Z.db -> HTTP 403 {"detail":"Only media/ objects can be shared."}
+GET /media/exports/all_parsed_accounts.csv -> HTTP 403 {"detail":"Only media/ objects can be shared."}
+POST /mcp (no token) -> HTTP 401
+### 2026-12-10 12:41 UTC authorised evaluate through the MCP server (AI client -> https://pubgoracle.duckdns.org/mcp -> mcp -> api /evaluate with X-Internal-Token)
+tool evaluate_listing(text="level 77 glacier m416 max mummy mclaren", asking_price=18500)
+-> {"fair_value_egp":8000,"price_range":"2654 - 13346 EGP","asking_price":18500,"deal_verdict":"OVERPRICED","detected_items":["glacier_m416","mclaren"], ...}
+tool get_market_summary()
+-> {"dataset_available":false,"total_listings":0,"priced_listings":0,...,"channels_count":0,"channels":{}}
+### EC2 image after the deploy (docker images on the instance)
+pubg-oracle-api:latest b06df1c7b69b 1.71GB   (single-stage image on the same host before: 1.99GB)
+```
