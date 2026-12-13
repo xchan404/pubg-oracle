@@ -4,6 +4,8 @@ CSE363 Cloud Computing · team of six · repository `xchan404/pubg-oracle`, bran
 
 This checkpoint answers the five Milestone B items of the project brief (section 7), in the brief's order. Each section states the requirement, what the repository shows, and the files and commands that prove it. Where the repository does not show something, the section says **not evidenced yet** and names what would evidence it. The local commands in sections 1 and 4 were run on 13 December 2026 on the operator laptop; AWS evidence comes from the dated files under `docs/aws-evidence/`.
 
+**Table 1.** Four of the five items are fully evidenced; the gap is AWS console screenshots.
+
 | Brief item | Status | Section |
 |---|---|---|
 | Working local multi-container system | evidenced (run 13 Dec 2026) | 1 |
@@ -43,13 +45,15 @@ pubg-mb-check-mcp-1   pubg-mb-check-mcp         Up 8 seconds (healthy)    127.0.
 
 **What the repository shows.**
 
+**Table 2.** The container files have been in the repository since the first commit; dates from git.
+
 | File | First commit | Latest change | Purpose |
 |---|---|---|---|
-| `Dockerfile` | `0828364`, 23 Aug 2026 | `0b7b481`, 10 Dec 2026 | one image for `api`, `bot`, `scheduler`, `mcp`, `agent`; multi-stage, runs as `appuser` |
-| `docker-compose.yml` | `0828364`, 23 Aug 2026 | `4d3bae2`, 4 Dec 2026 | services, health checks, `restart: unless-stopped`, `depends_on` on healthy `db` |
-| `compose.aws.yaml` | `ca79d93`, 26 Nov 2026 | `4d3bae2`, 4 Dec 2026 | AWS override: EBS bind mounts under `/mnt/pubg-data` |
-| `compose.dev.yaml` | `8e17c8f`, 30 Nov 2026 | `8e17c8f` | local override used in section 1 |
-| `.dockerignore` | `ca79d93`, 26 Nov 2026 | `0b7b481`, 10 Dec 2026 | keeps `.env`, sessions, data and docs out of the build |
+| `Dockerfile` | `0828364`, 23 Aug 2026 | `0b7b481`, 10 Dec 2026 | one image for `api`, `bot`, `scheduler`, `mcp`, `agent`; multi-stage, runs as `appuser` |
+| `docker-compose.yml` | `0828364`, 23 Aug 2026 | `4d3bae2`, 4 Dec 2026 | services, health checks, `restart: unless-stopped`, `depends_on` on healthy `db` |
+| `compose.aws.yaml` | `ca79d93`, 26 Nov 2026 | `4d3bae2`, 4 Dec 2026 | AWS override: EBS bind mounts under `/mnt/pubg-data` |
+| `compose.dev.yaml` | `8e17c8f`, 30 Nov 2026 | `8e17c8f` | local override used in section 1 |
+| `.dockerignore` | `ca79d93`, 26 Nov 2026 | `0b7b481`, 10 Dec 2026 | keeps `.env`, sessions, data and docs out of the build |
 
 Dates and hashes from `git log --diff-filter=A` (first) and `git log -1` (latest) on each file. The initial versions can be read with `git show 0828364:Dockerfile` and `git show 0828364:docker-compose.yml`. The measured effect of the multi-stage rebuild (image 2.98 GB to 2.61 GB) is in `docs/evidence/r6-improvements.md`.
 
@@ -57,7 +61,9 @@ Dates and hashes from `git log --diff-filter=A` (first) and `git log -1` (latest
 
 **Requirement.** The EC2 instance and the VPC exist and are configured.
 
-**What the repository shows.** AWS CLI commands and their outputs, dated 26 November 2026 unless stated, in `docs/aws-evidence/`:
+**What the repository shows.** AWS CLI commands and their outputs, dated 26 November 2026 unless stated, in `docs/aws-evidence/`.
+
+**Table 3.** Every network and compute resource has an identifier and a CLI transcript.
 
 | Resource | Identifier | Evidence file |
 |---|---|---|
@@ -78,7 +84,7 @@ Later live re-checks (security-group rules, instance status, volumes) are in `do
 
 **Requirement.** A user request reaches the application, and data can be created or retrieved.
 
-**Path exercised.** Client → `mcp` (Bearer-token check) → `api` (`PUT` and `GET /user/rules` with the internal token and the caller's user id) → PostgreSQL in `db`. This is the same path a Claude, Codex or in-app agent client uses.
+**Path exercised.** The client calls `mcp`, which checks the Bearer token; `mcp` calls `api` (`PUT` and `GET /user/rules`, with the internal token and the caller's user id); `api` writes to and reads from PostgreSQL in `db`. Claude, Codex and the in-app agent use the same path.
 
 **Proof (run 13 December 2026, same script as section 1).**
 
@@ -112,7 +118,9 @@ The same slice ran on EC2 over HTTPS on 4 December 2026 (create, read in Postgre
 
 ## 5. Remaining access restrictions and technical risks
 
-**Access restrictions (Learner Lab), each with its evidence:**
+**Access restrictions (Learner Lab).**
+
+**Table 4.** Six Learner Lab restrictions shape how the project is run and shown.
 
 | Restriction | Effect | Evidence |
 |---|---|---|
