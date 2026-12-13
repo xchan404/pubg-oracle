@@ -47,9 +47,15 @@ FACES = [("IBM Plex Sans", 400, "normal", "IBMPlexSans-400.ttf"), ("IBM Plex San
          ("IBM Plex Sans", 600, "normal", "IBMPlexSans-600.ttf"), ("Literata", 400, "normal", "Literata-400.ttf"),
          ("Literata", 400, "italic", "Literata-400i.ttf"), ("Literata", 600, "normal", "Literata-600.ttf"),
          ("IBM Plex Mono", 400, "normal", "IBMPlexMono-400.ttf"), ("IBM Plex Mono", 500, "normal", "IBMPlexMono-500.ttf")]
+# The Latin files lack U+2192, U+2248 and U+2264; the -symbols files are subsets of the same families
+# that carry only those glyphs, so no glyph falls back to another family.
+SYMBOLS = "U+2192, U+2248, U+2264"
 FONT_CSS = "\n".join(
     f"@font-face {{ font-family: '{f}'; font-weight: {w}; font-style: {s}; font-display: block;"
-    f" src: url('{(FONTS / n).as_uri()}') format('truetype'); }}" for f, w, s, n in FACES)
+    f" src: url('{(FONTS / n).as_uri()}') format('truetype'); }}\n"
+    f"@font-face {{ font-family: '{f}'; font-weight: {w}; font-style: {s}; font-display: block;"
+    f" src: url('{(FONTS / n.replace('.ttf', '-symbols.ttf')).as_uri()}') format('truetype');"
+    f" unicode-range: {SYMBOLS}; }}" for f, w, s, n in FACES)
 
 BASE = FONT_CSS + f"""
 @page {{ size: A4; margin: 22mm 20mm 22mm 22mm; }}
@@ -108,8 +114,8 @@ a {{ color: inherit; text-decoration: none; }}
 """
 
 
-def body_html(md_body: str) -> tuple[str, list[str]]:
-    html = markdown.markdown(md_body, extensions=["tables", "fenced_code", "smarty"])
+def typeset(html: str) -> str:
+    """Dates never break; inline code breaks only at spaces and after "/"."""
     months = "January|February|March|April|May|June|July|August|September|October|November|December|Jan|Aug|Nov|Dec"
     # dates never break: "13 December 2026", "4 Dec", "Dec 2026"
     html = re.sub(rf"(\d{{1,2}}) ({months})\b", "\\1\u00a0\\2", html)
@@ -125,7 +131,11 @@ def body_html(md_body: str) -> tuple[str, list[str]]:
                 segs = re.split(r"(?<=/)", part)
                 out.append("<wbr>".join(f'<span class="tok">{x}</span>' for x in segs if x))
         return "<code>" + "".join(out) + "</code>"
-    html = re.sub(r"(?<!<pre>)<code>([^<]*)</code>", tokens, html)
+    return re.sub(r"(?<!<pre>)<code>([^<]*)</code>", tokens, html)
+
+
+def body_html(md_body: str) -> tuple[str, list[str]]:
+    html = typeset(markdown.markdown(md_body, extensions=["tables", "fenced_code", "smarty"]))
     html = re.sub(r"<td>(\d+)</td>", r'<td class="num">\1</td>', html)
     titles = re.findall(r"<h2>\d+\. (.+?)</h2>", html)
     html = re.sub(r"<h2>(\d+)\. (.+?)</h2>\s*<p>(.+?)</p>",
