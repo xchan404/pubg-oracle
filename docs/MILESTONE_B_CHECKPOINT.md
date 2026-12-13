@@ -4,6 +4,14 @@ CSE363 Cloud Computing · team of six · repository `xchan404/pubg-oracle`, bran
 
 This checkpoint answers the five Milestone B items of the project brief (section 7), in the brief's order. Each section states the requirement, what the repository shows, and the files and commands that prove it. Where the repository does not show something, the section says **not evidenced yet** and names what would evidence it. The local commands in sections 1 and 4 were run on 13 December 2026 on the operator laptop; AWS evidence comes from the dated files under `docs/aws-evidence/`.
 
+| Brief item | Status | Section |
+|---|---|---|
+| Working local multi-container system | evidenced (run 13 Dec 2026) | 1 |
+| Initial Dockerfile and Compose file | evidenced (git history) | 2 |
+| EC2 / VPC setup | evidenced (CLI output); console screenshots not evidenced yet | 3 |
+| Vertical slice: create and retrieve | evidenced locally (13 Dec 2026) and on EC2 (4 Dec 2026) | 4 |
+| Access restrictions and risks | listed with evidence | 5 |
+
 ## 1. A working local multi-container system
 
 **Requirement.** The system runs locally as several cooperating containers.
@@ -37,11 +45,11 @@ pubg-mb-check-mcp-1   pubg-mb-check-mcp         Up 8 seconds (healthy)    127.0.
 
 | File | First commit | Latest change | Purpose |
 |---|---|---|---|
-| `Dockerfile` | `0828364`, 23 August 2026 | `0b7b481`, 10 December 2026 | one image for `api`, `bot`, `scheduler`, `mcp`, `agent`; multi-stage, runs as `appuser` |
-| `docker-compose.yml` | `0828364`, 23 August 2026 | `4d3bae2`, 4 December 2026 | services, health checks, `restart: unless-stopped`, `depends_on` on healthy `db` |
-| `compose.aws.yaml` | `ca79d93`, 26 November 2026 | `4d3bae2`, 4 December 2026 | AWS override: EBS bind mounts under `/mnt/pubg-data` |
-| `compose.dev.yaml` | `8e17c8f`, 30 November 2026 | `8e17c8f` | local override used in section 1 |
-| `.dockerignore` | `ca79d93`, 26 November 2026 | `0b7b481`, 10 December 2026 | keeps `.env`, sessions, data and docs out of the build |
+| `Dockerfile` | `0828364`, 23 Aug 2026 | `0b7b481`, 10 Dec 2026 | one image for `api`, `bot`, `scheduler`, `mcp`, `agent`; multi-stage, runs as `appuser` |
+| `docker-compose.yml` | `0828364`, 23 Aug 2026 | `4d3bae2`, 4 Dec 2026 | services, health checks, `restart: unless-stopped`, `depends_on` on healthy `db` |
+| `compose.aws.yaml` | `ca79d93`, 26 Nov 2026 | `4d3bae2`, 4 Dec 2026 | AWS override: EBS bind mounts under `/mnt/pubg-data` |
+| `compose.dev.yaml` | `8e17c8f`, 30 Nov 2026 | `8e17c8f` | local override used in section 1 |
+| `.dockerignore` | `ca79d93`, 26 Nov 2026 | `0b7b481`, 10 Dec 2026 | keeps `.env`, sessions, data and docs out of the build |
 
 Dates and hashes from `git log --diff-filter=A` (first) and `git log -1` (latest) on each file. The initial versions can be read with `git show 0828364:Dockerfile` and `git show 0828364:docker-compose.yml`. The measured effect of the multi-stage rebuild (image 2.98 GB to 2.61 GB) is in `docs/evidence/r6-improvements.md`.
 
@@ -57,7 +65,7 @@ Dates and hashes from `git log --diff-filter=A` (first) and `git log -1` (latest
 | Public subnet `10.0.1.0/24`, route to the IGW | `subnet-0e742c01aab0a7935` | `step1-networking.md` |
 | Private subnet `10.0.2.0/24`, no IGW route | `subnet-02a53e2aed39f2343` | `step1-networking.md` |
 | Internet Gateway | `igw-0c8ddefda9b81cb30` | `step1-networking.md` |
-| Security group: 80/443 public, 22 from one /32 | `sg-0a3c55542b8ad80a4` | `step2-security-group.md`, `security-group.txt` (30 November) |
+| Security group: 80/443 public, SSH from one /32 | `sg-0a3c55542b8ad80a4` | `step2-security-group.md`, `security-group.txt` (30 November) |
 | EC2 t3.micro, Amazon Linux 2023, instance profile `LabInstanceProfile` | `i-0a52583fd325b9e87`, AMI `ami-0aacbf72109c53c0c` | `step3-ec2.md` |
 | EBS 10 GiB gp3 at `/mnt/pubg-data` | `vol-07379544f7a798551` | `step4-ebs.md` |
 | Stack deployed and verified on EC2 | — | `step6-deploy.md`, `step7-verify.md`, `deploy.txt` |
@@ -108,12 +116,14 @@ The same slice ran on EC2 over HTTPS on 4 December 2026 (create, read in Postgre
 
 | Restriction | Effect | Evidence |
 |---|---|---|
-| IAM users, roles and policies cannot be created | the workload uses the pre-built `LabInstanceProfile` / `LabRole`; `aws iam create-user` is denied | `docs/iam-permission-matrix.md` (run on the instance, 10 December 2026) |
+| No IAM users, roles or policies can be created | the workload uses the pre-built `LabInstanceProfile` / `LabRole`; `aws iam create-user` is denied | `docs/iam-permission-matrix.md` (10 Dec 2026) |
 | `LabRole` cannot be narrowed | it allows more than the workload uses (`iam:ListUsers` succeeds) | `docs/iam-permission-matrix.md` |
-| Session credentials expire | on 13 December 2026, `aws sts get-caller-identity` returned `ExpiredToken` until new credentials were copied from the lab's *AWS Details* | command run for this checkpoint |
-| The instance stops when the session ends; the public IP changes on restart | 13 December 2026, 13:20 UTC: the instance is `running` at **`34.227.172.245`** (`aws ec2 describe-instances`), but DuckDNS still returns `44.202.62.226` from the 10 December session, so `https://pubgoracle.duckdns.org/healthz` did not answer (curl `000`). Pinned to the new address (`curl --resolve pubgoracle.duckdns.org:443:34.227.172.245`) it returned `{"status":"ok"}` HTTP 200 | commands run for this checkpoint; procedure in `docs/DEMO-RUNBOOK.md` |
+| Session credentials expire | `aws sts get-caller-identity` returned `ExpiredToken` until new credentials were copied from *AWS Details* | run 13 Dec 2026 |
+| The instance stops with the session; the public IP changes on restart | the domain stops answering until DuckDNS is updated (details below) | run 13 Dec 2026; `docs/DEMO-RUNBOOK.md` |
 | The Pricing API is denied | the cost table uses the public AWS pricing pages | `docs/technical-report.md`, section 10 |
-| SSH is allowed only from listed /32 addresses | on 13 December 2026 the laptop's public IP was `196.137.16.84`, not in the rule (`196.155.70.181/32`, `196.132.12.112/32`), so `ssh` timed out — the same security-group behaviour T6c shows | `aws ec2 describe-security-groups`, run for this checkpoint |
+| SSH only from listed /32 addresses | `ssh` timed out from the laptop's current IP, as in T6c | run 13 Dec 2026 |
+
+**State on 13 December 2026, 13:20 UTC.** `aws ec2 describe-instances` showed the instance `running` at `34.227.172.245`, but DuckDNS still returned `44.202.62.226` from the 10 December session, so `https://pubgoracle.duckdns.org/healthz` did not answer (curl status `000`). Pinned to the new address with `curl --resolve pubgoracle.duckdns.org:443:34.227.172.245`, it returned `{"status":"ok"}` with HTTP 200. The laptop's public IP was `196.137.16.84`, which is not in the port-22 rule (`196.155.70.181/32`, `196.132.12.112/32`; `aws ec2 describe-security-groups`).
 
 **Technical risks (from `docs/technical-report.md`, section 9):**
 
