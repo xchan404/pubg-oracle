@@ -61,7 +61,8 @@ BODY_CSS = BASE + f"""
 p, ul {{ width: {BODY_W}mm; margin: 0 0 {STEP / 2}pt; text-align: left; hyphens: manual; orphans: 3; widows: 3; }}
 p > strong:first-child {{ font: 600 10.5pt/14pt 'IBM Plex Sans', sans-serif; }}
 strong {{ font-weight: 600; }}
-code {{ font: 400 8.8pt 'IBM Plex Mono', monospace; white-space: nowrap; }}
+code {{ font: 400 8pt 'IBM Plex Mono', monospace; }}
+code .tok {{ white-space: nowrap; }}
 ul {{ list-style: none; padding: 0; }}
 li {{ position: relative; padding-left: 5mm; margin-bottom: 3pt; }}
 li::before {{ content: '–'; position: absolute; left: 0; color: {MUTED}; }}
@@ -75,20 +76,29 @@ li::before {{ content: '–'; position: absolute; left: 0; color: {MUTED}; }}
 
 .cap {{ position: relative; font: 400 8pt/11pt 'IBM Plex Sans', sans-serif; margin: {STEP}pt 0 4pt; break-after: avoid; }}
 .cap .n {{ position: absolute; left: {MARGIN_X}mm; top: 0; white-space: nowrap; font: 500 8pt/11pt 'IBM Plex Mono', monospace; color: {NAVY}; }}
-.cap code {{ font-size: 7.6pt; }}
+.cap code {{ font-size: 7.5pt; }}
 .src {{ font: 400 7.5pt/10pt 'IBM Plex Sans', sans-serif; color: {MUTED}; margin: 4pt 0 {STEP}pt; }}
-.src code {{ font-size: 7.2pt; }}
+.src code {{ font-size: 7.5pt; }}
 
 table {{ width: {BODY_W}mm; border-collapse: collapse; font: 400 8.5pt/11.5pt 'IBM Plex Sans', sans-serif; margin: 0; }}
 thead {{ display: table-header-group; }}
-th {{ text-align: left; font-weight: 600; border-bottom: 0.75pt solid {INK}; padding: 0 4pt 3pt 0; vertical-align: bottom; }}
-td {{ border-bottom: 0.5pt solid {RULE}; padding: 2pt 4pt 2pt 0; vertical-align: top; }}
+th {{ text-align: left; font-weight: 600; border-bottom: 0.75pt solid {INK}; padding: 0 4pt 3pt; vertical-align: bottom; }}
+td {{ border-bottom: 0.5pt solid {RULE}; padding: 2pt 4pt; vertical-align: top; }}
+th:first-child, td:first-child {{ padding-left: 0; }}
+th:last-child, td:last-child {{ padding-right: 0; }}
+td.num, th.num {{ text-align: right; font: 400 8pt/11.5pt 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }}
+table {{ table-layout: fixed; }}
+th, td {{ box-sizing: border-box; }}
 tr {{ break-inside: avoid; }}
-td code {{ font-size: 7.8pt; }}
+td code {{ font-size: 7.5pt; }}
 td .what {{ display: block; color: {MUTED}; }}
-table.t4 td:first-child, table.t6 td:first-child {{ width: 31mm; }}
-table.t6 td:last-child {{ width: 37mm; }}
-table.t2 td:nth-child(3) {{ width: 17mm; }}
+table.t1 th:nth-child(1) {{ width: 46mm; }} table.t1 th:nth-child(3) {{ width: 16mm; }}
+table.t2 th:nth-child(1) {{ width: 33mm; }} table.t2 th:nth-child(2) {{ width: 36mm; }} table.t2 th:nth-child(3) {{ width: 18mm; }}
+table.t3 th:nth-child(2), table.t3 th:nth-child(3) {{ width: 24mm; }}
+table.t4 th:nth-child(1) {{ width: 29mm; }} table.t4 th:nth-child(2) {{ width: 41mm; }}
+table.t5 th:nth-child(1) {{ width: 8mm; }} table.t5 th:nth-child(5) {{ width: 22mm; }} table.t5 th:nth-child(6) {{ width: 13mm; }}
+table.t1 th:nth-child(3), table.t5 th:nth-child(1), table.t5 th:nth-child(5) {{ text-align: right; }}
+table.t6 th:nth-child(1) {{ width: 28mm; }} table.t6 th:nth-child(3) {{ width: 40mm; }}
 .warn {{ color: {CLAY}; font-weight: 500; }}
 
 pre {{ width: {BODY_W}mm; box-sizing: border-box; margin: 0; padding: 4pt 0 4pt 4mm; border-left: 0.75pt solid {RULE};
@@ -99,7 +109,24 @@ a {{ color: inherit; text-decoration: none; }}
 
 
 def body_html(md_body: str) -> tuple[str, list[str]]:
-    html = markdown.markdown(md_body, extensions=["tables", "fenced_code"])
+    html = markdown.markdown(md_body, extensions=["tables", "fenced_code", "smarty"])
+    months = "January|February|March|April|May|June|July|August|September|October|November|December|Jan|Aug|Nov|Dec"
+    # dates never break: "13 December 2026", "4 Dec", "Dec 2026"
+    html = re.sub(rf"(\d{{1,2}}) ({months})\b", "\\1\u00a0\\2", html)
+    html = re.sub(rf"\b({months}) (\d{{4}})", "\\1\u00a0\\2", html)
+
+    def tokens(m):  # inline code breaks only at spaces and after "/", never at a hyphen
+        parts = re.split(r"(\s+)", m.group(1))
+        out = []
+        for part in parts:
+            if part.isspace() or not part:
+                out.append(part)
+            else:
+                segs = re.split(r"(?<=/)", part)
+                out.append("<wbr>".join(f'<span class="tok">{x}</span>' for x in segs if x))
+        return "<code>" + "".join(out) + "</code>"
+    html = re.sub(r"(?<!<pre>)<code>([^<]*)</code>", tokens, html)
+    html = re.sub(r"<td>(\d+)</td>", r'<td class="num">\1</td>', html)
     titles = re.findall(r"<h2>\d+\. (.+?)</h2>", html)
     html = re.sub(r"<h2>(\d+)\. (.+?)</h2>\s*<p>(.+?)</p>",
                   r'<div class="opener"><span class="num">\1</span><h2>\2</h2><div class="rule"></div></div>'
@@ -134,7 +161,7 @@ def cover_html(meta: str) -> str:
     .pull {{ font: 500 64pt/66pt 'IBM Plex Mono', monospace; margin: {6 * STEP}pt 0 {STEP / 2}pt; }}
     .ctx {{ font: 400 12pt/18pt 'Literata', serif; width: {BODY_W}mm; margin: 0; }}
     .rule {{ width: {BODY_W}mm; border-top: 0.5pt solid {NAVY}; margin: {3 * STEP}pt 0 {STEP}pt; }}
-    .team {{ display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 4mm; row-gap: 9pt; width: 168mm;
+    .team {{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; row-gap: 9pt; width: {BODY_W}mm;
              font: 400 8.5pt/12pt 'IBM Plex Sans', sans-serif; color: {MUTED}; }}
     .team b {{ font-weight: 600; color: {INK}; }}
     .foot {{ position: absolute; bottom: 0; font: 400 8pt/11pt 'IBM Plex Mono', monospace; color: {MUTED}; }}

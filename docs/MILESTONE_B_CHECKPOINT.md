@@ -14,6 +14,8 @@ This checkpoint answers the five Milestone B items of the project brief (section
 | Vertical slice: create and retrieve | Evidenced, locally 13 Dec and on EC2 4 Dec 2026 | 4 |
 | Access restrictions and risks | Evidenced, each with a source | 5 |
 
+Source: sections 1–5 of this document.
+
 ## 1. A working local multi-container system
 
 The brief asks for the system to run locally as several cooperating containers.
