@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Inter, Arial, sans-serif">
-  <!-- PUBG Oracle architecture, updated 2026-12-04 for the PostgreSQL db container.
+  <!-- PUBG Oracle architecture, updated 2026-12-04 for the PostgreSQL db container; 2026-12-10 for /evaluate
+       auth, /media scope and the second admin SSH address.
        How to read: boxes are real AWS resources or containers; solid arrows are traffic, numbered in the
        order described in README.md; the red box lists the paths that are blocked (measured in T6). -->
   <defs>
@@ -24,14 +25,14 @@
   <rect width="1920" height="1080" fill="#F8FAFC"/>
   <rect x="0" y="0" width="1920" height="64" fill="#0F172A"/>
   <text x="28" y="42" fill="#FFFFFF" font-size="27" font-weight="700">PUBG Oracle — AWS architecture with a separate PostgreSQL container (CSE363)</text>
-  <text x="1892" y="41" fill="#94A3B8" font-size="17" text-anchor="end">updated 2026-12-04 · us-east-1</text>
+  <text x="1892" y="41" fill="#94A3B8" font-size="17" text-anchor="end">updated 2026-12-10 · us-east-1</text>
 
   <!-- ============ LEFT: Internet ============ -->
   <text x="28" y="98" class="g" fill="#1E3A8A">Internet</text>
 
   <rect x="24" y="112" width="316" height="118" rx="12" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2" filter="url(#sh)"/>
   <text x="40" y="144" class="t">Users (browser)</text>
-  <text x="40" y="172" class="b">Dashboard, /evaluate, admin</text>
+  <text x="40" y="172" class="b">Dashboard · /evaluate needs sign-in</text>
   <text x="40" y="198" class="b" fill="#1D4ED8">https://&lt;domain&gt;/</text>
 
   <rect x="24" y="300" width="316" height="140" rx="12" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#sh)"/>
@@ -74,7 +75,7 @@
   <!-- Security group band -->
   <rect x="490" y="158" width="970" height="54" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
   <text x="506" y="182" class="k" fill="#92400E">Security group sg-0a3c55542b8ad80a4</text>
-  <text x="506" y="203" class="bs" fill="#78350F">inbound: 443, 80 from 0.0.0.0/0 · 22 from the admin /32 only · no rule for 5432, 8000, 8001</text>
+  <text x="506" y="203" class="bs" fill="#78350F">inbound: 443, 80 from 0.0.0.0/0 · 22 from two admin /32s only · no rule for 5432, 8000, 8001</text>
 
   <!-- EC2 instance -->
   <rect x="490" y="226" width="970" height="642" rx="14" fill="#F8FAFC" stroke="#EA580C" stroke-width="2.5"/>
@@ -82,7 +83,7 @@
 
   <!-- Compose network -->
   <rect x="510" y="268" width="930" height="584" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="2" stroke-dasharray="8,5"/>
-  <text x="1426" y="292" text-anchor="end" class="bs" fill="#475569">Docker Compose network (internal)</text>
+  <text x="526" y="292" class="bs" fill="#475569">Docker Compose network (internal)</text>
 
   <!-- Caddy -->
   <rect x="540" y="306" width="260" height="164" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" filter="url(#sh)"/>
@@ -95,13 +96,8 @@
   <text x="556" y="456" class="bs" fill="#B91C1C">/mlops/retrain</text>
 
   <!-- Token boundary marker around Bearer auth + internal X-User-Id -->
-  <rect x="854" y="294" width="332" height="196" rx="14" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="7,5"/>
-  <rect x="864" y="280" width="238" height="22" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
-  <text x="983" y="295" text-anchor="middle" class="n" fill="#991B1B">Token boundary (Bearer SHA-256)</text>
-
-  <!-- Token boundary marker around Bearer auth + internal X-User-Id -->
   <rect x="854" y="294" width="332" height="226" rx="14" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="7,5"/>
-  <rect x="866" y="282" width="308" height="22" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <rect x="812" y="282" width="418" height="22" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
   <text x="1020" y="297" text-anchor="middle" class="n" fill="#991B1B">Token boundary: Bearer SHA-256 → INTERNAL_TOKEN</text>
 
   <!-- MCP -->
@@ -187,7 +183,7 @@
   <text x="1556" y="968" class="b">backups/postgres/ (pg_dump -Fc)</text>
   <text x="1556" y="992" class="b">backups/sqlite/ (pre-migration)</text>
   <text x="1556" y="1016" class="b">exports (scheduler sync, arrow 11)</text>
-  <text x="1556" y="1040" class="bs">media: short-lived presigned URLs</text>
+  <text x="1556" y="1040" class="bs">media/ keys only: presigned URLs</text>
 
   <!-- ============ ARROWS ============ -->
   <!-- 1 users -> IGW -->
