@@ -46,7 +46,21 @@ GROUPS = [("1", "Introduction", "Introduction", [1]),
           ("A", "Cleanup checklist", "Appendix A", [11])]
 FIGURE_TITLE = "One EC2 instance in the public subnet runs every container; only Caddy publishes ports."
 TABLE_COLS = {  # mm per column, last column takes the rest
-    "r1": [15, 36], "r2": [22, 30, 24], "r3": [7, 24, 36], "r4": [68, 20], "r5": [20, 24, 37]}
+    "r1": [15, 36], "r2": [22, 30, 24], "r3": [7, 24, 36], "r4": [62, 26], "r5": [20, 24, 37]}
+
+# caption (sentence title) and source line per table; both only restate the table and its section
+TABLE_CAPS = {
+    "r1": ("Six AWS services: what we use of each and why, with its evidence.",
+           "evidence files under <code>docs/aws-evidence/</code> and <code>docs/</code>, linked in each row."),
+    "r2": ("Four kinds of data: where each lives, why there, and the test that proves it.",
+           "tests T3 and T5 and <code>docs/aws-evidence/postgres/</code>, linked in each row."),
+    "r3": ("Three engineering decisions, each with the alternatives weighed and the evidence.",
+           "<code>docs/decisions/</code> and README, section Engineering decision."),
+    "r4": ("Eight cloud tests pass; in T2 the bot is blocked by missing Telegram keys.",
+           "<code>docs/evidence/test-matrix.md</code>."),
+    "r5": ("About $14.3 a month at 24/7: usage measured, prices read from the AWS pages.",
+           "AWS pricing pages linked in each row and AWS CLI output, both of <span class=\"nb\">2026-12-10</span>."),
+}
 
 REPORT_CSS = BODY_CSS + f"""
 .src, .src code, .cap code, td code {{ font-size: 8pt; }}
@@ -61,7 +75,12 @@ h3 .sn {{ font: 500 10pt/{STEP}pt 'IBM Plex Mono', monospace; color: {MUTED}; ma
 ol {{ width: {BODY_W}mm; margin: 0 0 {STEP / 2}pt; padding: 0; list-style: none; counter-reset: n; }}
 ol li {{ counter-increment: n; }}
 ol li::before {{ content: counter(n); font: 400 8.5pt/{STEP}pt 'IBM Plex Mono', monospace; color: {MUTED}; }}
-.ev {{ font: 500 8pt 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .04em; font-style: normal; }}
+.ev {{ font: 500 8pt 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .06em; font-style: normal;
+       border: 0.5pt solid {MUTED}; padding: 0 1.5pt; white-space: nowrap; }}
+p code, li code {{ font-size: 9pt; }}
+ol li {{ break-inside: avoid; }}
+.tbl.keep {{ break-inside: avoid; }}
+.tbl .cap {{ margin-top: 0; }}
 .gap {{ color: {CLAY}; }}
 a {{ text-decoration: underline; text-decoration-color: {RULE}; text-decoration-thickness: 0.75pt;
      text-underline-offset: 2pt; }}
@@ -103,6 +122,23 @@ def link(m: re.Match) -> str:
     return f'href="{REPO}{path}"'
 
 
+NUMBER = re.compile(r"(?<![\w/.$-])(T\d+|\d[\d.,/]*(?: (?:MiB|GiB|MB|GB))?)(?![\w/-])")
+
+
+def mono_numbers(cell: str) -> str:
+    """Every number in a table cell in mono with tabular digits, except inside code, links and spans."""
+    parts, depth, out = re.split(r"(<[^>]+>)", cell), 0, []
+    for part in parts:
+        if part.startswith("<"):
+            name = re.match(r"</?(\w+)", part)
+            if name and name.group(1) in ("code", "a", "span"):
+                depth += -1 if part.startswith("</") else 1
+            out.append(part)
+        else:
+            out.append(part if depth else NUMBER.sub(r'<span class="fig">\1</span>', part))
+    return "".join(out)
+
+
 def tables(html: str) -> str:
     count = 0
 
@@ -112,8 +148,12 @@ def tables(html: str) -> str:
         cls = f"r{count}"
         cols = "".join(f'<col style="width:{w}mm">' for w in TABLE_COLS[cls])
         table = m.group(0).replace("<table>", f'<table class="{cls}"><colgroup>{cols}<col></colgroup>', 1)
-        return f'<div class="tbl"><span class="n">Table {count}</span>{table}</div>'
+        title, source = TABLE_CAPS[cls]
+        keep = " keep" if cls == "r3" else ""  # three rows: never split
+        return (f'<div class="tbl{keep}"><p class="cap"><span class="n">Table {count}</span>{title}</p>{table}'
+                f'<p class="src">Source: {source}</p></div>')
     html = re.sub(r"<table>.*?</table>", one, html, flags=re.S)
+    html = re.sub(r"<td[^>]*>.*?</td>", lambda m: mono_numbers(m.group(0)), html, flags=re.S)
     # figures in mono with tabular digits: the decision number, dates (tests), money and hours (cost)
     html = re.sub(r'(<table class="r3">.*?</table>)',
                   lambda m: re.sub(r"<td>(\d+)</td>", r'<td class="fig r">\1</td>', m.group(1)), html, flags=re.S)
@@ -162,6 +202,8 @@ def section_html(meta: str, intro: str, sections: dict[int, tuple[str, str]]) ->
     html = typeset("\n".join(out))
     html = re.sub(r"(?<![\w-])(\d{4}-\d{2}-\d{2})(?![\w-])", r'<span class="nb">\1</span>', html)
     html = re.sub(r'href="([^"]+)"', link, html)
+    # a short file name never breaks at its own hyphen
+    html = re.sub(r'<a href="([^"]+)">([^<\s]{1,26})</a>', r'<a class="nb" href="\1">\2</a>', html)
     html = re.sub(r"<em>((?:measured|estimate|opinion|Measured):?)</em>", r'<span class="ev">\1</span>', html)
     html = re.sub(r"\((measured|estimate)\)</th>", r'(<span class="ev">\1</span>)</th>', html)
     html = html.replace("<strong>Gap:</strong>", '<strong class="gap">Gap:</strong>')
