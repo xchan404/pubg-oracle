@@ -27,8 +27,22 @@ import fitz
 import markdown
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from build_milestone_b import (BASE, BODY_CSS, BODY_W, CLAY, FONTS, INK, MARGIN_X, MM, MUTED,  # noqa: E402
-                               NAVY, RULE, STEP, render, typeset)
+from build_milestone_b import (  # noqa: E402
+    BASE,
+    BODY_CSS,
+    BODY_W,
+    CLAY,
+    FONTS,
+    INK,
+    MARGIN_X,
+    MM,
+    MUTED,
+    NAVY,
+    RULE,
+    STEP,
+    render,
+    typeset,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "docs" / "technical-report.md"
