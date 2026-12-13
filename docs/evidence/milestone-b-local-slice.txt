@@ -1,0 +1,38 @@
+# Raw output of scripts/evidence/local_vertical_slice.sh, 13 December 2026.
+# Only change: the local temporary folder path is shown as <temp>.
+### Sun Dec 13 13:16:28 UTC 2026 git c06354d
+### 1. docker compose -p pubg-mb-check --env-file <temp>/local.env -f docker-compose.yml -f compose.dev.yaml up -d --build db api mcp
+ Container pubg-mb-check-db-1 Started 
+ Container pubg-mb-check-db-1 Healthy 
+ Container pubg-mb-check-api-1 Started 
+ Container pubg-mb-check-api-1 Healthy 
+ Container pubg-mb-check-mcp-1 Started 
+### 2. docker compose ps
+time="2026-12-13T15:17:21+02:00" level=warning msg="The \"BOT_TOKEN\" variable is not set. Defaulting to a blank string."
+time="2026-12-13T15:17:21+02:00" level=warning msg="The \"MY_CHAT_ID\" variable is not set. Defaulting to a blank string."
+NAME                  IMAGE                     STATUS                    PORTS
+pubg-mb-check-api-1   pubg-mb-check-api         Up 26 seconds (healthy)   127.0.0.1:8000->8000/tcp
+pubg-mb-check-db-1    postgres:16.16-bookworm   Up 32 seconds (healthy)   5432/tcp
+pubg-mb-check-mcp-1   pubg-mb-check-mcp         Up 8 seconds (healthy)    127.0.0.1:8001->8001/tcp
+### 3. GET http://127.0.0.1:8000/healthz
+{"status":"ok"}  HTTP 200
+### 4. POST /mcp without a token (expect 401)
+HTTP 401
+### 5. CREATE: tools/call set_alert_rule (Bearer token of user milestone-b)
+{"jsonrpc":"2.0","id":2,"result":{"content":[{"text":"{\n  \"status\": \"created\",\n  \"rule\": {\n    \"id\": 1,\n    \"user_id\": \"milestone-b\",\n    \"name\": \"Milestone B check\",\n    \"item_keyword\": \"glacier\",\n    \"max_price_egp\": 7500.0,\n    \"min_profit_egp\": 0.0,\n    \"enabled\": true,\n    \"created_at\": \"2026-12-13T13:17:22.344723\",\n    \"updated_at\": \"2026-12-13T13:17:22.344723\"\n  }\n}","type":"text"}],"isError":false,"structuredContent":{"status":"created","rule":{"id":1,"user_id":"milestone-b","name":"Milestone B check","item_keyword":"glacier","max_price_egp":7500.0,"min_profit_egp":0.0,"enabled":true,"created_at":"2026-12-13T13:17:22.344723","updated_at":"2026-12-13T13:17:22.344723"}}}}
+
+### 6. RETRIEVE: tools/call list_my_alert_rules
+{"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"{\n  \"user_id\": \"milestone-b\",\n  \"count\": 1,\n  \"rules\": [\n    {\n      \"id\": 1,\n      \"user_id\": \"milestone-b\",\n      \"name\": \"Milestone B check\",\n      \"item_keyword\": \"glacier\",\n      \"max_price_egp\": 7500.0,\n      \"min_profit_egp\": 0.0,\n      \"enabled\": true,\n      \"created_at\": \"2026-12-13T13:17:22.344723\",\n      \"updated_at\": \"2026-12-13T13:17:22.344723\"\n    }\n  ]\n}","type":"text"}],"isError":false,"structuredContent":{"user_id":"milestone-b","count":1,"rules":[{"id":1,"user_id":"milestone-b","name":"Milestone B check","item_keyword":"glacier","max_price_egp":7500.0,"min_profit_egp":0.0,"enabled":true,"created_at":"2026-12-13T13:17:22.344723","updated_at":"2026-12-13T13:17:22.344723"}]}}}
+
+### 7. the row in PostgreSQL (db container, psql)
+ id |   user_id   |       name        | item_keyword | max_price_egp | enabled 
+----+-------------+-------------------+--------------+---------------+---------
+  1 | milestone-b | Milestone B check | glacier      |          7500 | t
+(1 row)
+
+### 8. db publishes no host port
+:0
+(exit=0)
+### 9. teardown: docker compose down -v
+ Volume pubg-mb-check_app-data Removed 
+ Network pubg-mb-check_default Removed 
