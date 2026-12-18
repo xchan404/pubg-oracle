@@ -1,6 +1,6 @@
 # Screenshots Index — PUBG Oracle MCP & AI Agent
 
-Captured against the live deployment at `https://pubgoracle.duckdns.org` (`2026-12-05` initial capture; `2026-12-10` Beat 7 completion).
+Captured against the live deployment at `https://pubgoracle.duckdns.org` (`2026-12-05` initial capture; `2026-12-10` Beat 7 completion; `2026-12-18` `claude.ai` custom connector).
 
 | File | Resolution | Status | Description |
 |---|---|---|---|
@@ -10,11 +10,12 @@ Captured against the live deployment at `https://pubgoracle.duckdns.org` (`2026-
 | [claude-02-tool-call.png](claude-02-tool-call.png) | `1920x1080` | **DONE** | Live `claude -p` (`claude-sonnet-4-6`) executing `pubgoracle/list_my_alert_rules`, `pubgoracle/list_recent_deals`, and `pubgoracle/evaluate_listing` over `https://pubgoracle.duckdns.org/mcp` (captured mid-execution before final summary). |
 | [claude-03-answer.png](claude-03-answer.png) | `1920x1080` | **DONE** | Live `claude -p` final 4-bullet evaluation summary (`5,380 EGP` fair value vs `9,500 EGP` ask, `OVERPRICED`, trust `50/100`, `result: success in 8.9s`). |
 
-*(Alternative `claude.ai` web connector path was also previously blocked by Cloudflare security verification at `https://claude.ai/settings/connectors?attempt=0` and locked Edge session cookies.)*
+| [claude-04-connector-settings.png](claude-04-connector-settings.png) | `776x1030` | **DONE** | `claude.ai` custom connector `Pubgoracle MCP` (`https://pubgoracle.duckdns.org/mcp`), status **Connected** (2026-12-18). No token on screen. |
+| [claude-05-connector-tool-call.png](claude-05-connector-tool-call.png) | `776x1030` | **DONE** | `claude.ai` chat calling `evaluate_listing` and `list_my_alert_rules` through the connector, with the `evaluate_listing` request and response expanded (`5380`, `OVERPRICED`) (2026-12-18). |
 
 ## Verification Frames (`artifacts/verify/`)
 
-Eleven frames extracted from `artifacts/video/mcp-demo.mp4` (`1920x1080`, `420.27s` / `7.00 min`) for visual inspection:
+Eleven frames extracted from the 2026-12-10 cut of `artifacts/video/mcp-demo.mp4` (`1920x1080`, `420.27s` / `7.00 min`) for visual inspection. In the 2026-12-18 cut (`454.59s`), Beat 7b is inserted at `330.88s`, so frames 10 and 11 sit `34.33s` later (`430.21s`, `449.57s`):
 - `frame-01-intro.png` (`t=6.00s`) — Intro card + Arabic caption mentioning `AI Agent`, `Claude Code`, and `Codex CLI`
 - `frame-02-beat1-app.png` (`t=25.00s`) — Live dashboard at `https://pubgoracle.duckdns.org` evaluating a listing (`6,500` EGP fair value, `OVERPRICED`)
 - `frame-03-beat1-arch.png` (`t=50.00s`) — `docs/architecture.png` network/token isolation walkthrough

@@ -10,7 +10,7 @@ Status re-checked on 13 December 2026 against `main` and the AWS account. Items 
 - [x] T6b and T6c (5432 from outside, SSH from a phone hotspot) — [evidence/T6b.md](evidence/T6b.md), [evidence/T6c.md](evidence/T6c.md)
 - [x] Three decision records — [decisions/](decisions/README.md)
 - [x] Team table with lead areas and student IDs — [CONTRIBUTIONS.md](CONTRIBUTIONS.md), README → *Team and contributions*
-- [x] Demo video recorded and shared publicly — `artifacts/video/mcp-demo.mp4` (420.27 s), link in [DEMO-CHECKLIST.md](DEMO-CHECKLIST.md)
+- [x] Demo video recorded and shared publicly — `artifacts/video/mcp-demo.mp4` (454.59 s), link in [DEMO-CHECKLIST.md](DEMO-CHECKLIST.md)
 - [x] PostgreSQL migration merged (PR #1, squash merge, no AI trailers on `main`)
 
 ## Open (needs a person)
