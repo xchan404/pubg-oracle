@@ -1,9 +1,9 @@
 # Capture Report — PUBG Oracle MCP Bonus Evidence
 
-**Date:** 2026-12-05 (initial capture) & 2026-12-10 (Beat 7 completion after Claude quota reset)  
+**Date:** 2026-12-05 (initial capture), 2026-12-10 (Beat 7 completion after Claude quota reset) & 2026-12-18 (Beat 7b, `claude.ai` custom connector)  
 **Branch / Commit:** Local MCP evidence update on branch `azure-bonus` (HEAD `196aab1`)  
 **Live Server:** `https://pubgoracle.duckdns.org` (re-verified live on `44.202.62.226`, EC2 `i-0a52583fd325b9e87`)  
-**Status:** **COMPLETE** (All 8 beats recorded live against `https://pubgoracle.duckdns.org`, all 5 Claude/Codex screenshots verified at `1920x1080`, and final `mcp-demo.mp4` rebuilt cleanly at `420.27s` / `7.00 min` with burned-in RTL Egyptian Arabic captions)
+**Status:** **COMPLETE** (All 8 beats plus Beat 7b recorded live against `https://pubgoracle.duckdns.org`, 7 Claude/Codex screenshots, and final `mcp-demo.mp4` at `454.59s` / `7.58 min` with burned-in RTL Egyptian Arabic captions)
 
 ---
 
@@ -31,9 +31,11 @@
 | [screenshots/claude-01-mcp-list.png](../../screenshots/claude-01-mcp-list.png) | **DONE** | `1920x1080` PNG (`52,054` bytes) showing `claude mcp list` → `pubgoracle: https://pubgoracle.duckdns.org/mcp (HTTP) - ✓ Connected` (`Claude Code 2.1.83`). |
 | [screenshots/claude-02-tool-call.png](../../screenshots/claude-02-tool-call.png) | **DONE** | `1920x1080` PNG showing live Claude Code CLI (`claude-sonnet-4-6`) invoking `pubgoracle/list_my_alert_rules`, `pubgoracle/list_recent_deals`, and `pubgoracle/evaluate_listing` over HTTPS (`completed`). |
 | [screenshots/claude-03-answer.png](../../screenshots/claude-03-answer.png) | **DONE** | `1920x1080` PNG showing Claude Code CLI final 4-bullet summary (`OVERPRICED`, `5,380 EGP` vs `9,500 EGP` ask, trust `50/100`, `result: success in 8.9s`). |
+| [screenshots/claude-04-connector-settings.png](../../screenshots/claude-04-connector-settings.png) | **DONE** | `776x1030` PNG (2026-12-18) of the `claude.ai` custom connector `Pubgoracle MCP` (`https://pubgoracle.duckdns.org/mcp`, **Connected**); no token on screen. |
+| [screenshots/claude-05-connector-tool-call.png](../../screenshots/claude-05-connector-tool-call.png) | **DONE** | `776x1030` PNG (2026-12-18) of a `claude.ai` chat calling `evaluate_listing` and `list_my_alert_rules` through the connector; `evaluate_listing` request and response expanded (`5380`, `OVERPRICED`). |
 | `artifacts/raw/beat7-claude.webm` | **DONE** | `1920x1080`, `55.12s`, `5,641,314` bytes, live unbuffered Claude Code MCP run over ConPTY + `xterm.js`. |
-| `artifacts/video/mcp-demo.mp4` | **DONE** | `1920x1080`, `h264`, `30 fps`, `aac`, **`420.27s` (`7.00 min`)**, `15,184,116` bytes, burned-in RTL Egyptian Arabic captions — complete across Intro, all **8 beats**, and Outro. |
-| `artifacts/video/captions.ass` | **DONE** | UTF-8-BOM ASS subtitle track with Unicode RTL embedding (`\u202b...\u202c`) + LTR isolation (`\u2066...\u2069`) for technical terms across Intro, Beats 1–8, and Outro. |
+| `artifacts/video/mcp-demo.mp4` | **DONE** | `1920x1080`, `h264`, `30 fps`, `aac`, **`454.59s` (`7.58 min`)**, `15,639,656` bytes, burned-in RTL Egyptian Arabic captions — complete across Intro, all **8 beats**, Beat 7b and Outro. Beat 7b (34.33 s) was spliced in on 2026-12-18; the 2026-12-10 cut was `420.27s`, `15,184,116` bytes. |
+| `artifacts/video/captions.ass` | **DONE** | UTF-8-BOM ASS subtitle track with Unicode RTL embedding (`\u202b...\u202c`) + LTR isolation (`\u2066...\u2069`) for technical terms across Intro, Beats 1–8, Beat 7b, and Outro. |
 | `artifacts/verify/frame-*.png` | **DONE** | 11 visual check frames extracted across `mcp-demo.mp4` (`frame-01-intro.png` through `frame-11-outro.png`) and visually verified. |
 | [screenshots/INDEX.md](../../screenshots/INDEX.md) | **DONE** | Updated screenshot & verification frame inventory. |
 
@@ -49,8 +51,9 @@
 - [x] **Beat 5 (`175.76–225.76s`):** `python -m agent` (Groq `openai/gpt-oss-20b`) discovering 7 MCP tools dynamically and completing read loop (`list_my_alert_rules`, `list_recent_deals`, `evaluate_listing`).
 - [x] **Beat 6 (`225.76–275.76s`):** `python -m agent --demo` running `evaluate_listing` + `set_alert_rule` (`Glacier Watch`, Rule ID 3 in PostgreSQL).
 - [x] **Beat 7 (`275.76–330.88s`, `Claude Code CLI`):** **DONE** — Live `claude -p --allowedTools "mcp__pubgoracle__*"` (`claude-sonnet-4-6`) invoking `list_my_alert_rules`, `list_recent_deals`, and `evaluate_listing` over `https://pubgoracle.duckdns.org/mcp` (`5,380 EGP` vs `9,500 EGP`, `OVERPRICED`, `8.9s`).
-- [x] **Beat 8 (`330.88–410.24s`):** OpenAI Codex CLI (`codex mcp get pubgoracle` + `codex exec -m gpt-5.6-luna`) invoking `pubgoracle` tools over HTTPS.
-- [x] **Outro (`410.24–420.24s`):** Closing card (`github.com/xchan404/pubg-oracle`, `pubgoracle.duckdns.org`, In-App Agent + Claude Code + Codex CLI).
+- [x] **Beat 7b (`330.88–365.21s`, `claude.ai` custom connector, 2026-12-18):** **DONE** — Connector page (`Pubgoracle MCP`, **Connected**), a `claude.ai` chat calling `evaluate_listing` and `list_my_alert_rules` (`5,380 EGP` vs `9,500 EGP`, `OVERPRICED`, no alert rules), and the expanded `evaluate_listing` request and response. Waiting time shown at 4× speed and captioned as such.
+- [x] **Beat 8 (`365.21–444.57s`):** OpenAI Codex CLI (`codex mcp get pubgoracle` + `codex exec -m gpt-5.6-luna`) invoking `pubgoracle` tools over HTTPS.
+- [x] **Outro (`444.57–454.57s`):** Closing card (`github.com/xchan404/pubg-oracle`, `pubgoracle.duckdns.org`, In-App Agent + Claude Code + Codex CLI).
 
 ---
 

@@ -59,7 +59,7 @@ Tick-box list in recording order. Each scene is tied to a real feature in the re
 
 - [ ] Stop screen recorder
 - [x] **File name:** `artifacts/video/mcp-demo.mp4` (source: [evidence/CAPTURE-REPORT.md](evidence/CAPTURE-REPORT.md))
-- [x] **Length:** 420.27 s (7.00 min), 15,184,116 bytes, 1920×1080 (CAPTURE-REPORT.md; `ffprobe` on 2026-12-10: `duration=420.266666`, `size=15184116`)
+- [x] **Length:** 454.59 s (7.58 min), 15,639,656 bytes, 1920×1080 (CAPTURE-REPORT.md; `ffprobe` on 2026-12-18: `duration=454.594667`, `size=15639656`)
 - [ ] **Review:** watch playback, confirm no secrets visible, all required elements shown
-- [x] **Upload link:** https://drive.google.com/file/d/1XtL49kuxm7Ct8RCYtLXh0e3Us3BEWGc3/view — opens without signing in (anonymous request on 10 December 2026 returned the page titled `mcp-demo.mp4 - Google Drive`).
+- [x] **Upload link:** https://drive.google.com/file/d/1XtL49kuxm7Ct8RCYtLXh0e3Us3BEWGc3/view — opens without signing in (anonymous request on 10 December 2026 returned the page titled `mcp-demo.mp4 - Google Drive`). The Drive file must be replaced with the 18 December cut (454.59 s).
 - [ ] Add the link to README.md under the Testing section

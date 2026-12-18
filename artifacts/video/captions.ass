@@ -32,7 +32,12 @@ Dialogue: 0,0:04:19.76,0:04:35.46,Default,,0,0,0,,‫النتيجة: تم تحد
 Dialogue: 0,0:04:36.06,0:04:53.76,Default,,0,0,0,,‫سابعاً ⁦Claude Code CLI⁩: متصل بـ ⁦pubgoracle MCP server⁩ عبر ⁦HTTPS⁩ بـ 7 أدوات.‬
 Dialogue: 0,0:04:53.76,0:05:13.76,Default,,0,0,0,,‫⁦Claude⁩ بينفذ ⁦list_my_alert_rules⁩ و ⁦list_recent_deals⁩ و ⁦evaluate_listing⁩ فعلياً.‬
 Dialogue: 0,0:05:13.76,0:05:30.58,Default,,0,0,0,,‫النتيجة: السعر العادل ⁦5,380 EGP⁩ مقابل ⁦9,500 EGP⁩ وتوصية الأمان بوضوح.‬
-Dialogue: 0,0:05:31.18,0:05:48.88,Default,,0,0,0,,‫ثامناً ⁦Codex CLI⁩: ملف ⁦config.toml⁩ بيقرأ التوكن من ⁦MCP_TOKEN⁩ بدون حفظ أي سر.‬
-Dialogue: 0,0:05:48.88,0:06:18.88,Default,,0,0,0,,‫دلوقتي ⁦Codex⁩ بيتصل بنفس الـ ⁦MCP server⁩ على ⁦pubgoracle.duckdns.org/mcp⁩.‬
-Dialogue: 0,0:06:18.88,0:06:49.94,Default,,0,0,0,,‫⁦Codex⁩ نفذ ⁦list_my_alert_rules⁩ و ⁦evaluate_listing⁩ وعرض تقييم الحساب بنجاح.‬
-Dialogue: 0,0:06:50.54,0:06:59.94,Default,,0,0,0,,‫شكراً للمشاهدة — الكود على ⁦GitHub⁩ والسيرفر شغال لايف على ⁦pubgoracle.duckdns.org⁩.‬
+Dialogue: 0,0:05:31.18,0:05:36.88,Default,,0,0,0,,‫سابعاً (ب) ⁦Claude⁩ على ⁦claude.ai⁩ كـ ⁦Custom Connector⁩: ⁦Pubgoracle MCP⁩ متصل بـ ⁦pubgoracle.duckdns.org/mcp⁩.‬
+Dialogue: 0,0:05:36.88,0:05:46.88,Default,,0,0,0,,‫بنطلب تقييم الإعلان وقواعد التنبيه، و ⁦Claude⁩ بيحمّل أدوات الـ ⁦MCP⁩ من السيرفر نفسه.‬
+Dialogue: 0,0:05:46.88,0:05:50.63,Default,,0,0,0,,‫فترة انتظار الرد معروضة بسرعة ×4.‬
+Dialogue: 0,0:05:50.63,0:05:55.63,Default,,0,0,0,,‫النتيجة: سعر عادل ⁦5,380 EGP⁩ مقابل ⁦9,500 EGP⁩ يعني ⁦OVERPRICED⁩، ومفيش قواعد تنبيه.‬
+Dialogue: 0,0:05:55.63,0:06:05.08,Default,,0,0,0,,‫تفاصيل الاستدعاء الحقيقية: ⁦evaluate_listing⁩ و ⁦list_my_alert_rules⁩ (⁦18 Dec 2026⁩).‬
+Dialogue: 0,0:06:05.51,0:06:23.21,Default,,0,0,0,,‫ثامناً ⁦Codex CLI⁩: ملف ⁦config.toml⁩ بيقرأ التوكن من ⁦MCP_TOKEN⁩ بدون حفظ أي سر.‬
+Dialogue: 0,0:06:23.21,0:06:53.21,Default,,0,0,0,,‫دلوقتي ⁦Codex⁩ بيتصل بنفس الـ ⁦MCP server⁩ على ⁦pubgoracle.duckdns.org/mcp⁩.‬
+Dialogue: 0,0:06:53.21,0:07:24.27,Default,,0,0,0,,‫⁦Codex⁩ نفذ ⁦list_my_alert_rules⁩ و ⁦evaluate_listing⁩ وعرض تقييم الحساب بنجاح.‬
+Dialogue: 0,0:07:24.87,0:07:34.27,Default,,0,0,0,,‫شكراً للمشاهدة — الكود على ⁦GitHub⁩ والسيرفر شغال لايف على ⁦pubgoracle.duckdns.org⁩.‬
