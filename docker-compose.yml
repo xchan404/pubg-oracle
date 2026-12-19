@@ -42,6 +42,8 @@ services:
       - DATABASE_URL=${DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-pubg}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-pubg_oracle}}
       - DB_APP_NAME=api
       - INTERNAL_TOKEN=${INTERNAL_TOKEN:-}
+      # true = anyone may call POST /evaluate (deployments without the Telegram bot)
+      - EVALUATE_PUBLIC=${EVALUATE_PUBLIC:-false}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://localhost}
       - S3_BUCKET=${S3_BUCKET:-}
       - AWS_REGION=${AWS_REGION:-us-east-1}
