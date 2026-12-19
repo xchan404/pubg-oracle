@@ -156,6 +156,7 @@ def require_evaluate_caller(
       - services on the Compose network (mcp, bot): X-Internal-Token == INTERNAL_TOKEN
       - the admin panel / operator: X-Admin-Token == ADMIN_DASHBOARD_TOKEN
       - a signed-in dashboard user: valid Telegram WebApp initData (same check as /api/me)
+      - anyone, only when EVALUATE_PUBLIC=true (a deployment without the Telegram bot)
     """
     import hmac
 
@@ -172,6 +173,8 @@ def require_evaluate_caller(
             return "telegram"
     if _dev_login_enabled() and x_dev_telegram_id:
         return "dev"
+    if os.getenv("EVALUATE_PUBLIC", "").strip().lower() == "true":
+        return "public"
     raise HTTPException(
         status_code=401,
         detail="Sign in to evaluate: open the dashboard from the Telegram bot.",
@@ -185,8 +188,9 @@ async def evaluate_account(request: AccountRequest, _caller: str = Depends(requi
 
     features = await asyncio.to_thread(pipeline_instance.process, request.text)
 
-    # Save evaluated account into CSV dataset to increment dataset size counter
-    await asyncio.to_thread(save_evaluated_account_to_dataset, features)
+    # Anonymous callers never write to the training dataset.
+    if _caller != "public":
+        await asyncio.to_thread(save_evaluated_account_to_dataset, features)
 
     asking_price = request.asking_price
     if asking_price is None and features.get("price_egp") and float(features["price_egp"]) > 0:
